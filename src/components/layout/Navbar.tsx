@@ -241,29 +241,21 @@ export default function Navbar({
                     <ArrowRight className="w-4 h-4 ml-1" />
                   </button>
 
-                  {/* Direct Inquiries & Address */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-calve-charcoal/80 pt-1">
-                    <a
-                      href="tel:+33695577033"
-                      className="flex items-center gap-2 hover:text-calve-slate transition-colors font-medium"
-                    >
-                      <Phone className="w-3.5 h-3.5 text-calve-slate" />
-                      <span>+33 6 95 57 70 33</span>
-                    </a>
+            {/* Direct Inquiries & Address */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-calve-charcoal/80 pt-1">
+              <a
+                href="mailto:contact@maisontourny.fr"
+                className="flex items-center gap-2 hover:text-calve-slate transition-colors font-medium"
+              >
+                <Mail className="w-3.5 h-3.5 text-calve-slate" />
+                <span>contact@maisontourny.fr</span>
+              </a>
+            </div>
 
-                    <a
-                      href="mailto:contact@maisoncalve.fr"
-                      className="flex items-center gap-2 hover:text-calve-slate transition-colors font-medium"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-calve-slate" />
-                      <span>contact@maisoncalve.fr</span>
-                    </a>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-[11px] text-calve-muted pt-1">
-                    <MapPin className="w-3.5 h-3.5 text-calve-slate shrink-0" />
-                    <span>48 Rue Calvé, 33000 Bordeaux · Cour privée & parking 9 places</span>
-                  </div>
+            <div className="flex items-center gap-2 text-[11px] text-calve-muted pt-1">
+              <MapPin className="w-3.5 h-3.5 text-calve-slate shrink-0" />
+              <span>Quartier Tourny, 33000 Bordeaux · Bureaux, Open Space & Salle de Sport</span>
+            </div>
                 </div>
               </div>
         )}

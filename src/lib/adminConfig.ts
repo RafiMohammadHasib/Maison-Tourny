@@ -44,8 +44,8 @@ export function getAdminConfig(): AdminConfig {
     console.error("Failed to read admin_config.json:", err);
   }
   return {
-    email: process.env.ADMIN_EMAIL || "admin@maisoncalve.fr",
-    name: "Paul (Directeur d'exploitation)",
+    email: process.env.ADMIN_EMAIL || "admin@maisontourny.fr",
+    name: "Maison Tourny Admin",
     customPassword: "",
     superAdmins: [DEFAULT_SUPER_ADMIN]
   };
@@ -114,14 +114,14 @@ export function findAdminUser(email: string, password?: string): AdminUser | nul
     if (password === undefined) {
       return {
         email: config.email || "admin@maisoncalve.fr",
-        name: config.name || "Paul (Directeur d'exploitation)",
+        name: config.name || "Maison Tourny Admin",
         role: "Super Admin"
       };
     }
     if (verifyAdminPassword(password)) {
       return {
         email: config.email || "admin@maisoncalve.fr",
-        name: config.name || "Paul (Directeur d'exploitation)",
+        name: config.name || "Maison Tourny Admin",
         role: "Super Admin"
       };
     }

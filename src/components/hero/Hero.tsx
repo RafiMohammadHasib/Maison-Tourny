@@ -15,6 +15,7 @@ import { BUILDING_STATS } from "@/data/spaces";
 interface HeroProps {
   language: Language;
   onOpenEnquiry: (spaceId?: string, source?: string) => void;
+  cmsContent?: { heroBadge?: string; heroBadge_en?: string; heroDesc?: string; heroDesc_en?: string } | null;
 }
 
 interface HeroImage {
@@ -23,7 +24,7 @@ interface HeroImage {
   alt: { fr: string; en: string; es: string };
 }
 
-export default function Hero({ language, onOpenEnquiry }: HeroProps) {
+export default function Hero({ language, onOpenEnquiry, cmsContent }: HeroProps) {
   const t = CONTENT[language].hero;
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
@@ -34,30 +35,30 @@ export default function Hero({ language, onOpenEnquiry }: HeroProps) {
 
   const heroImages: HeroImage[] = [
     {
-      id: "open-space",
-      image: "/images/hero/hero-open-space.jpg",
+      id: "facade",
+      image: "/images/tourny/building/facade-front.png",
       alt: {
-        fr: "Maison Calvé - Open Space Pierre Blonde",
-        en: "Maison Calvé - Exposed Stone Open Space",
-        es: "Maison Calvé - Open Space Piedra Vista"
+        fr: "Maison Tourny - Façade Historique en Pierre Bordelaise",
+        en: "Maison Tourny - Historic Bordeaux Limestone Façade",
+        es: "Maison Tourny - Fachada Histórica de Burdeos"
       }
     },
     {
-      id: "kitchen",
-      image: "/images/hero/hero-kitchen.jpg",
+      id: "staircase",
+      image: "/images/tourny/building/staircase-grand.png",
       alt: {
-        fr: "Maison Calvé - Cuisine Équipée & Barista",
-        en: "Maison Calvé - Resident Kitchen & Café",
-        es: "Maison Calvé - Cocina de Residentes"
+        fr: "Maison Tourny - Escalier Monumental & Hall d'Accueil",
+        en: "Maison Tourny - Sculptural Stone Staircase & Grand Hall",
+        es: "Maison Tourny - Escalera Monumental de Piedra"
       }
     },
     {
       id: "boardroom",
-      image: "/images/hero/hero-meeting.jpg",
+      image: "/images/tourny/meeting-rooms/meeting-room-large.png",
       alt: {
-        fr: "Maison Calvé - Salle de Réunion 30 m²",
-        en: "Maison Calvé - Executive Boardroom",
-        es: "Maison Calvé - Sala de Juntas"
+        fr: "Maison Tourny - Grande Salle de Réunion Table en Bois",
+        en: "Maison Tourny - Large Wooden-Table Meeting Room",
+        es: "Maison Tourny - Gran Sala de Reuniones"
       }
     }
   ];
@@ -90,7 +91,13 @@ export default function Hero({ language, onOpenEnquiry }: HeroProps) {
         <div className="flex justify-center mb-6" data-reveal="fade-up">
           <span className="text-xs font-medium tracking-wide text-calve-slate/80 flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-calve-slate/40" />
-            <span>{t.badge}</span>
+            <span suppressHydrationWarning>
+              {language === "en"
+                ? cmsContent?.heroBadge_en || t.badge
+                : language === "fr" && cmsContent?.heroBadge
+                ? cmsContent.heroBadge
+                : t.badge}
+            </span>
             <span className="w-1.5 h-1.5 rounded-full bg-calve-slate/40" />
           </span>
         </div>
@@ -105,18 +112,18 @@ export default function Hero({ language, onOpenEnquiry }: HeroProps) {
           <div className="flex items-center justify-center gap-1.5 text-xs text-calve-muted font-medium pt-2">
             <MapPin className="w-3.5 h-3.5 text-calve-slate/80 shrink-0" strokeWidth={1.5} />
             <span className="[text-wrap:balance]">
-              {language === "en"
-                ? "48 rue Calvé, 33000 Bordeaux (Fondaudège District)"
-                : language === "es"
-                  ? "48 rue Calvé, 33000 Burdeos (Barrio Fondaudège)"
-                  : "48 rue Calvé, 33000 Bordeaux (Quartier Fondaudège)"}
+              {t.district}
             </span>
           </div>
         </div>
 
         {/* Narrative Description with Balanced Typography */}
-        <p className="max-w-2xl mx-auto text-center text-sm sm:text-base text-calve-charcoal/80 font-normal leading-relaxed [text-wrap:pretty] mb-10" data-reveal="fade-up">
-          {t.description}
+        <p className="max-w-2xl mx-auto text-center text-sm sm:text-base text-calve-charcoal/80 font-normal leading-relaxed [text-wrap:pretty] mb-10" data-reveal="fade-up" suppressHydrationWarning>
+          {language === "en"
+            ? cmsContent?.heroDesc_en || t.description
+            : language === "fr" && cmsContent?.heroDesc
+            ? cmsContent.heroDesc
+            : t.description}
         </p>
 
         {/* Action Buttons with Concentric Radii and Tactile Feedback */}
@@ -146,10 +153,10 @@ export default function Hero({ language, onOpenEnquiry }: HeroProps) {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block shrink-0" />
             <span>
               {language === "en"
-                ? "Direct contact with resident team: +33 6 95 57 70 33 · Tours on appointment"
+                ? "Private Offices · 30 Open-Space Desks · 3 Meeting Rooms · Shared Kitchens, Chill & Gym"
                 : language === "es"
-                  ? "Atención directa con el equipo: +33 6 95 57 70 33 · Visitas con cita previa"
-                  : "Échange direct avec l'équipe résidente : 06 95 57 70 33 · Visites sur rendez-vous"}
+                  ? "Oficinas Privadas · 30 Puestos Open Space · 3 Salas de Reunión · Cocinas, Chill & Gimnasio"
+                  : "Bureaux Privatifs · 30 Postes Open Space · 3 Salles de Réunion · Cuisines, Chill & Sport"}
             </span>
           </div>
         </div>

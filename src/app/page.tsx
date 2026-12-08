@@ -1,12 +1,17 @@
 import React from "react";
 import MaisonApp from "@/components/MaisonApp";
-import JsonLd from "@/components/seo/JsonLd";
+import { getPublicWebsiteSpaces } from "@/lib/inventorySync";
+import { getLocalSettings } from "@/lib/settingsStore";
+
+export const dynamic = "force-dynamic";
 
 export default function HomePage() {
+  const initialSpaces = getPublicWebsiteSpaces();
+  const initialCmsContent = getLocalSettings().cms_content || null;
   return (
-    <>
-      <JsonLd />
-      <MaisonApp />
-    </>
+    <MaisonApp
+      initialSpaces={initialSpaces}
+      initialCmsContent={initialCmsContent}
+    />
   );
 }

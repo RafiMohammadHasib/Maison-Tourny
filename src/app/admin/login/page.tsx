@@ -19,21 +19,28 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const { language, setLanguage } = useLanguage();
 
-  // Prefilled demo credentials for seamless access
-  const [email, setEmail] = useState("admin@maisoncalve.fr");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && !sessionStorage.getItem("mc_login_return_url")) {
-      if (document.referrer && document.referrer.includes(window.location.host)) {
-        try {
-          const refUrl = new URL(document.referrer);
-          sessionStorage.setItem("mc_login_return_url", refUrl.pathname + refUrl.search + refUrl.hash);
-        } catch {}
+    if (typeof window !== "undefined") {
+      const savedEmail = localStorage.getItem("mt_saved_browser_email");
+      if (savedEmail) {
+        setEmail(savedEmail);
+        setRememberMe(true);
+      }
+
+      if (!sessionStorage.getItem("mc_login_return_url")) {
+        if (document.referrer && document.referrer.includes(window.location.host)) {
+          try {
+            const refUrl = new URL(document.referrer);
+            sessionStorage.setItem("mc_login_return_url", refUrl.pathname + refUrl.search + refUrl.hash);
+          } catch {}
+        }
       }
     }
   }, []);
@@ -65,8 +72,16 @@ export default function AdminLoginPage() {
 
       if (res.ok && data.success) {
         if (typeof window !== "undefined") {
-          localStorage.setItem("mc_admin_logged", "true");
-          localStorage.setItem("mc_admin_user", JSON.stringify(data.user));
+          if (rememberMe) {
+            localStorage.setItem("mt_saved_browser_email", email.trim());
+            localStorage.setItem("mc_admin_logged", "true");
+            localStorage.setItem("mc_admin_user", JSON.stringify(data.user));
+          } else {
+            localStorage.removeItem("mt_saved_browser_email");
+            localStorage.removeItem("mc_admin_logged");
+            localStorage.removeItem("mc_admin_user");
+          }
+          sessionStorage.setItem("mc_admin_user", JSON.stringify(data.user));
         }
         const destination = typeof window !== "undefined"
           ? new URLSearchParams(window.location.search).get("redirect") || "/admin/pipeline"
@@ -94,89 +109,68 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-white text-slate-900 font-sans selection:bg-[#58639c] selection:text-white">
       {/* ========================================================== */}
-      {/* LEFT PANE: HIGH OPACITY ATMOSPHERIC WORKSPACE WITH GLASS   */}
+      {/* LEFT PANE: FULL-BLEED MODERN ARCHITECTURAL LOBBY SHOWCASE  */}
       {/* ========================================================== */}
-      <div className="relative hidden lg:flex lg:w-1/2 flex-col justify-between p-8 xl:p-12 2xl:p-14 overflow-hidden bg-[#181b2e] text-white border-r border-slate-200">
-        {/* Subtle ambient luxury background lighting */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#a5aed7]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#58639c]/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative hidden lg:flex lg:w-[52%] xl:w-[55%] min-h-screen flex-col justify-between p-10 xl:p-14 overflow-hidden bg-[#141726] text-white">
+        {/* Full-bleed high-resolution architectural photograph */}
+        <Image
+          src="/images/tourny/building/login-lobby.jpg"
+          alt="Maison Tourny — Hall d'accueil et escalier monumental"
+          fill
+          sizes="(max-width: 1024px) 100vw, 55vw"
+          quality={95}
+          className="object-cover object-center"
+          priority
+        />
+
+        {/* Subtle edge-only architectural scrims keeping the center bright & sharp */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-slate-950/75 via-slate-950/25 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-[#101322]/95 via-[#101322]/65 to-transparent" />
 
         {/* Top Header in Left Pane */}
         <div className="relative z-10 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-inner border border-white/20 shrink-0 group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center gap-3.5 group">
+            <div className="relative w-11 h-11 rounded-xl overflow-hidden shadow-md border border-white/25 shrink-0 group-hover:scale-105 transition-transform">
               <Image
                 src="/images/brand/maison-tourny-logo.png"
                 alt="Maison Tourny"
                 fill
-                sizes="40px"
+                sizes="44px"
                 className="object-cover"
                 priority
               />
             </div>
             <div>
-              <div className="text-sm font-extrabold tracking-tight text-white flex items-center gap-2 group-hover:text-[#a5aed7] transition-colors">
-                <span>MAISON TOURNY</span>
+              <div className="text-base font-extrabold tracking-tight text-white group-hover:text-[#c7cef0] transition-colors drop-shadow-xs">
+                MAISON TOURNY
               </div>
-              <p className="text-[10px] uppercase font-medium tracking-widest text-stone-300">
-                Hôtel Particulier · Bordeaux Fondaudège
+              <p className="text-[10px] uppercase font-semibold tracking-[0.2em] text-white/85 drop-shadow-xs">
+                Hôtel Particulier · Bordeaux Tourny
               </p>
             </div>
           </Link>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/10 backdrop-blur-md border border-white/15 text-stone-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            48 RUE CALVÉ
-          </span>
         </div>
 
-        {/* Center: Authentic Architectural Image Card */}
-        <div className="relative z-10 my-auto py-4 flex flex-col items-center">
-          <div className="relative w-full max-w-sm xl:max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl border border-white/15 group">
-            <Image
-              src="/images/real/maison-calve-signage.jpg"
-              alt="Maison Tourny - Signalétique Intérieure & Espaces"
-              fill
-              sizes="(max-width: 1024px) 100vw, 450px"
-              quality={95}
-              className="object-cover group-hover:scale-103 transition-transform duration-700"
-              priority
-            />
-            {/* Subtle bottom glass caption */}
-            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent flex items-center justify-between text-white">
-              <div>
-                <p className="text-[10px] uppercase tracking-widest font-mono text-emerald-300 font-bold">
-                  SIGNALÉTIQUE INTÉRIEURE
-                </p>
-                <p className="text-xs font-semibold text-white/90">
-                  Cuisine · Salle de Réunion · Openspace
-                </p>
-              </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/20 backdrop-blur-md border border-white/20 font-mono">
-                MC-48
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-6 text-center max-w-md">
-            <h1 className="text-2xl xl:text-3xl font-extrabold text-white tracking-tight leading-snug">
+        {/* Bottom Editorial Title & Minimal Footer */}
+        <div className="relative z-10 mt-auto space-y-6">
+          <div className="max-w-lg">
+            <h1 className="text-3xl xl:text-4xl font-extrabold text-white tracking-tight leading-[1.15] drop-shadow-sm">
               {language === "fr"
                 ? "Bureaux d'exception & espaces de travail"
                 : "Exceptional private offices & workspaces"}
             </h1>
-            <p className="mt-2 text-xs xl:text-sm text-stone-300/80 leading-relaxed font-normal">
+            <p className="mt-2.5 text-sm text-white/85 leading-relaxed font-normal max-w-md">
               {language === "fr"
-                ? "Portail de gestion dédié aux visites privées, suites et résidents du 48 rue Calvé, Bordeaux."
-                : "Dedicated management portal for private visits, suite allocations, and resident hospitality at 48 rue Calvé, Bordeaux."}
+                ? "Portail de gestion dédié à Maison Tourny — opportunités, visites, espaces et résidents."
+                : "Management portal dedicated to Maison Tourny — opportunities, tours, spaces, and residents."}
             </p>
           </div>
-        </div>
 
-        {/* Bottom Legal Notice in Left Pane */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-stone-400 pt-4 border-t border-white/10">
-          <div>© {new Date().getFullYear()} MAISON TOURNY · 48 rue Calvé, 33000 Bordeaux</div>
-          <div className="text-[10px] tracking-widest uppercase font-mono text-stone-400">
-            BORDEAUX CENTRE · JARDIN PUBLIC
+          <div className="flex items-center justify-between text-xs text-white/70 pt-4 border-t border-white/15">
+            <div suppressHydrationWarning>© {new Date().getFullYear()} MAISON TOURNY · Bordeaux</div>
+            <div className="text-[10px] tracking-[0.2em] uppercase font-mono text-white/75">
+              BORDEAUX CENTRE · TOURNY
+            </div>
           </div>
         </div>
       </div>
@@ -263,7 +257,7 @@ export default function AdminLoginPage() {
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete={rememberMe ? "on" : "off"} className="space-y-4">
             {/* Email Field with Soft Blue-Grey Tint Background */}
             <div>
               <label htmlFor="admin-email" className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
@@ -277,11 +271,11 @@ export default function AdminLoginPage() {
                   id="admin-email"
                   name="email"
                   type="email"
-                  autoComplete="username"
+                  autoComplete={rememberMe ? "username" : "off"}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@maisoncalve.fr"
+                  placeholder="adresse@email.fr"
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#eef0f8] border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:border-[#58639c] focus:ring-2 focus:ring-[#58639c]/10 transition-all placeholder:text-slate-400 shadow-2xs"
                 />
               </div>
@@ -298,8 +292,8 @@ export default function AdminLoginPage() {
                   onClick={() =>
                     alert(
                       language === "fr"
-                        ? "Identifiants Super Admin : euroitofficial@gmail.com / 3uro!t2026 (ou admin@maisoncalve.fr / admin123)"
-                        : "Super Admin credentials: euroitofficial@gmail.com / 3uro!t2026 (or admin@maisoncalve.fr / admin123)"
+                        ? "Veuillez contacter l'administrateur Maison Tourny pour réinitialiser vos identifiants."
+                        : "Please contact the Maison Tourny administrator to reset your credentials."
                     )
                   }
                   className="text-[11px] text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
@@ -315,7 +309,7 @@ export default function AdminLoginPage() {
                   id="admin-password"
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
+                  autoComplete={rememberMe ? "current-password" : "new-password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -333,17 +327,27 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            {/* Remember Me Checkbox */}
+            {/* Remember Me / Save This Browser Checkbox */}
             <div className="flex items-center gap-2 pt-1">
               <input
                 type="checkbox"
                 id="remember"
                 checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setRememberMe(checked);
+                  if (!checked && typeof window !== "undefined") {
+                    localStorage.removeItem("mt_saved_browser_email");
+                    localStorage.removeItem("mc_admin_logged");
+                    localStorage.removeItem("mc_admin_user");
+                  }
+                }}
                 className="w-4 h-4 rounded border-slate-300 text-[#58639c] focus:ring-[#58639c] cursor-pointer"
               />
               <label htmlFor="remember" className="text-xs text-slate-600 font-medium cursor-pointer select-none">
-                {language === "fr" ? "Mémoriser ma session pendant 24 heures" : "Remember my session for 24 hours"}
+                {language === "fr"
+                  ? "Enregistrer ce navigateur et mémoriser ma session"
+                  : "Save this browser & keep session active"}
               </label>
             </div>
 
@@ -378,7 +382,7 @@ export default function AdminLoginPage() {
 
         {/* Bottom Minimal Watermark */}
         <div className="text-center text-[10px] text-slate-400 uppercase tracking-widest">
-          MAISON TOURNY · 48 RUE CALVÉ, 33000 BORDEAUX
+          MAISON TOURNY · QUARTIER TOURNY, 33000 BORDEAUX
         </div>
       </div>
     </div>

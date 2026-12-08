@@ -345,7 +345,7 @@ export default function AudienceSection({
 
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-[11px] font-medium text-stone-300">
               <MapPin className="w-3.5 h-3.5 text-stone-400" />
-              <span>48 Rue Calvé · Bordeaux Fondaudège</span>
+              <span>Quartier Tourny · Bordeaux Centre</span>
             </div>
           </div>
 

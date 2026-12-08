@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const rawName = path.basename(file.name, originalExt).toLowerCase().replace(/[^a-z0-9_-]/g, "-");
     const fileName = `space-${Date.now()}-${rawName.slice(0, 30)}${originalExt}`;
 
-    const uploadDir = path.join(process.cwd(), "public", "images", "spaces");
+    const uploadDir = path.join(process.cwd(), "public", "images", "tourny", "uploads");
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     const filePath = path.join(uploadDir, fileName);
     fs.writeFileSync(filePath, buffer);
 
-    const publicUrl = `/images/spaces/${fileName}`;
+    const publicUrl = `/images/tourny/uploads/${fileName}`;
 
     return NextResponse.json({
       success: true,

@@ -55,8 +55,12 @@ export default function AdminLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [timeRange, setTimeRange] = useState<"7d" | "30d" | "90d" | "12m">("30d");
   const [searchVal, setSearchVal] = useState("");
-  const [leadsCount, setLeadsCount] = useState<number>(7);
-  const [toursCount, setToursCount] = useState<number>(6);
+  const [leadsCount, setLeadsCount] = useState<number>(0);
+  const [toursCount, setToursCount] = useState<number>(0);
+  const [availableSpacesCount, setAvailableSpacesCount] = useState<number>(0);
+  const [totalSpacesCount, setTotalSpacesCount] = useState<number>(0);
+  const [tenantsCount, setTenantsCount] = useState<number>(0);
+  const [mediaCount, setMediaCount] = useState<number>(0);
   const [refreshing, setRefreshing] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -68,7 +72,7 @@ export default function AdminLayout({
     phone: "",
     company: "",
     type: "private-office" as "private-office" | "open-space" | "meeting-room",
-    officeSize: "28 m² (5-6 postes)",
+    officeSize: "Suite sur mesure",
     date: "",
     timeSlot: "morning",
     source: "Book a Private Tour (Admin)",
@@ -80,9 +84,9 @@ export default function AdminLayout({
   // Client-side authentication guard & dynamic session validation
   const [authVerified, setAuthVerified] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; email: string; role: string }>({
-    name: "Paul (Directeur d'exploitation)",
-    email: "admin@maisoncalve.fr",
-    role: "Super Admin"
+    name: "Admin Maison Tourny",
+    email: "",
+    role: "Admin"
   });
   const [currentSearch, setCurrentSearch] = useState("");
 
@@ -90,7 +94,7 @@ export default function AdminLayout({
     if (typeof window !== "undefined") {
       setCurrentSearch(window.location.search);
       try {
-        const saved = localStorage.getItem("mc_admin_user");
+        const saved = sessionStorage.getItem("mc_admin_user") || localStorage.getItem("mc_admin_user");
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed?.email) setCurrentUser(parsed);
@@ -112,7 +116,10 @@ export default function AdminLayout({
             if (data.user) {
               setCurrentUser(data.user);
               if (typeof window !== "undefined") {
-                localStorage.setItem("mc_admin_user", JSON.stringify(data.user));
+                sessionStorage.setItem("mc_admin_user", JSON.stringify(data.user));
+                if (localStorage.getItem("mt_saved_browser_email")) {
+                  localStorage.setItem("mc_admin_user", JSON.stringify(data.user));
+                }
               }
             }
           } else {
@@ -136,18 +143,34 @@ export default function AdminLayout({
     };
   }, [pathname]);
 
-  // Fetch count stats
+  // Fetch count stats dynamically across all modules
   const fetchCounts = async () => {
     try {
       setRefreshing(true);
-      const res = await fetch("/api/admin/leads");
-      const data = await res.json();
-      if (data.success && data.leads) {
-        setLeadsCount(data.leads.length);
-        const tours = data.leads.filter(
+      const [leadsRes, spacesRes, tenantsRes, mediaRes] = await Promise.all([
+        fetch("/api/admin/leads", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/api/admin/spaces", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/api/admin/tenants", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/api/admin/media", { cache: "no-store" }).then((r) => r.json()).catch(() => null)
+      ]);
+      if (leadsRes?.success && leadsRes.leads) {
+        setLeadsCount(leadsRes.leads.length);
+        const tours = leadsRes.leads.filter(
           (l: Lead) => l.visitRequested || l.source.toLowerCase().includes("tour") || l.source.toLowerCase().includes("visit")
         ).length;
         setToursCount(tours);
+      }
+      if (spacesRes?.success && Array.isArray(spacesRes.spaces)) {
+        const avail = spacesRes.spaces.filter((s: { status?: string }) => s.status === "available").length;
+        setAvailableSpacesCount(avail);
+        setTotalSpacesCount(spacesRes.spaces.length);
+      }
+      if (tenantsRes?.success && Array.isArray(tenantsRes.tenants)) {
+        const activeTenants = tenantsRes.tenants.filter((tenant: { status?: string }) => tenant.status === "active").length;
+        setTenantsCount(activeTenants);
+      }
+      if (mediaRes?.success && Array.isArray(mediaRes.assets)) {
+        setMediaCount(mediaRes.assets.length);
       }
     } catch (err) {
       console.error("Error fetching admin counts:", err);
@@ -203,7 +226,7 @@ export default function AdminLayout({
           phone: "",
           company: "",
           type: "private-office",
-          officeSize: "28 m² (5-6 postes)",
+          officeSize: "Suite sur mesure",
           date: "",
           timeSlot: "morning",
           source: "Book a Private Tour (Admin)",
@@ -232,7 +255,7 @@ export default function AdminLayout({
     items: NavItem[];
   }
 
-  // Nav Items definition
+  // Full Admin Navigation Modules
   const navItems: NavGroup[] = [
     {
       group: t("nav.overview"),
@@ -244,15 +267,30 @@ export default function AdminLayout({
       group: t("nav.crm"),
       items: [
         { label: t("nav.pipeline"), href: "/admin/pipeline", icon: Kanban, badge: leadsCount },
-        { label: t("nav.spaces"), href: "/admin/spaces", icon: Building2, detail: t("nav.spaces.avail") },
-        { label: t("nav.tenants"), href: "/admin/tenants", icon: Users, detail: t("nav.tenants.active") }
+        {
+          label: t("nav.spaces"),
+          href: "/admin/spaces",
+          icon: Building2,
+          detail: `${availableSpacesCount} ${language === "fr" ? "dispos" : "available"}`
+        },
+        {
+          label: t("nav.tenants"),
+          href: "/admin/tenants",
+          icon: Users,
+          detail: `${tenantsCount} ${language === "fr" ? (tenantsCount > 1 ? "actifs" : "actif") : "active"}`
+        }
       ]
     },
     {
       group: t("nav.content"),
       items: [
         { label: t("nav.cms"), href: "/admin/cms", icon: FileEdit },
-        { label: t("nav.media"), href: "/admin/media", icon: FolderOpen }
+        {
+          label: t("nav.media"),
+          href: "/admin/media",
+          icon: FolderOpen,
+          detail: mediaCount > 0 ? `${mediaCount}` : undefined
+        }
       ]
     },
     {
@@ -295,7 +333,7 @@ export default function AdminLayout({
                   MAISON TOURNY
                 </div>
                 <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-                  ESPACE GESTION
+                  {language === "en" ? "MANAGEMENT PORTAL" : "ESPACE GESTION"}
                 </div>
               </div>
             </Link>
@@ -402,7 +440,7 @@ export default function AdminLayout({
               <ExternalLink className="w-3.5 h-3.5 text-calve-slate" />
               <span>{t("nav.view_site")}</span>
             </span>
-            <span className="text-[10px] text-calve-muted font-mono">maisoncalve.fr ↗</span>
+            <span className="text-[10px] text-calve-muted font-mono">maisontourny.fr ↗</span>
           </Link>
 
           <div className="flex items-center justify-between px-2 pt-1">
@@ -412,10 +450,12 @@ export default function AdminLayout({
               </div>
               <div className="text-left min-w-0">
                 <div className="text-xs font-bold text-calve-charcoal leading-none truncate">
-                  {currentUser.name || t("nav.admin_user")}
+                  {language === "en" && currentUser.name === "Paul (Directeur d'exploitation)"
+                    ? "Maison Tourny Admin"
+                    : currentUser.name || t("nav.admin_user")}
                 </div>
                 <div className="text-[10px] text-calve-muted mt-0.5 font-mono truncate">
-                  {currentUser.email || "admin@maisoncalve.fr"}
+                  {currentUser.email || ""}
                 </div>
               </div>
             </div>
@@ -533,7 +573,7 @@ export default function AdminLayout({
                 <div className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-1">
                   <span>MAISON TOURNY</span>
                   <span>•</span>
-                  <span>48 RUE CALVÉ, BORDEAUX</span>
+                  <span>BORDEAUX TOURNY</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-calve-charcoal tracking-tight">
                   {title}
@@ -647,9 +687,9 @@ export default function AdminLayout({
                     onChange={(e: any) => setModalForm({ ...modalForm, type: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs focus:border-calve-slate font-medium"
                   >
-                    <option value="private-office">{language === "fr" ? "Bureau Privatif (21 ou 28m²)" : "Private Office (21 or 28 sqm)"}</option>
-                    <option value="open-space">{language === "fr" ? "Open Space (Fixe ou Nomade)" : "Open Space (Dedicated or Hot Desk)"}</option>
-                    <option value="meeting-room">{language === "fr" ? "Salle de Réunion 30 m²" : "Meeting Room 30 sqm"}</option>
+                    <option value="private-office">{language === "fr" ? "Bureau Privatif (Sur devis)" : "Private Office (On Request)"}</option>
+                    <option value="open-space">{language === "fr" ? "Open Space (30 postes · 199€/250€ ou Pass 10€/20€)" : "Open Space (30 desks · €199/€250 or €10/€20 pass)"}</option>
+                    <option value="meeting-room">{language === "fr" ? "Salles de Réunion (4 salles)" : "Meeting Rooms (4 suites)"}</option>
                   </select>
                 </div>
 
@@ -690,7 +730,7 @@ export default function AdminLayout({
                   rows={2}
                   value={modalForm.initialNote}
                   onChange={(e) => setModalForm({ ...modalForm, initialNote: e.target.value })}
-                  placeholder={language === "fr" ? "Ex: Intéressé par le bureau 28m², visite fixée ce vendredi..." : "Ex: Interested in 28sqm suite, tour scheduled this Friday..."}
+                  placeholder={language === "fr" ? "Ex: Intéressé par une suite privative, visite souhaitée..." : "Ex: Interested in a private suite, tour requested..."}
                   className="w-full px-3.5 py-2 rounded-xl border border-calve-border text-xs focus:border-calve-slate"
                 />
               </div>

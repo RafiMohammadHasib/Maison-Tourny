@@ -189,45 +189,39 @@ function getStatusBadgeConfig(status: LeadStatus, isEnglish: boolean) {
 function getLeadFinancials(lead: Lead, isEnglish: boolean): { label: string; rate: string } {
   if (lead.type === "private-office") {
     const defaultName = isEnglish ? "Private Office" : "Bureau Privatif";
-    if (lead.officeSize?.includes("25") || lead.officeSize?.includes("28")) {
-      return { 
-        label: isEnglish ? lead.officeSize.replace(/Bureau [pP]rivatif/g, "Private Office").replace("postes", "desks") : lead.officeSize, 
-        rate: isEnglish ? "€1,200 excl. VAT/mo" : "1 200 € HT/mois" 
-      };
-    }
-    if (lead.officeSize?.includes("17") || lead.officeSize?.includes("21")) {
-      return { 
-        label: isEnglish ? lead.officeSize.replace(/Bureau [pP]rivatif/g, "Private Office").replace("postes", "desks") : lead.officeSize, 
-        rate: isEnglish ? "€950 excl. VAT/mo" : "950 € HT/mois" 
-      };
-    }
-    return { label: lead.officeSize || defaultName, rate: isEnglish ? "€850 excl. VAT/mo" : "850 € HT/mois" };
+    return {
+      label: lead.officeSize || defaultName,
+      rate: isEnglish ? "On Request" : "Sur devis"
+    };
   }
   if (lead.type === "open-space") {
     const stations = lead.workstationCount || 1;
-    const isNomade = lead.openSpacePlan === "flexible";
-    const unitPrice = isNomade ? 180 : 250;
+    const isPass = lead.openSpacePlan === "flexible";
+    if (isPass) {
+      return {
+        label: isEnglish ? "Open Space (Day / Half-day Pass)" : "Open Space (Pass Journée / ½j)",
+        rate: isEnglish ? "€10 / €20 excl. VAT" : "10€ / 20€ HT"
+      };
+    }
+    const unitPrice = 199;
     const total = unitPrice * stations;
-    const planName = isNomade 
-      ? (isEnglish ? "Hot Desk" : "Poste Nomade") 
-      : (isEnglish ? "Dedicated Desk" : "Poste Fixe");
     return {
-      label: `Open Space (${planName} × ${stations})`,
+      label: `Open Space (${stations} ${isEnglish ? (stations > 1 ? "desks" : "desk") : (stations > 1 ? "postes" : "poste")})`,
       rate: isEnglish ? `€${total} excl. VAT/mo` : `${total} € HT/mois`
     };
   }
   if (lead.type === "meeting-room") {
     const isDay = lead.timeSlot === "full-day";
     return {
-      label: isEnglish ? "Meeting Room 30 sqm" : "Salle de Réunion 30 m²",
-      rate: isDay 
-        ? (isEnglish ? "€200 excl. VAT (full day)" : "200 € HT (journée)") 
-        : (isEnglish ? "€120 excl. VAT (half-day)" : "120 € HT (demi-j)")
+      label: isEnglish ? "Meeting Room" : "Salle de Réunion",
+      rate: isDay
+        ? isEnglish ? "€200 / €220 excl. VAT (full day)" : "200€ / 220€ HT (journée)"
+        : isEnglish ? "€120 / €150 excl. VAT (half-day)" : "120€ / 150€ HT (demi-j)"
     };
   }
-  return { 
-    label: isEnglish ? "Specific Request" : "Demande Spécifique", 
-    rate: isEnglish ? "Custom Quote" : "Sur devis" 
+  return {
+    label: isEnglish ? "Specific Request" : "Demande Spécifique",
+    rate: isEnglish ? "On Request" : "Sur devis"
   };
 }
 
@@ -265,6 +259,7 @@ export default function AdminDashboardPage() {
     assignedParkingBays?: number;
     totalParkingBays?: number;
   } | null>(null);
+  const [mediaCount, setMediaCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
   // Filters & Tabs
@@ -296,10 +291,11 @@ export default function AdminDashboardPage() {
   const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
-      const [leadsRes, spacesRes, tenantsRes] = await Promise.all([
-        fetch("/api/admin/leads").then((r) => r.json()).catch(() => ({ success: false })),
-        fetch("/api/admin/spaces").then((r) => r.json()).catch(() => ({ success: false })),
-        fetch("/api/admin/tenants").then((r) => r.json()).catch(() => ({ success: false }))
+      const [leadsRes, spacesRes, tenantsRes, mediaRes] = await Promise.all([
+        fetch("/api/admin/leads", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ success: false })),
+        fetch("/api/admin/spaces", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ success: false })),
+        fetch("/api/admin/tenants", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ success: false })),
+        fetch("/api/admin/media", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ success: false }))
       ]);
 
       if (leadsRes?.success) {
@@ -313,6 +309,9 @@ export default function AdminDashboardPage() {
       if (tenantsRes?.success) {
         setTenants(tenantsRes.tenants || []);
         if (tenantsRes.metrics && !spacesRes?.metrics) setInventoryMetrics(tenantsRes.metrics);
+      }
+      if (mediaRes?.success && Array.isArray(mediaRes.assets)) {
+        setMediaCount(mediaRes.assets.length);
       }
     } catch (err) {
       console.error("Failed to fetch dashboard data:", err);
@@ -344,8 +343,10 @@ export default function AdminDashboardPage() {
       if (newStatus === "won") {
         const companyOrName = lead?.company || lead?.name || "Client";
         setToastMessage({
-          title: `🎉 Lead Gagné ! (${companyOrName})`,
-          subtitle: "Ajouté à l'Annuaire des Résidents et son espace est maintenant Réservé."
+          title: isEnglish ? `Lead Won! (${companyOrName})` : `Lead Gagné ! (${companyOrName})`,
+          subtitle: isEnglish
+            ? "Added to Residents Directory and space marked Occupied."
+            : "Ajouté à l'Annuaire des Résidents et son espace est maintenant Réservé."
         });
         setTimeout(() => setToastMessage(null), 7000);
       }
@@ -432,7 +433,7 @@ export default function AdminDashboardPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `maison-calve-leads-${new Date().toISOString().split("T")[0]}.csv`);
+    link.setAttribute("download", `maison-tourny-leads-${new Date().toISOString().split("T")[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -458,31 +459,33 @@ export default function AdminDashboardPage() {
     if (inventoryMetrics?.totalPrivateOffices !== undefined) {
       return inventoryMetrics.totalPrivateOffices;
     }
-    return Math.max(privateOffices.length + 3, 5);
+    return privateOffices.length;
   }, [inventoryMetrics, privateOffices]);
 
   const suitesSubtext = useMemo(() => {
     if (privateOffices.length === 0) {
-      return t("dashboard.metric.suites_sub");
+      return isEnglish ? "Loading live spaces..." : "Chargement des espaces...";
     }
     const avail = privateOffices.filter((s) => s.status === "available");
     if (avail.length >= 2) {
-      return isEnglish ? "21sqm (€950) & 28sqm (€1,200) excl. VAT" : "21m² (950€) & 28m² (1 200€) HT";
+      return isEnglish
+        ? `${avail.length} private suites · Pricing on request`
+        : `${avail.length} suites privatives · Tarif sur demande`;
     }
     if (avail.length === 1) {
       return isEnglish
-        ? `${avail[0].area} (${avail[0].price} excl. VAT) available`
-        : `${avail[0].name} (${avail[0].price}) disponible`;
+        ? `${avail[0].name_en || avail[0].name} available`
+        : `${avail[0].name} disponible`;
     }
     return isEnglish ? "100% occupied · Priority waitlist" : "100% complet · Liste d'attente active";
-  }, [privateOffices, isEnglish, t]);
+  }, [privateOffices, isEnglish]);
 
   // Real-time Tenant Retention metrics
   const retentionStats = useMemo(() => {
     if (tenants.length === 0) {
       return {
-        rate: stats?.retentionRate || "98%",
-        sub: t("dashboard.metric.retention_sub")
+        rate: "0%",
+        sub: isEnglish ? "No active tenants yet" : "Aucun résident actif"
       };
     }
     const activeCount = tenants.filter((t) => t.status === "active").length;
@@ -688,7 +691,7 @@ export default function AdminDashboardPage() {
     const formattedLabels = rawValues.map((v) => {
       if (chartMetric === "leads") return `${v} lead${v > 1 ? "s" : ""}`;
       if (chartMetric === "tours") return `${v} ${isEnglish ? "tour" : "visite"}${v > 1 ? "s" : ""}`;
-      return `${v.toLocaleString()} € HT`;
+      if (chartMetric === "revenue") return `${v.toLocaleString()} € ${isEnglish ? "excl. VAT" : "HT"}`;
     });
 
     return {
@@ -942,7 +945,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <div className="text-[10px] text-slate-300 flex items-center justify-between mt-0.5">
                       <span>{isEnglish ? "Est. Pipeline" : "Pipeline est."}</span>
-                      <span className="font-bold text-emerald-300">{chartData[hoveredPointIdx].revenue.toLocaleString()} € HT</span>
+                      <span className="font-bold text-emerald-300">{chartData[hoveredPointIdx].revenue.toLocaleString()} € {isEnglish ? "excl. VAT" : "HT"}</span>
                     </div>
                     {chartData[hoveredPointIdx].officeCount > 0 && (
                       <div className="text-[10px] text-slate-400 flex items-center justify-between mt-0.5">
@@ -1160,7 +1163,7 @@ export default function AdminDashboardPage() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-medium text-calve-muted">
-                        {isEnglish ? "Offices 17-28 m²" : "Bureaux 17-28 m²"}
+                        {isEnglish ? "Private Offices" : "Bureaux Privatifs"}
                       </span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-calve-muted/60 group-hover:text-calve-charcoal transition-colors" />
                     </div>
@@ -1210,7 +1213,11 @@ export default function AdminDashboardPage() {
                       <ArrowUpRight className="w-3.5 h-3.5 text-calve-muted/60 group-hover:text-calve-charcoal transition-colors" />
                     </div>
                     <div className="text-base font-extrabold mt-1">
-                      {isEnglish ? "4K Assets" : "Photos 4K"}
+                      {mediaCount > 0
+                        ? `${mediaCount} ${isEnglish ? "assets" : "fichiers"}`
+                        : isEnglish
+                        ? "Gallery Assets"
+                        : "Photothèque"}
                     </div>
                   </Link>
                 </div>

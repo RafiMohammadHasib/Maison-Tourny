@@ -26,6 +26,7 @@ import {
   GripVertical,
   ArrowRight,
   User,
+  Users,
   ExternalLink,
   ChevronRight,
   AlertCircle,
@@ -183,7 +184,7 @@ export default function PipelinePage() {
   // Selected lead modal for detailed view & note adding
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [newNoteText, setNewNoteText] = useState("");
-  const [noteAuthor, setNoteAuthor] = useState("Paul (Directeur)");
+  const [noteAuthor, setNoteAuthor] = useState("Maison Tourny Admin");
 
   // Quick manual lead creation modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -193,7 +194,7 @@ export default function PipelinePage() {
     phone: "",
     company: "",
     type: "private-office" as "private-office" | "open-space" | "meeting-room",
-    officeSize: "21 m² (3-4 postes)",
+    officeSize: "Suite sur mesure",
     date: "",
     timeSlot: "morning",
     priority: "high" as LeadPriority,
@@ -262,14 +263,20 @@ export default function PipelinePage() {
       if (newStatus === "won") {
         const companyOrName = lead?.company || lead?.name || "Client";
         setToastMessage({
-          title: `🎉 Lead Gagné ! (${companyOrName})`,
-          subtitle: "Enregistré comme Résident et l'espace est maintenant marqué comme Réservé."
+          title: language === "fr" ? `Lead Gagné ! (${companyOrName})` : `Lead Won! (${companyOrName})`,
+          subtitle:
+            language === "fr"
+              ? "Enregistré comme Résident et l'espace est maintenant marqué comme Réservé."
+              : "Registered as Resident and space is now marked Booked."
         });
         setTimeout(() => setToastMessage(null), 7000);
       } else {
         setToastMessage({
-          title: "Étape du pipeline mise à jour",
-          subtitle: `Le dossier a été transféré vers "${newStatus}".`
+          title: language === "fr" ? "Étape du pipeline mise à jour" : "Pipeline stage updated",
+          subtitle:
+            language === "fr"
+              ? `Le dossier a été transféré vers "${newStatus}".`
+              : `Moved lead to "${newStatus}".`
         });
         setTimeout(() => setToastMessage(null), 3000);
       }
@@ -361,7 +368,7 @@ export default function PipelinePage() {
           phone: "",
           company: "",
           type: "private-office",
-          officeSize: "21 m² (3-4 postes)",
+          officeSize: "Suite sur mesure",
           date: "",
           timeSlot: "morning",
           priority: "high",
@@ -455,42 +462,33 @@ export default function PipelinePage() {
     return status;
   };
 
-  // Helper for card pricing formatting
+  // Helper for card pricing / budget formatting
   const getCardPrice = (lead: Lead) => {
-    if (lead.type === "private-office") {
-      if (lead.officeSize?.includes("28") || lead.officeSize?.includes("25")) return "1 200 € HT";
-      return "950 € HT";
+    if (lead.budget && lead.budget.trim()) return lead.budget;
+    if (lead.type === "private-office" || lead.type === "entire-building") {
+      return language === "fr" ? "Sur devis" : "On Request";
     }
     if (lead.type === "open-space") {
-      if (lead.openSpacePlan === "fixe") {
-        const count = lead.workstationCount || 1;
-        return `${count * 250} € HT`;
-      }
-      return "20 € HT";
+      return lead.openSpacePlan === "fixe" ? "199€ – 250€ HT" : "10€ – 20€ HT";
     }
     if (lead.type === "meeting-room") {
-      return lead.timeSlot === "full-day" ? "200 € HT" : "120 € HT";
+      return lead.timeSlot === "full-day" ? "200€ – 220€ HT" : "120€ – 150€ HT";
     }
-    return "950 € HT";
+    return language === "fr" ? "Sur devis" : "On Request";
   };
 
   // Helper for category badge pill
   const getCategoryBadge = (lead: Lead) => {
-    const isTour =
-      lead.visitRequested ||
-      lead.source.toLowerCase().includes("tour") ||
-      lead.source.toLowerCase().includes("visit");
-
-    if (isTour) {
+    if (lead.type === "entire-building") {
       return {
-        label: language === "fr" ? "VISITE PRIVÉE" : "PRIVATE TOUR",
-        className: "bg-emerald-50 text-emerald-800 border-emerald-200/90 font-bold"
+        label: language === "fr" ? "VISITE IMMEUBLE" : "BUILDING TOUR",
+        className: "bg-indigo-50 text-indigo-800 border-indigo-200/90 font-bold"
       };
     }
     if (lead.type === "private-office") {
       return {
-        label: language === "fr" ? "DEMANDE LOCATAIRE" : "TENANT REQUEST",
-        className: "bg-sky-50 text-sky-800 border-sky-200/90 font-bold"
+        label: language === "fr" ? "BUREAUX PRIVATIFS" : "PRIVATE OFFICES",
+        className: "bg-emerald-50 text-emerald-800 border-emerald-200/90 font-bold"
       };
     }
     if (lead.type === "open-space") {
@@ -506,7 +504,7 @@ export default function PipelinePage() {
       };
     }
     return {
-      label: language === "fr" ? "MESSAGE CONTACT" : "CONTACT MESSAGE",
+      label: language === "fr" ? "VISITE" : "TOUR",
       className: "bg-slate-100 text-slate-700 border-slate-200/90 font-bold"
     };
   };
@@ -570,7 +568,7 @@ export default function PipelinePage() {
               </span>
               <span className="text-slate-300">•</span>
               <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">
-                BORDEAUX FONDAUDÈGE
+                BORDEAUX TOURNY
               </span>
             </div>
 
@@ -778,27 +776,40 @@ export default function PipelinePage() {
                             )}
                           </div>
 
-                          {/* Bold Price */}
-                          <div className="text-xs font-black text-calve-charcoal">
-                            {price}
+                          {/* Budget & Team Size Row */}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-black text-calve-charcoal truncate">
+                              {price}
+                            </span>
+                            {(lead.teamSize || lead.workstationCount) && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-calve-stone/60 text-calve-charcoal shrink-0">
+                                {lead.teamSize || lead.workstationCount} {language === "fr" ? "pers." : "ppl"}
+                              </span>
+                            )}
                           </div>
 
                           {/* Space Spec Pill */}
                           <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-600 font-semibold max-w-full truncate">
                             <Home className="w-3 h-3 text-calve-slate shrink-0" />
                             <span className="truncate">
-                              {lead.type === "private-office"
-                                ? lead.officeSize || "Bureau 21 m²"
+                              {lead.type === "entire-building"
+                                ? language === "fr"
+                                  ? "Visite Immeuble Complet"
+                                  : "Entire Building Tour"
+                                : lead.type === "private-office"
+                                ? lead.officeSize || (language === "fr" ? "Bureaux Privatifs" : "Private Offices")
                                 : lead.type === "open-space"
-                                ? `Open Space (${lead.openSpacePlan === "fixe" ? "Poste Fixe" : "Nomade"})`
-                                : "Salle Réunion 30m²"}
+                                ? (language === "fr" ? "Open Space (30 postes)" : "Open Space (30 desks)")
+                                : language === "fr"
+                                ? "Salles de Réunion"
+                                : "Meeting Rooms"}
                             </span>
                           </div>
 
                           {/* Location */}
                           <div className="text-[10px] text-calve-muted truncate flex items-center gap-1">
                             <MapPin className="w-2.5 h-2.5 text-slate-400 shrink-0" />
-                            <span>48 rue Calvé · Bordeaux</span>
+                            <span>Maison Tourny · Bordeaux</span>
                           </div>
 
                           {/* Notes preview pill if any */}
@@ -1003,23 +1014,39 @@ export default function PipelinePage() {
                 </div>
               </div>
 
-              {/* Space & Pricing Card */}
+              {/* Space, Budget & Team Size Card */}
               <div className="p-3.5 rounded-2xl bg-white border border-calve-border space-y-2 shadow-2xs">
                 <span className="text-[10px] text-calve-muted uppercase font-bold tracking-wider block">
-                  {language === "fr" ? "Espace & Tarif Locatif" : "Space & Rate"}
+                  {language === "fr" ? "Visite, Budget & Équipe" : "Tour, Budget & Team Size"}
                 </span>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="text-base font-black text-calve-charcoal">
-                    {getCardPrice(selectedLead)}
+                    {language === "fr" ? "Budget :" : "Budget:"} {getCardPrice(selectedLead)}
                   </div>
+                  {(selectedLead.teamSize || selectedLead.workstationCount) && (
+                    <div className="text-xs text-calve-slate font-bold flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5" />
+                      <span>
+                        {language === "fr" ? "Équipe :" : "Team size:"}{" "}
+                        {selectedLead.teamSize || selectedLead.workstationCount}{" "}
+                        {language === "fr" ? "personne(s)" : "person(s)"}
+                      </span>
+                    </div>
+                  )}
                   <div className="text-xs text-calve-charcoal font-semibold flex items-center gap-1.5">
                     <Home className="w-3.5 h-3.5 text-calve-slate" />
                     <span>
-                      {selectedLead.type === "private-office"
-                        ? selectedLead.officeSize || "Bureau 21 m²"
+                      {selectedLead.type === "entire-building"
+                        ? language === "fr"
+                          ? "Visite Immeuble Complet"
+                          : "Entire Building Tour"
+                        : selectedLead.type === "private-office"
+                        ? selectedLead.officeSize || (language === "fr" ? "Bureaux Privatifs (Sur devis)" : "Private Offices (On Request)")
                         : selectedLead.type === "open-space"
-                        ? `Open Space (${selectedLead.openSpacePlan === "fixe" ? "Poste Fixe" : "Nomade"})`
-                        : "Salle Réunion 30m²"}
+                        ? (language === "fr" ? "Open Space (30 postes)" : "Open Space (30 desks)")
+                        : language === "fr"
+                        ? "Salles de Réunion"
+                        : "Meeting Rooms"}
                     </span>
                   </div>
                   {selectedLead.date && (
@@ -1070,9 +1097,9 @@ export default function PipelinePage() {
                     onChange={(e) => setNoteAuthor(e.target.value)}
                     className="px-2 py-0.5 rounded-lg bg-white border border-calve-border text-[11px] font-bold text-calve-charcoal cursor-pointer"
                   >
-                    <option value="Paul (Directeur)">Paul (Directeur)</option>
-                    <option value="Clara (Accueil)">Clara (Accueil)</option>
-                    <option value="Administrateur">Administrateur</option>
+                    <option value="Maison Tourny Admin">{language === "fr" ? "Équipe Maison Tourny" : "Maison Tourny Admin"}</option>
+                    <option value="Accueil / Conciergerie">{language === "fr" ? "Accueil / Conciergerie" : "Concierge Desk"}</option>
+                    <option value="Direction">{language === "fr" ? "Direction" : "Management"}</option>
                   </select>
                 </div>
               </div>
@@ -1224,23 +1251,27 @@ export default function PipelinePage() {
               <div className="p-5 sm:p-6 overflow-y-auto space-y-3.5 text-xs flex-1 [scrollbar-width:thin]">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-calve-charcoal">Nom & Prénom *</label>
+                  <label className="font-bold text-calve-charcoal">
+                    {language === "fr" ? "Nom & Prénom *" : "Full Name *"}
+                  </label>
                   <input
                     type="text"
                     required
                     value={createForm.name}
                     onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                    placeholder="Jean Dupont"
+                    placeholder={language === "fr" ? "Jean Dupont" : "John Doe"}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-bold text-calve-charcoal">Société / Entité</label>
+                  <label className="font-bold text-calve-charcoal">
+                    {language === "fr" ? "Société / Entité" : "Company / Organization"}
+                  </label>
                   <input
                     type="text"
                     value={createForm.company}
                     onChange={(e) => setCreateForm({ ...createForm, company: e.target.value })}
-                    placeholder="Cabinet Dupont"
+                    placeholder={language === "fr" ? "Cabinet Dupont" : "Studio / Company"}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate"
                   />
                 </div>
@@ -1248,24 +1279,28 @@ export default function PipelinePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-calve-charcoal">Téléphone direct *</label>
+                  <label className="font-bold text-calve-charcoal">
+                    {language === "fr" ? "Téléphone direct *" : "Direct Phone *"}
+                  </label>
                   <input
                     type="tel"
                     required
                     value={createForm.phone}
                     onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })}
-                    placeholder="06 12 34 56 78"
+                    placeholder={language === "fr" ? "06 12 34 56 78" : "+33 6 12 34 56 78"}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate font-mono"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-bold text-calve-charcoal">Email professionnel *</label>
+                  <label className="font-bold text-calve-charcoal">
+                    {language === "fr" ? "Email professionnel *" : "Work Email *"}
+                  </label>
                   <input
                     type="email"
                     required
                     value={createForm.email}
                     onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
-                    placeholder="jean@dupont.fr"
+                    placeholder={language === "fr" ? "jean@dupont.fr" : "contact@company.com"}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate"
                   />
                 </div>
@@ -1273,47 +1308,64 @@ export default function PipelinePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-calve-charcoal">Type d&apos;espace</label>
+                  <label className="font-bold text-calve-charcoal">
+                    {language === "fr" ? "Type d'espace" : "Space Type"}
+                  </label>
                   <select
                     value={createForm.type}
                     onChange={(e) => setCreateForm({ ...createForm, type: e.target.value as any })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate font-medium"
                   >
-                    <option value="private-office">Bureau Privatif (17 ou 28 m²)</option>
-                    <option value="open-space">Open Space (Poste fixe 250€)</option>
-                    <option value="meeting-room">Salle de Réunion (30m²)</option>
+                    <option value="private-office">
+                      {language === "fr" ? "Bureaux Privatifs (Sur devis)" : "Private Offices (On Request)"}
+                    </option>
+                    <option value="open-space">
+                      {language === "fr" ? "Open Space (30 postes)" : "Open Space (30 desks)"}
+                    </option>
+                    <option value="meeting-room">
+                      {language === "fr" ? "Salles de Réunion (4 salles)" : "Meeting Rooms (4 suites)"}
+                    </option>
+                    <option value="entire-building">
+                      {language === "fr" ? "Visite Immeuble Complet" : "Entire Building Tour"}
+                    </option>
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="font-bold text-calve-charcoal">Précision / Taille</label>
+                  <label className="font-bold text-calve-charcoal">
+                    {language === "fr" ? "Précision / Suite" : "Suite / Size"}
+                  </label>
                   <input
                     type="text"
                     value={createForm.officeSize}
                     onChange={(e) => setCreateForm({ ...createForm, officeSize: e.target.value })}
-                    placeholder="21 m² (3-4 postes)"
+                    placeholder={language === "fr" ? "Suite Bleu Nuit / Sur mesure" : "Deep Navy Suite / Tailored"}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-calve-charcoal">Message ou demande initiale</label>
+                <label className="font-bold text-calve-charcoal">
+                  {language === "fr" ? "Message ou demande initiale" : "Initial enquiry details"}
+                </label>
                 <textarea
                   rows={2}
                   value={createForm.message}
                   onChange={(e) => setCreateForm({ ...createForm, message: e.target.value })}
-                  placeholder="Recherche bureau au calme avec parking..."
+                  placeholder={language === "fr" ? "Précisez les besoins et disponibilités..." : "Share requirements and preferred dates..."}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-calve-charcoal">Première note interne de suivi</label>
+                <label className="font-bold text-calve-charcoal">
+                  {language === "fr" ? "Première note interne de suivi" : "Initial internal note"}
+                </label>
                 <input
                   type="text"
                   value={createForm.initialNote}
                   onChange={(e) => setCreateForm({ ...createForm, initialNote: e.target.value })}
-                  placeholder="Appel reçu le matin, visite à caler..."
+                  placeholder={language === "fr" ? "Appel reçu le matin, visite à caler..." : "Morning call logged, tour pending..."}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate"
                 />
               </div>
@@ -1365,22 +1417,7 @@ export default function PipelinePage() {
               </button>
             </div>
 
-            {toastMessage.title.includes("Gagné") && (
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-700/60">
-                <Link
-                  href="/admin/tenants"
-                  className="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-calve-gold hover:bg-[#b89155] text-calve-charcoal text-[11px] font-bold transition-all shadow-xs"
-                >
-                  Voir Résidents →
-                </Link>
-                <Link
-                  href="/admin/spaces"
-                  className="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-bold transition-all"
-                >
-                  Voir Espaces →
-                </Link>
-              </div>
-            )}
+            {/* Single Opportunity Board workflow */}
           </div>
         </div>
       )}

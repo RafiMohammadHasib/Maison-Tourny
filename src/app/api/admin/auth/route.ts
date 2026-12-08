@@ -51,7 +51,8 @@ export async function POST(request: Request) {
     }
 
     // Generate unique cryptographic session
-    const { token, sessionId, expiresAt, maxAgeSeconds } = await createSession(rememberMe);
+    const isSavedBrowser = Boolean(rememberMe);
+    const { token, sessionId, expiresAt, maxAgeSeconds } = await createSession(isSavedBrowser);
 
     // Save authenticated user profile to active session
     setSessionUser(sessionId, {
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: maxAgeSeconds,
+      ...(isSavedBrowser ? { maxAge: maxAgeSeconds } : {}),
       path: "/"
     });
 
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
         name: user.name,
         email: user.email,
         role: user.role,
-        workspace: "Maison Tourny - Bordeaux Fondaudège"
+        workspace: "Maison Tourny - Bordeaux Tourny"
       }
     });
 
@@ -118,7 +119,7 @@ export async function GET() {
           name: user.name,
           email: user.email,
           role: user.role || "Super Admin",
-          workspace: "Maison Tourny - Bordeaux Fondaudège"
+          workspace: "Maison Tourny - Bordeaux Tourny"
         }
       });
     }

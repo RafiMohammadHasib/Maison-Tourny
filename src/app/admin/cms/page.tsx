@@ -23,26 +23,48 @@ export default function CMSPage() {
   const [saved, setSaved] = useState(false);
   const [syncedWithOvh, setSyncedWithOvh] = useState(false);
 
-  const [heroBadge, setHeroBadge] = useState("Coworking haut de gamme – Bordeaux Fondaudège");
+  const [heroBadge, setHeroBadge] = useState("Coworking & Bureaux Privatifs · Bordeaux Tourny");
+  const [heroBadgeEn, setHeroBadgeEn] = useState("High-end Coworking & Private Offices · Bordeaux Tourny");
   const [heroDesc, setHeroDesc] = useState(
-    "Un espace de travail confortable, calme et haut de gamme pensé pour s'y installer dans le temps."
+    "Un hôtel particulier d'exception alliant bureaux privatifs sur mesure, 30 postes open space, 3 salles de réunion et espaces de vie partagés avec salle de sport."
   );
-  const [office17Price, setOffice17Price] = useState("950€ HT");
-  const [office25Price, setOffice25Price] = useState("1200€ HT");
-  const [openSpacePrice, setOpenSpacePrice] = useState("250€ HT");
+  const [heroDescEn, setHeroDescEn] = useState(
+    "An iconic Bordeaux building combining bespoke private offices, 30 open-space desks, 3 meeting rooms, and shared kitchens, chill-out lounges & a private gym."
+  );
+  const [office17Price, setOffice17Price] = useState("Sur devis");
+  const [office25Price, setOffice25Price] = useState("Sur devis");
+  const [openSpacePrice, setOpenSpacePrice] = useState("199€ / 250€ HT");
+  const [spaceSummary, setSpaceSummary] = useState<{
+    totalSpaces: number;
+    privateOffices: number;
+    openDesks: number;
+    meetingRooms: number;
+  } | null>(null);
 
   const fetchCmsContent = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/admin/settings?key=cms_content");
-      const data = await res.json();
-      if (data.success && data.value) {
-        if (data.value.heroBadge) setHeroBadge(data.value.heroBadge);
-        if (data.value.heroDesc) setHeroDesc(data.value.heroDesc);
-        if (data.value.office17Price) setOffice17Price(data.value.office17Price);
-        if (data.value.office25Price) setOffice25Price(data.value.office25Price);
-        if (data.value.openSpacePrice) setOpenSpacePrice(data.value.openSpacePrice);
-        if (data.source === "ovh_mysql") setSyncedWithOvh(true);
+      const [cmsRes, spacesRes] = await Promise.all([
+        fetch("/api/admin/settings?key=cms_content", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/api/admin/spaces", { cache: "no-store" }).then((r) => r.json()).catch(() => null)
+      ]);
+      if (cmsRes?.success && cmsRes.value) {
+        if (cmsRes.value.heroBadge) setHeroBadge(cmsRes.value.heroBadge);
+        if (cmsRes.value.heroBadge_en) setHeroBadgeEn(cmsRes.value.heroBadge_en);
+        if (cmsRes.value.heroDesc) setHeroDesc(cmsRes.value.heroDesc);
+        if (cmsRes.value.heroDesc_en) setHeroDescEn(cmsRes.value.heroDesc_en);
+        if (cmsRes.value.office17Price) setOffice17Price(cmsRes.value.office17Price);
+        if (cmsRes.value.office25Price) setOffice25Price(cmsRes.value.office25Price);
+        if (cmsRes.value.openSpacePrice) setOpenSpacePrice(cmsRes.value.openSpacePrice);
+        if (cmsRes.source === "ovh_mysql") setSyncedWithOvh(true);
+      }
+      if (spacesRes?.success && Array.isArray(spacesRes.spaces)) {
+        setSpaceSummary({
+          totalSpaces: spacesRes.spaces.length,
+          privateOffices: spacesRes.metrics?.totalPrivateOffices ?? spacesRes.spaces.filter((s: any) => s.category === "private").length,
+          openDesks: spacesRes.metrics?.totalDesks ?? 30,
+          meetingRooms: spacesRes.metrics?.totalMeetingRooms ?? spacesRes.spaces.filter((s: any) => s.category === "meeting").length
+        });
       }
     } catch (err) {
       console.error("Error loading CMS settings:", err);
@@ -66,7 +88,9 @@ export default function CMSPage() {
           key: "cms_content",
           value: {
             heroBadge,
+            heroBadge_en: heroBadgeEn,
             heroDesc,
+            heroDesc_en: heroDescEn,
             office17Price,
             office25Price,
             openSpacePrice
@@ -155,8 +179,8 @@ export default function CMSPage() {
                 id="cms-heroBadge"
                 name="heroBadge"
                 type="text"
-                value={heroBadge}
-                onChange={(e) => setHeroBadge(e.target.value)}
+                value={isEnglish ? heroBadgeEn : heroBadge}
+                onChange={(e) => (isEnglish ? setHeroBadgeEn(e.target.value) : setHeroBadge(e.target.value))}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs focus:border-calve-slate font-medium"
               />
             </div>
@@ -169,72 +193,87 @@ export default function CMSPage() {
                 id="cms-heroDesc"
                 name="heroDesc"
                 rows={2}
-                value={heroDesc}
-                onChange={(e) => setHeroDesc(e.target.value)}
+                value={isEnglish ? heroDescEn : heroDesc}
+                onChange={(e) => (isEnglish ? setHeroDescEn(e.target.value) : setHeroDesc(e.target.value))}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs focus:border-calve-slate font-medium"
               />
             </div>
           </div>
         </div>
 
-        {/* 2. Space Pricing & Tarifs Block */}
+        {/* 2. Space Pricing & Live Inventory Block */}
         <div className="p-6 rounded-3xl bg-white border border-calve-border/80 shadow-2xs space-y-4">
-          <div className="flex items-center gap-2 border-b border-calve-border/60 pb-3">
-            <Layers className="w-4 h-4 text-calve-slate" />
-            <h3 className="font-extrabold text-sm text-calve-charcoal">
-              Official Space Pricing (Excl. VAT)
-            </h3>
+          <div className="flex items-center justify-between gap-2 border-b border-calve-border/60 pb-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-calve-slate" />
+              <h3 className="font-extrabold text-sm text-calve-charcoal">
+                {isEnglish ? "Official Space Pricing & Live Inventory" : "Tarifs Officiels & Inventaire en Direct"}
+              </h3>
+            </div>
+            {spaceSummary && (
+              <a
+                href="/admin/spaces"
+                className="text-[11px] font-bold text-calve-slate hover:underline flex items-center gap-1"
+              >
+                <span>
+                  {isEnglish
+                    ? `${spaceSummary.totalSpaces} active spaces (${spaceSummary.privateOffices} private · ${spaceSummary.openDesks} desks · ${spaceSummary.meetingRooms} meeting)`
+                    : `${spaceSummary.totalSpaces} espaces actifs (${spaceSummary.privateOffices} privatifs · ${spaceSummary.openDesks} postes · ${spaceSummary.meetingRooms} réunions)`}
+                </span>
+                <ArrowRight className="w-3 h-3" />
+              </a>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-<label htmlFor="cms-office17Price" className="block text-[11px] font-bold uppercase tracking-wider text-calve-slate mb-1">
-                {isEnglish ? "PRIVATE OFFICE 21 SQM" : "BUREAU PRIVATIF 21 M²"}
+              <label htmlFor="cms-office17Price" className="block text-[11px] font-bold uppercase tracking-wider text-calve-slate mb-1">
+                {isEnglish ? "PRIVATE OFFICES (ALL SUITES)" : "BUREAUX PRIVATIFS (TOUTES SUITES)"}
               </label>
               <input
                 id="cms-office17Price"
                 name="office17Price"
                 type="text"
-                value={office17Price}
+                value={isEnglish && office17Price === "Sur devis" ? "On Request" : office17Price}
                 onChange={(e) => setOffice17Price(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs font-bold text-calve-charcoal"
               />
               <span className="text-[10px] text-calve-muted mt-1 block">
-                per month · 3 to 4 desks
+                {isEnglish ? "Tailored pricing on request · Private tour" : "Tarification sur devis · Visite privée"}
               </span>
             </div>
 
             <div>
-<label htmlFor="cms-office25Price" className="block text-[11px] font-bold uppercase tracking-wider text-calve-slate mb-1">
-                {isEnglish ? "PRIVATE OFFICE 28 SQM" : "BUREAU PRIVATIF 28 M²"}
+              <label htmlFor="cms-office25Price" className="block text-[11px] font-bold uppercase tracking-wider text-calve-slate mb-1">
+                {isEnglish ? "MEETING ROOMS (4 SUITES)" : "SALLES DE RÉUNION (4 SALLES)"}
               </label>
               <input
                 id="cms-office25Price"
                 name="office25Price"
                 type="text"
-                value={office25Price}
+                value={isEnglish && office25Price === "Sur devis" ? "€120 / €220 excl. VAT" : office25Price}
                 onChange={(e) => setOffice25Price(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs font-bold text-calve-charcoal"
               />
               <span className="text-[10px] text-calve-muted mt-1 block">
-                per month · 5 to 6 desks
+                {isEnglish ? "Small €120/€200 · Large €150/€220 (Tydeck)" : "Petites 120€/200€ · Grande 150€/220€ (Tydeck)"}
               </span>
             </div>
 
             <div>
-<label htmlFor="cms-openSpacePrice" className="block text-[11px] font-bold uppercase tracking-wider text-calve-slate mb-1">
-                {isEnglish ? "DEDICATED OPEN SPACE DESK" : "POSTE FIXE OPEN SPACE"}
+              <label htmlFor="cms-openSpacePrice" className="block text-[11px] font-bold uppercase tracking-wider text-calve-slate mb-1">
+                {isEnglish ? "OPEN SPACE (30 DESKS)" : "OPEN SPACE (30 POSTES)"}
               </label>
               <input
                 id="cms-openSpacePrice"
                 name="openSpacePrice"
                 type="text"
-                value={openSpacePrice}
+                value={isEnglish && openSpacePrice === "199€ / 250€ HT" ? "€199 / €250 excl. VAT" : openSpacePrice}
                 onChange={(e) => setOpenSpacePrice(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs font-bold text-calve-charcoal"
               />
               <span className="text-[10px] text-calve-muted mt-1 block">
-                per month per desk · 5 max
+                {isEnglish ? "First 10 at €199 · Pass €10 / €20" : "10 premiers à 199€ · Pass 10€ / 20€"}
               </span>
             </div>
           </div>
@@ -248,7 +287,15 @@ export default function CMSPage() {
             className="flex items-center gap-2 px-6 py-3 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-bold uppercase tracking-wider shadow-xs hover:shadow-sm cursor-pointer transition-all disabled:opacity-50"
           >
             <Save className={`w-4 h-4 ${saving ? "animate-spin" : ""}`} />
-            <span>{saving ? "Saving..." : "SAVE CMS CHANGES"}</span>
+            <span>
+              {saving
+                ? isEnglish
+                  ? "Saving..."
+                  : "Enregistrement..."
+                : isEnglish
+                ? "SAVE CMS CHANGES"
+                : "ENREGISTRER LE CMS"}
+            </span>
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import React from "react";
+import Script from "next/script";
 import { SeoSettings } from "@/lib/settingsStore";
 import CustomScriptsExecutor from "./CustomScriptsExecutor";
 
@@ -24,42 +25,31 @@ export function GoogleTagHead({ seo }: GoogleTagHeadProps) {
   const {
     googleTagId,
     googleTagEnabled,
-    googleAnalyticsId,
-    googleSearchConsole,
-    customHeadCode
+    googleAnalyticsId
   } = seo;
 
-  const fallbackGsc = "x6PyptfUZpTT1LWFaEJEzgoTPkTt3_4s9j48E-ZJmdI";
-  const cleanGscCode =
-    parseGoogleSiteVerificationToken(googleSearchConsole) ||
-    parseGoogleSiteVerificationToken(customHeadCode) ||
-    fallbackGsc;
   const primaryId = (googleTagId || "").trim();
   const secondaryId = (googleAnalyticsId || "").trim();
 
   const isPrimaryGtm = primaryId.toUpperCase().startsWith("GTM-");
-  const isPrimaryGa4 = primaryId.toUpperCase().startsWith("G-");
 
   return (
     <>
-      {/* 1. Google Search Console Verification Meta */}
-      <meta name="google-site-verification" content={cleanGscCode} />
-
-      {/* 2. Primary Google Tag (gtm.js for GTM container OR gtag.js for GA4) */}
+      {/* 1. Primary Google Tag (gtm.js for GTM container OR gtag.js for GA4) */}
       {googleTagEnabled && primaryId && (
         <>
           {isPrimaryGtm ? (
             <>
-              <script
-                async
+              <Script
+                id="google-tag-manager-src"
+                strategy="afterInteractive"
                 src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(
                   primaryId
                 )}`}
-                suppressHydrationWarning
               />
-              <script
+              <Script
                 id="google-tag-manager-init"
-                suppressHydrationWarning
+                strategy="afterInteractive"
                 dangerouslySetInnerHTML={{
                   __html: `
 window.dataLayer = window.dataLayer || [];
@@ -71,16 +61,16 @@ gtag('js', new Date());
             </>
           ) : (
             <>
-              <script
-                async
+              <Script
+                id="google-gtag-src"
+                strategy="afterInteractive"
                 src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(
                   primaryId
                 )}`}
-                suppressHydrationWarning
               />
-              <script
+              <Script
                 id="google-gtag-init"
-                suppressHydrationWarning
+                strategy="afterInteractive"
                 dangerouslySetInnerHTML={{
                   __html: `
 window.dataLayer = window.dataLayer || [];
@@ -95,19 +85,19 @@ gtag('config', '${primaryId}');
         </>
       )}
 
-      {/* 3. Secondary Google Analytics 4 (GA4) stream ID if distinct from primary tag */}
+      {/* 2. Secondary Google Analytics 4 (GA4) stream ID if distinct from primary tag */}
       {googleTagEnabled && secondaryId && secondaryId !== primaryId && (
         <>
-          <script
-            async
+          <Script
+            id="google-secondary-analytics-src"
+            strategy="afterInteractive"
             src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(
               secondaryId
             )}`}
-            suppressHydrationWarning
           />
-          <script
+          <Script
             id="google-secondary-analytics-init"
-            suppressHydrationWarning
+            strategy="afterInteractive"
             dangerouslySetInnerHTML={{
               __html: `
 window.dataLayer = window.dataLayer || [];

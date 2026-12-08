@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { X, CheckCircle, Calendar, Users, Building, Mail, Phone, Clock, MapPin } from "lucide-react";
+import { X, CheckCircle, Building2, Users, Wallet, Phone, Calendar, ExternalLink } from "lucide-react";
 import confetti from "canvas-confetti";
 import { Language, CONTENT } from "@/data/content";
+import { getTydeckUrl } from "@/data/tydeck";
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -14,127 +15,123 @@ interface EnquiryModalProps {
   source?: string;
 }
 
+type TourTarget = "private-office" | "open-space" | "meeting-room" | "entire-building";
+
 const MODAL_STRINGS = {
   fr: {
     closeAria: "Fermer la boîte de dialogue",
-    office17Title: "Bureau privatif 21 m² (~3 à 4 postes)",
-    office17Price: "950€ HT / mois",
-    office17Avail: "✓ Disponible immédiatement",
-    office25Title: "Bureau privatif 28 m² (~5 à 6 postes)",
-    office25Price: "1200€ HT / mois",
-    office25Avail: "✓ 1 bureau disponible",
-    teamSizeLabel: "Taille de votre équipe (postes)",
-    moveInDateLabel: "Date d'emménagement souhaitée",
-    officeCommitmentNotice: "💡 Engagement annuel privilégié pour préserver la quiétude de l'écosystème. Domiciliation commerciale offerte la 1ère année.",
-    residentDeskTitle: "Poste Fixe Résident",
-    residentDeskPrice: "250€ HT / mois · 24/7",
-    residentDeskDesc: "Bureau attitré & rangements",
-    nomadDeskTitle: "Poste Flexible Nomade",
-    nomadDeskPrice: "20€ HT jour / 10€ demi-j",
-    nomadDeskDesc: "Phonebox & boissons incluses",
-    simultaneousDesks: "postes simultanés",
-    singleDesk: "poste unique",
-    fullDayOpenSpace: "Journée entière (20€ HT)",
-    morningOpenSpace: "Matinée (10€ HT)",
-    afternoonOpenSpace: "Après-midi (10€ HT)",
-    desiredDateLabel: "Date souhaitée",
-    slotLabel: "Créneau horaire",
-    morningSlotMeeting: "Demi-journée Matin (120€ HT)",
-    afternoonSlotMeeting: "Demi-journée Après-midi (120€ HT)",
-    fullDaySlotMeeting: "Journée entière (200€ HT)",
-    attendeesLabel: "Participants",
-    eventTypeLabel: "Type d'événement",
-    eventStrategic: "Réunion stratégique ou rendez-vous client",
-    eventWorkshop: "Session de formation / Workshop",
-    eventBoard: "Comité de direction / Séminaire",
-    eventOther: "Autre projet",
-    namePlaceholder: "Jean Dupont",
-    companyPlaceholder: "Studio / Entreprise",
-    emailPlaceholder: "contact@exemple.fr",
+    tourInterestLabel: "Je souhaite visiter :",
+    options: {
+      "private-office": {
+        title: "Les Bureaux Privatifs",
+        sub: "Tarif sur demande selon vos besoins"
+      },
+      "open-space": {
+        title: "L'Open Space (30 postes)",
+        sub: "Dès 199€ HT/mois · Pass 10€ / 20€"
+      },
+      "meeting-room": {
+        title: "Les Salles de Réunion",
+        sub: "Petites (120€/200€) · Grande (150€/220€)"
+      },
+      "entire-building": {
+        title: "Tout l'immeuble",
+        sub: "Bureaux, espaces chill, cuisines & sport"
+      }
+    },
+    budgetLabel: "Mon budget",
+    budgetPlaceholder: "Ex : 1 500 € / mois ou Sur devis",
+    budgetPresets: ["< 1 000 € / mois", "1 000 € – 2 500 € / mois", "2 500 € – 5 000 € / mois", "> 5 000 € / mois"],
+    teamSizeLabel: "Taille de mon équipe",
+    teamSizePlaceholder: "Nombre de personnes (ex : 6)",
+    phoneLabel: "Numéro de téléphone",
     phonePlaceholder: "06 12 34 56 78",
-    messagePlaceholder: "Précisez votre demande, vos créneaux de visite idéaux ou vos questions sur le parking...",
+    namePlaceholder: "Jean Dupont",
+    companyPlaceholder: "Entreprise / Projet (optionnel)",
+    emailPlaceholder: "contact@exemple.fr",
+    desiredDateLabel: "Date de visite souhaitée (optionnel)",
+    messagePlaceholder: "Précisez vos besoins (nombre de postes, préférences d'étage, disponibilités pour la visite)...",
+    tydeckNoticeOpen: "Les pass journée & demi-journée se réservent sur Tydeck ; pour un poste à l'année ou une visite, utilisez ce formulaire.",
+    tydeckNoticeMeeting: "Les réservations de salles de réunion se font en ligne sur Tydeck (ou demandez une visite ci-dessous).",
+    tydeckBtn: "Réserver journée sur Tydeck",
     errorDefault: "Une erreur est survenue lors de l'envoi.",
     errorServer: "Impossible de joindre le serveur. Veuillez réessayer."
   },
   en: {
     closeAria: "Close dialog",
-    office17Title: "Private Office 21 sqm (~3 to 4 desks)",
-    office17Price: "€950 excl. VAT / mo",
-    office17Avail: "✓ Immediately available",
-    office25Title: "Private Office 28 sqm (~5 to 6 desks)",
-    office25Price: "€1,200 excl. VAT / mo",
-    office25Avail: "✓ 1 office available",
-    teamSizeLabel: "Team size (workstations)",
-    moveInDateLabel: "Desired start / move-in date",
-    officeCommitmentNotice: "💡 1-year commitment preferred to preserve ecosystem quietude. Registered business address complimentary for the 1st year.",
-    residentDeskTitle: "Dedicated Resident Desk",
-    residentDeskPrice: "€250 excl. VAT / mo · 24/7",
-    residentDeskDesc: "Assigned desk & personal locker storage",
-    nomadDeskTitle: "Flexible Nomad Pass",
-    nomadDeskPrice: "€20 excl. VAT / day · €10 half-day",
-    nomadDeskDesc: "Phone booth & barista drinks included",
-    simultaneousDesks: "simultaneous desks",
-    singleDesk: "single desk",
-    fullDayOpenSpace: "Full Day (€20 excl. VAT)",
-    morningOpenSpace: "Morning (€10 excl. VAT)",
-    afternoonOpenSpace: "Afternoon (€10 excl. VAT)",
-    desiredDateLabel: "Preferred date",
-    slotLabel: "Time slot",
-    morningSlotMeeting: "Morning Half-Day (€120 excl. VAT)",
-    afternoonSlotMeeting: "Afternoon Half-Day (€120 excl. VAT)",
-    fullDaySlotMeeting: "Full Day (€200 excl. VAT)",
-    attendeesLabel: "Attendees",
-    eventTypeLabel: "Event type",
-    eventStrategic: "Strategic meeting or client presentation",
-    eventWorkshop: "Training session / Workshop",
-    eventBoard: "Executive board meeting / Seminar",
-    eventOther: "Other project",
-    namePlaceholder: "John Doe",
-    companyPlaceholder: "Studio / Company",
-    emailPlaceholder: "contact@example.com",
+    tourInterestLabel: "I want to tour:",
+    options: {
+      "private-office": {
+        title: "The Private Offices",
+        sub: "Pricing provided on request"
+      },
+      "open-space": {
+        title: "The Open-Plan Office",
+        sub: "30 desks · From €199/mo or €10/€20 pass"
+      },
+      "meeting-room": {
+        title: "The Meeting Rooms",
+        sub: "Small (€120/€200) · Large (€150/€220)"
+      },
+      "entire-building": {
+        title: "The Entire Building",
+        sub: "Offices, open space, kitchens, chill & gym"
+      }
+    },
+    budgetLabel: "My budget",
+    budgetPlaceholder: "e.g. €1,500 / month or On request",
+    budgetPresets: ["< €1,000 / mo", "€1,000 – €2,500 / mo", "€2,500 – €5,000 / mo", "> €5,000 / mo"],
+    teamSizeLabel: "My team size",
+    teamSizePlaceholder: "Number of people (e.g. 6)",
+    phoneLabel: "Phone number",
     phonePlaceholder: "+33 6 12 34 56 78",
-    messagePlaceholder: "Specify your request, preferred tour times, or questions about courtyard parking...",
-    errorDefault: "An error occurred while submitting your enquiry.",
+    namePlaceholder: "John Doe",
+    companyPlaceholder: "Company / Organization (optional)",
+    emailPlaceholder: "contact@example.com",
+    desiredDateLabel: "Preferred tour date (optional)",
+    messagePlaceholder: "Share any requirements (team layout, move-in timing, preferred viewing hours)...",
+    tydeckNoticeOpen: "Day & half-day passes are booked via Tydeck; for year-round desks or a visit, submit this form.",
+    tydeckNoticeMeeting: "Meeting room reservations are managed directly via Tydeck (or request a tour below).",
+    tydeckBtn: "Book Day Pass on Tydeck",
+    errorDefault: "An error occurred while submitting your request.",
     errorServer: "Could not connect to the server. Please try again."
   },
   es: {
     closeAria: "Cerrar diálogo",
-    office17Title: "Despacho Privado 21 m² (~3 a 4 puestos)",
-    office17Price: "950€ + IVA / mes",
-    office17Avail: "✓ Disponible de inmediato",
-    office25Title: "Despacho Privado 28 m² (~5 a 6 puestos)",
-    office25Price: "1200€ + IVA / mes",
-    office25Avail: "✓ 1 despacho disponible",
-    teamSizeLabel: "Tamaño de su equipo (puestos)",
-    moveInDateLabel: "Fecha de entrada deseada",
-    officeCommitmentNotice: "💡 Compromiso mínimo de 1 año para preservar la tranquilidad. Domiciliación comercial gratuita el 1er año.",
-    residentDeskTitle: "Puesto Fijo Residente",
-    residentDeskPrice: "250€ + IVA / mes · 24/7",
-    residentDeskDesc: "Mesa asignada y almacenaje personal",
-    nomadDeskTitle: "Puesto Flexible Nómada",
-    nomadDeskPrice: "20€ + IVA día / 10€ media jornada",
-    nomadDeskDesc: "Phonebox y bebidas de barista incluidas",
-    simultaneousDesks: "puestos simultáneos",
-    singleDesk: "puesto individual",
-    fullDayOpenSpace: "Jornada completa (20€ + IVA)",
-    morningOpenSpace: "Mañana (10€ + IVA)",
-    afternoonOpenSpace: "Tarde (10€ + IVA)",
-    desiredDateLabel: "Fecha deseada",
-    slotLabel: "Franja horaria",
-    morningSlotMeeting: "Media jornada Mañana (120€ + IVA)",
-    afternoonSlotMeeting: "Media jornada Tarde (120€ + IVA)",
-    fullDaySlotMeeting: "Jornada completa (200€ + IVA)",
-    attendeesLabel: "Asistentes",
-    eventTypeLabel: "Tipo de evento",
-    eventStrategic: "Reunión estratégica o cita con cliente",
-    eventWorkshop: "Sesión de formación / Workshop",
-    eventBoard: "Comité de dirección / Seminario",
-    eventOther: "Otro proyecto",
-    namePlaceholder: "Carlos Gómez",
-    companyPlaceholder: "Estudio / Empresa",
-    emailPlaceholder: "contacto@ejemplo.es",
+    tourInterestLabel: "Quiero visitar:",
+    options: {
+      "private-office": {
+        title: "Las Oficinas Privadas",
+        sub: "Precio personalizado bajo consulta"
+      },
+      "open-space": {
+        title: "El Open Space (30 puestos)",
+        sub: "Desde 199€/mes · Pase 10€ / 20€"
+      },
+      "meeting-room": {
+        title: "Las Salas de Reuniones",
+        sub: "Medianas (120€/200€) · Grande (150€/220€)"
+      },
+      "entire-building": {
+        title: "Todo el Edificio",
+        sub: "Oficinas, open space, cocinas, chill y gimnasio"
+      }
+    },
+    budgetLabel: "Mi presupuesto",
+    budgetPlaceholder: "Ej: 1.500 € / mes o A consultar",
+    budgetPresets: ["< 1.000 € / mes", "1.000 € – 2.500 € / mes", "2.500 € – 5.000 € / mes", "> 5.000 € / mes"],
+    teamSizeLabel: "Tamaño de mi equipo",
+    teamSizePlaceholder: "Número de personas (ej: 6)",
+    phoneLabel: "Número de teléfono",
     phonePlaceholder: "+33 6 12 34 56 78",
-    messagePlaceholder: "Detalle su consulta, fechas para visitar o preguntas sobre el parking...",
+    namePlaceholder: "Carlos Gómez",
+    companyPlaceholder: "Empresa / Proyecto (opcional)",
+    emailPlaceholder: "contacto@ejemplo.es",
+    desiredDateLabel: "Fecha de visita deseada (opcional)",
+    messagePlaceholder: "Indique sus necesidades o disponibilidad horaria para la visita...",
+    tydeckNoticeOpen: "Los pases de día y media jornada se reservan en Tydeck; para puestos anuales o visitas, use este formulario.",
+    tydeckNoticeMeeting: "Las reservas de salas de reuniones se gestionan directamente en Tydeck.",
+    tydeckBtn: "Reservar día en Tydeck",
     errorDefault: "Se produjo un error al enviar el formulario.",
     errorServer: "No se pudo conectar con el servidor. Inténtelo de nuevo."
   }
@@ -145,60 +142,39 @@ export default function EnquiryModal({
   onClose,
   language = "fr",
   initialSpaceId,
-  source = "Website Enquiry"
+  source = "Website Tour Enquiry"
 }: EnquiryModalProps) {
   const t = CONTENT[language].enquiryModal;
   const m = MODAL_STRINGS[language];
 
-  // Tab: 'office' | 'open-space' | 'meeting'
-  const [tab, setTab] = useState<"office" | "open-space" | "meeting">("office");
+  const [tourTarget, setTourTarget] = useState<TourTarget>("private-office");
+  const [budget, setBudget] = useState("");
+  const [teamSize, setTeamSize] = useState<string>("4");
+  const [preferredDate, setPreferredDate] = useState("");
 
-  // Office Fields
-  const [officeSize, setOfficeSize] = useState("17m");
-  const [officeDesks, setOfficeDesks] = useState(3);
-  const [officeDate, setOfficeDate] = useState("");
-
-  // Open Space Fields
-  const [openSpacePlan, setOpenSpacePlan] = useState<"fixe" | "flexible">("fixe");
-  const [workstationCount, setWorkstationCount] = useState(1);
-  const [openSpaceDate, setOpenSpaceDate] = useState("");
-  const [openSpaceSlot, setOpenSpaceSlot] = useState<"full-day" | "morning" | "afternoon">("full-day");
-
-  // Meeting Room Fields
-  const [meetingDate, setMeetingDate] = useState("");
-  const [meetingSlot, setMeetingSlot] = useState<"full-day" | "morning" | "afternoon">("morning");
-  const [attendees, setAttendees] = useState(8);
-  const [meetingPurpose, setMeetingPurpose] = useState("strategic");
-
-  // Common Contact Fields
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
 
-  // Form State
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync initial tab when initialSpaceId changes
   useEffect(() => {
     if (!initialSpaceId) return;
-    if (initialSpaceId.includes("office")) {
-      setTab("office");
-      if (initialSpaceId.includes("25m")) setOfficeSize("25m");
-      else setOfficeSize("17m");
+    if (initialSpaceId.includes("entire") || initialSpaceId.includes("building") || initialSpaceId.includes("shared")) {
+      setTourTarget("entire-building");
     } else if (initialSpaceId.includes("meeting")) {
-      setTab("meeting");
+      setTourTarget("meeting-room");
     } else if (initialSpaceId.includes("open-space")) {
-      setTab("open-space");
-      if (initialSpaceId.includes("flexible")) setOpenSpacePlan("flexible");
-      else setOpenSpacePlan("fixe");
+      setTourTarget("open-space");
+    } else {
+      setTourTarget("private-office");
     }
   }, [initialSpaceId]);
 
-  // Lock body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -214,40 +190,42 @@ export default function EnquiryModal({
 
   if (!isOpen) return null;
 
+  const tydeckHref =
+    tourTarget === "open-space" || tourTarget === "meeting-room"
+      ? getTydeckUrl(tourTarget)
+      : null;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const payload: any = {
+    const parsedTeamNum = parseInt(teamSize, 10);
+    const payload = {
+      type: tourTarget,
       name,
       email,
       phone,
       company,
+      budget: budget.trim(),
+      teamSize: !isNaN(parsedTeamNum) && parsedTeamNum > 0 ? parsedTeamNum : teamSize.trim(),
+      workstationCount: !isNaN(parsedTeamNum) && parsedTeamNum > 0 ? parsedTeamNum : undefined,
+      officeSize:
+        tourTarget === "private-office"
+          ? language === "fr"
+            ? "Bureaux privatifs (Sur devis)"
+            : "Private Offices (On request)"
+          : tourTarget === "entire-building"
+            ? language === "fr"
+              ? "Visite complète de l'immeuble"
+              : "Entire Building Tour"
+            : undefined,
+      date: preferredDate || undefined,
+      visitRequested: true,
       message,
       language,
-      source: source || (tab === "office" ? "Book a Private Tour (Hero)" : "Website Enquiry")
+      source: source || `Tour Request (${m.options[tourTarget].title})`
     };
-
-    if (tab === "office") {
-      payload.type = "private-office";
-      payload.officeSize = officeSize === "17m" ? "21 m² (3-4 postes)" : "28 m² (5-6 postes)";
-      payload.workstationCount = officeDesks;
-      payload.date = officeDate;
-      payload.visitRequested = true;
-    } else if (tab === "open-space") {
-      payload.type = "open-space";
-      payload.openSpacePlan = openSpacePlan;
-      payload.workstationCount = workstationCount;
-      payload.date = openSpaceDate;
-      payload.timeSlot = openSpaceSlot;
-    } else if (tab === "meeting") {
-      payload.type = "meeting-room";
-      payload.date = meetingDate;
-      payload.timeSlot = meetingSlot;
-      payload.attendees = attendees;
-      payload.meetingPurpose = meetingPurpose;
-    }
 
     try {
       const res = await fetch("/api/enquiry", {
@@ -282,21 +260,16 @@ export default function EnquiryModal({
       className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-calve-charcoal/75 backdrop-blur-md flex min-h-full items-start sm:items-center justify-center p-3 sm:p-6 py-6 sm:py-10 animate-in fade-in duration-200"
       data-lenis-prevent="true"
       onClick={onClose}
-      style={{
-        WebkitOverflowScrolling: "touch",
-      }}
+      style={{ WebkitOverflowScrolling: "touch" }}
     >
       <div
         className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-calve-border p-5 sm:p-8 my-auto overflow-y-auto max-h-[calc(100dvh-2.5rem)] sm:max-h-[90vh] overscroll-contain"
         data-lenis-prevent="true"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          WebkitOverflowScrolling: "touch",
-          touchAction: "pan-y",
-        }}
+        style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
       >
-        {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
           className="absolute top-5 right-5 p-2 rounded-full hover:bg-calve-stone/60 text-calve-muted hover:text-calve-charcoal transition-colors cursor-pointer"
           aria-label={m.closeAria}
@@ -317,8 +290,9 @@ export default function EnquiryModal({
             </p>
             <div className="pt-4">
               <button
+                type="button"
                 onClick={onClose}
-                className="px-8 py-3 rounded-full bg-calve-slate text-white font-medium text-sm hover:bg-calve-slate-dark transition-colors"
+                className="px-8 py-3 rounded-full bg-calve-slate text-white font-medium text-sm hover:bg-calve-slate-dark transition-colors cursor-pointer"
               >
                 {t.close}
               </button>
@@ -327,7 +301,7 @@ export default function EnquiryModal({
         ) : (
           <>
             {/* Header */}
-            <div className="mb-4">
+            <div className="mb-5">
               <div className="flex items-center gap-2 mb-1.5">
                 <div className="relative w-6 h-6 rounded-md overflow-hidden shadow-2xs border border-calve-slate/15 shrink-0">
                   <Image
@@ -339,7 +313,7 @@ export default function EnquiryModal({
                   />
                 </div>
                 <div className="text-xs font-bold tracking-[0.2em] uppercase text-calve-slate">
-                  Maison Tourny · 48 Rue Calvé
+                  Maison Tourny · Bordeaux
                 </div>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-calve-charcoal">
@@ -350,394 +324,206 @@ export default function EnquiryModal({
               </p>
             </div>
 
-            {/* Direct Instant Contact Banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 sm:px-4 rounded-xl bg-calve-cream/80 border border-calve-border/80 text-xs mb-5">
-              <span className="text-calve-charcoal font-medium">
-                {language === "en"
-                  ? "Prefer to speak right now or book for today?"
-                  : language === "es"
-                  ? "¿Prefiere hablar directamente o reservar para hoy?"
-                  : "Vous préférez échanger de vive voix ou visiter aujourd'hui ?"}
-              </span>
-              <a
-                href="tel:+33695577033"
-                className="inline-flex items-center gap-1.5 font-bold text-calve-slate hover:text-calve-charcoal transition-colors shrink-0"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>+33 6 95 57 70 33</span>
-              </a>
-            </div>
-
-            {/* Category Tabs */}
-            <div className="grid grid-cols-3 gap-1 p-1 bg-calve-stone/50 rounded-2xl mb-6">
-              <button
-                type="button"
-                onClick={() => setTab("office")}
-                className={`py-2 text-xs sm:text-sm font-medium rounded-xl transition-all cursor-pointer ${
-                  tab === "office"
-                    ? "bg-white text-calve-charcoal shadow-xs"
-                    : "text-calve-muted hover:text-calve-charcoal"
-                }`}
-              >
-                {t.tabOffice}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab("open-space")}
-                className={`py-2 text-xs sm:text-sm font-medium rounded-xl transition-all cursor-pointer ${
-                  tab === "open-space"
-                    ? "bg-white text-calve-charcoal shadow-xs"
-                    : "text-calve-muted hover:text-calve-charcoal"
-                }`}
-              >
-                {t.tabOpenSpace}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab("meeting")}
-                className={`py-2 text-xs sm:text-sm font-medium rounded-xl transition-all cursor-pointer ${
-                  tab === "meeting"
-                    ? "bg-white text-calve-charcoal shadow-xs"
-                    : "text-calve-muted hover:text-calve-charcoal"
-                }`}
-              >
-                {t.tabMeeting}
-              </button>
-            </div>
-
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* SPECIFIC TAB FIELDS */}
-
-              {/* 1. Office Tab */}
-              {tab === "office" && (
-                <div className="space-y-4 p-4 rounded-2xl bg-calve-cream border border-calve-border/60">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-calve-muted mb-2">
-                      {t.fieldOfficeSelect}
-                    </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOfficeSize("17m");
-                          setOfficeDesks(3);
-                        }}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          officeSize === "17m"
-                            ? "border-calve-slate bg-calve-slate/5 ring-1 ring-calve-slate"
-                            : "border-calve-border bg-white hover:border-calve-slate/40"
-                        }`}
-                      >
-                        <div className="font-semibold text-sm text-calve-charcoal">
-                          {m.office17Title}
-                        </div>
-                        <div className="text-xs text-calve-slate font-medium mt-0.5">
-                          {m.office17Price}
-                        </div>
-                        <div className="text-[11px] text-emerald-700 mt-1 font-medium">
-                          {m.office17Avail}
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOfficeSize("25m");
-                          setOfficeDesks(5);
-                        }}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          officeSize === "25m"
-                            ? "border-calve-slate bg-calve-slate/5 ring-1 ring-calve-slate"
-                            : "border-calve-border bg-white hover:border-calve-slate/40"
-                        }`}
-                      >
-                        <div className="font-semibold text-sm text-calve-charcoal">
-                          {m.office25Title}
-                        </div>
-                        <div className="text-xs text-calve-slate font-medium mt-0.5">
-                          {m.office25Price}
-                        </div>
-                        <div className="text-[11px] text-emerald-700 mt-1 font-medium">
-                          {m.office25Avail}
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                        {m.teamSizeLabel}
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="10"
-                        value={officeDesks}
-                        onChange={(e) => setOfficeDesks(parseInt(e.target.value) || 1)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                        {m.moveInDateLabel}
-                      </label>
-                      <input
-                        type="date"
-                        value={officeDate}
-                        onChange={(e) => setOfficeDate(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="text-[11px] text-calve-muted bg-white/80 p-2.5 rounded-lg border border-calve-border/50">
-                    <em>{m.officeCommitmentNotice}</em>
-                  </div>
-                </div>
-              )}
-
-              {/* 2. Open Space Tab */}
-              {tab === "open-space" && (
-                <div className="space-y-4 p-4 rounded-2xl bg-calve-cream border border-calve-border/60">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-calve-muted mb-2">
-                      {t.fieldWorkstationType}
-                    </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setOpenSpacePlan("fixe")}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          openSpacePlan === "fixe"
-                            ? "border-calve-slate bg-calve-slate/5 ring-1 ring-calve-slate"
-                            : "border-calve-border bg-white hover:border-calve-slate/40"
-                        }`}
-                      >
-                        <div className="font-semibold text-sm text-calve-charcoal">
-                          {m.residentDeskTitle}
-                        </div>
-                        <div className="text-xs text-calve-slate font-medium mt-0.5">
-                          {m.residentDeskPrice}
-                        </div>
-                        <div className="text-[11px] text-calve-muted mt-1">
-                          {m.residentDeskDesc}
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setOpenSpacePlan("flexible")}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          openSpacePlan === "flexible"
-                            ? "border-calve-slate bg-calve-slate/5 ring-1 ring-calve-slate"
-                            : "border-calve-border bg-white hover:border-calve-slate/40"
-                        }`}
-                      >
-                        <div className="font-semibold text-sm text-calve-charcoal">
-                          {m.nomadDeskTitle}
-                        </div>
-                        <div className="text-xs text-calve-slate font-medium mt-0.5">
-                          {m.nomadDeskPrice}
-                        </div>
-                        <div className="text-[11px] text-calve-muted mt-1">
-                          {m.nomadDeskDesc}
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Workstation Counter */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-calve-muted mb-2">
-                      {t.fieldWorkstationCount}
-                    </label>
-                    <div className="flex items-center gap-2">
-                      {[1, 2, 3, 4, 6].map((num) => (
+              {/* 1. What do you want to tour? */}
+              <div className="space-y-2 p-4 rounded-2xl bg-calve-cream/70 border border-calve-border/70">
+                <label className="block text-xs font-bold uppercase tracking-wider text-calve-charcoal">
+                  {m.tourInterestLabel}
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {(["private-office", "open-space", "meeting-room", "entire-building"] as TourTarget[]).map(
+                    (key) => {
+                      const opt = m.options[key];
+                      const active = tourTarget === key;
+                      return (
                         <button
-                          key={num}
+                          key={key}
                           type="button"
-                          onClick={() => setWorkstationCount(num)}
-                          className={`w-11 h-11 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
-                            workstationCount === num
-                              ? "bg-calve-slate text-white shadow-xs"
-                              : "bg-white border border-calve-border text-calve-charcoal hover:border-calve-slate/60"
-                          }`}
+                          onClick={() => setTourTarget(key)}
+                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${active
+                            ? "border-calve-slate bg-white ring-2 ring-calve-slate/25 shadow-2xs"
+                            : "border-calve-border bg-white/80 hover:border-calve-slate/50"
+                            }`}
                         >
-                          {num === 6 ? "6+" : num}
+                          <div className="font-bold text-xs sm:text-sm text-calve-charcoal flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-calve-slate shrink-0" />
+                            <span>{opt.title}</span>
+                          </div>
+                          <div className="text-[11px] text-calve-muted mt-0.5">{opt.sub}</div>
                         </button>
-                      ))}
-                      <span className="text-xs text-calve-muted ml-2">
-                        {workstationCount > 1 ? m.simultaneousDesks : m.singleDesk}
-                      </span>
-                    </div>
-                  </div>
+                      );
+                    }
+                  )}
+                </div>
 
-                  {/* Date & Time slot */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                        {t.fieldDate}
-                      </label>
-                      <input
-                        type="date"
-                        value={openSpaceDate}
-                        onChange={(e) => setOpenSpaceDate(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                        {t.fieldSlot}
-                      </label>
-                      <select
-                        value={openSpaceSlot}
-                        onChange={(e) => setOpenSpaceSlot(e.target.value as any)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate cursor-pointer"
+                {/* Tydeck helper banner for open space / meeting room */}
+                {(tourTarget === "open-space" || tourTarget === "meeting-room") && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-white border border-calve-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-calve-muted">
+                    <span>
+                      {tourTarget === "open-space" ? m.tydeckNoticeOpen : m.tydeckNoticeMeeting}
+                    </span>
+                    {tydeckHref && (
+                      <a
+                        href={tydeckHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-bold text-calve-slate hover:underline shrink-0"
                       >
-                        <option value="full-day">{m.fullDayOpenSpace}</option>
-                        <option value="morning">{m.morningOpenSpace}</option>
-                        <option value="afternoon">{m.afternoonOpenSpace}</option>
-                      </select>
-                    </div>
+                        <span>{m.tydeckBtn}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
 
-              {/* 3. Meeting Room Tab */}
-              {tab === "meeting" && (
-                <div className="space-y-4 p-4 rounded-2xl bg-calve-cream border border-calve-border/60">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                        {m.desiredDateLabel}
-                      </label>
-                      <input
-                        type="date"
-                        value={meetingDate}
-                        onChange={(e) => setMeetingDate(e.target.value)}
-                        required
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                        {m.slotLabel}
-                      </label>
-                      <select
-                        value={meetingSlot}
-                        onChange={(e) => setMeetingSlot(e.target.value as any)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate cursor-pointer"
+              {/* 2. Budget & Team Size */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-calve-charcoal mb-1 flex items-center gap-1.5">
+                    <Wallet className="w-3.5 h-3.5 text-calve-slate" />
+                    <span>{m.budgetLabel}</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    placeholder={m.budgetPlaceholder}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                  />
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {m.budgetPresets.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setBudget(preset)}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-medium border transition-colors cursor-pointer ${budget === preset
+                          ? "bg-calve-slate text-white border-calve-slate"
+                          : "bg-calve-stone/50 text-calve-muted border-calve-border hover:text-calve-charcoal"
+                          }`}
                       >
-                        <option value="morning">{m.morningSlotMeeting}</option>
-                        <option value="afternoon">{m.afternoonSlotMeeting}</option>
-                        <option value="full-day">{m.fullDaySlotMeeting}</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                        {m.attendeesLabel}
-                      </label>
-                      <input
-                        type="number"
-                        min="2"
-                        max="14"
-                        value={attendees}
-                        onChange={(e) => setAttendees(parseInt(e.target.value) || 2)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                      {m.eventTypeLabel}
-                    </label>
-                    <select
-                      value={meetingPurpose}
-                      onChange={(e) => setMeetingPurpose(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate cursor-pointer"
-                    >
-                      <option value="strategic">{m.eventStrategic}</option>
-                      <option value="workshop">{m.eventWorkshop}</option>
-                      <option value="board">{m.eventBoard}</option>
-                      <option value="other">{m.eventOther}</option>
-                    </select>
-                  </div>
-                </div>
-              )}
-
-              {/* CONTACT DETAILS (ALL TABS) */}
-              <div className="space-y-3 pt-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                      {t.fieldName} *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder={m.namePlaceholder}
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                      {t.fieldCompany}
-                    </label>
-                    <input
-                      type="text"
-                      placeholder={m.companyPlaceholder}
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                      {t.fieldEmail} *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder={m.emailPlaceholder}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                      {t.fieldPhone} *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder={m.phonePlaceholder}
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
-                    />
+                        {preset}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-calve-charcoal mb-1">
-                    {t.fieldMessage}
+                  <label className="block text-xs font-semibold text-calve-charcoal mb-1 flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-calve-slate" />
+                    <span>{m.teamSizeLabel} *</span>
                   </label>
-                  <textarea
-                    rows={2}
-                    placeholder={m.messagePlaceholder}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                  <input
+                    type="text"
+                    required
+                    value={teamSize}
+                    onChange={(e) => setTeamSize(e.target.value)}
+                    placeholder={m.teamSizePlaceholder}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                  />
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {["1", "2-4", "5-8", "10+", "20+"].map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => setTeamSize(size)}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-medium border transition-colors cursor-pointer ${teamSize === size
+                          ? "bg-calve-slate text-white border-calve-slate"
+                          : "bg-calve-stone/50 text-calve-muted border-calve-border hover:text-calve-charcoal"
+                          }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Phone Number & Contact Info */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-calve-charcoal mb-1 flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-calve-slate" />
+                    <span>{m.phoneLabel} *</span>
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder={m.phonePlaceholder}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
                   />
                 </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-calve-charcoal mb-1">
+                    {t.fieldEmail} *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder={m.emailPlaceholder}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-calve-charcoal mb-1">
+                    {t.fieldName} *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder={m.namePlaceholder}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-calve-charcoal mb-1">
+                    {t.fieldCompany}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={m.companyPlaceholder}
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-calve-charcoal mb-1 flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-calve-slate" />
+                    <span>{m.desiredDateLabel}</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={preferredDate}
+                    onChange={(e) => setPreferredDate(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-calve-charcoal mb-1">
+                  {t.fieldMessage}
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder={m.messagePlaceholder}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-calve-border text-sm focus:outline-hidden focus:border-calve-slate"
+                />
               </div>
 
               {error && (
@@ -746,22 +532,13 @@ export default function EnquiryModal({
                 </div>
               )}
 
-              {/* Submit Button */}
-              <div className="pt-2 pb-3">
+              <div className="pt-2 pb-2">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 px-6 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white font-medium text-sm transition-colors shadow-sm disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-6 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white font-semibold text-sm transition-colors shadow-sm disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                 >
-                  {loading ? (
-                    <span>{t.submitting}</span>
-                  ) : tab === "office" ? (
-                    <span>{t.submitOffice}</span>
-                  ) : tab === "open-space" ? (
-                    <span>{t.submitOpenSpace}</span>
-                  ) : (
-                    <span>{t.submitMeeting}</span>
-                  )}
+                  {loading ? <span>{t.submitting}</span> : <span>{t.submitOffice}</span>}
                 </button>
               </div>
             </form>

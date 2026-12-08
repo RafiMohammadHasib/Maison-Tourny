@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { Lead, getLeads } from "@/lib/leads";
+import { SPACES, SpaceItem } from "@/data/spaces";
 
 export interface TenantRecord {
   id: string;
@@ -20,13 +21,16 @@ export interface TenantRecord {
   isFromWonLead: boolean;
 }
 
+export type AdminSpaceCategory = "private" | "open" | "meeting" | "shared" | "parking";
+
 export interface SpaceInventoryRecord {
   id: string;
+  slug?: string;
   name: string;
   name_fr?: string;
   name_en?: string;
   name_es?: string;
-  category: "private" | "open" | "meeting" | "parking";
+  category: AdminSpaceCategory;
   area: string;
   area_fr?: string;
   area_en?: string;
@@ -36,21 +40,44 @@ export interface SpaceInventoryRecord {
   capacity_en?: string;
   capacity_es?: string;
   price: string;
+  price_fr?: string;
+  price_en?: string;
+  price_es?: string;
+  tax?: string;
+  tax_fr?: string;
+  tax_en?: string;
+  tax_es?: string;
   period: string;
   period_fr?: string;
   period_en?: string;
   period_es?: string;
+  note?: string;
+  note_fr?: string;
+  note_en?: string;
+  note_es?: string;
+  onRequest?: boolean;
+  bookingMode?: "tour-only" | "tydeck-and-visit";
+  tydeckUrl?: string;
   status: "available" | "limited" | "occupied";
   statusText: string;
   statusText_fr?: string;
   statusText_en?: string;
   statusText_es?: string;
   image: string;
+  gallery?: string[];
   parkingIncluded: boolean;
   features: string[];
   features_fr?: string[];
   features_en?: string[];
   features_es?: string[];
+  highlight?: string;
+  highlight_fr?: string;
+  highlight_en?: string;
+  highlight_es?: string;
+  description?: string;
+  description_fr?: string;
+  description_en?: string;
+  description_es?: string;
   currentTenant?: {
     name: string;
     company: string;
@@ -75,7 +102,8 @@ export function getCustomSpaceOverrides(): Record<string, Partial<SpaceInventory
   try {
     if (fs.existsSync(SPACES_CUSTOM_PATH)) {
       const content = fs.readFileSync(SPACES_CUSTOM_PATH, "utf-8");
-      return JSON.parse(content);
+      const parsed = JSON.parse(content);
+      return parsed && typeof parsed === "object" ? parsed : {};
     }
   } catch (err) {
     console.warn("Could not read spaces_custom.json:", err);
@@ -89,7 +117,7 @@ export function saveCustomSpaceOverride(
 ): Partial<SpaceInventoryRecord> {
   try {
     const all = getCustomSpaceOverrides();
-    all[id] = { ...(all[id] || {}), ...updates, id };
+    all[id] = { ...(all[id] || {}), ...updates, id, deleted: false };
     fs.writeFileSync(SPACES_CUSTOM_PATH, JSON.stringify(all, null, 2), "utf-8");
     return all[id];
   } catch (err) {
@@ -101,80 +129,265 @@ export function saveCustomSpaceOverride(
 export function removeCustomSpace(id: string): boolean {
   try {
     const all = getCustomSpaceOverrides();
-    if (all[id]) {
-      all[id].deleted = true;
-      fs.writeFileSync(SPACES_CUSTOM_PATH, JSON.stringify(all, null, 2), "utf-8");
-      return true;
-    }
+    all[id] = { ...(all[id] || {}), id, deleted: true };
+    fs.writeFileSync(SPACES_CUSTOM_PATH, JSON.stringify(all, null, 2), "utf-8");
+    return true;
   } catch (err) {
     console.error("Could not delete from spaces_custom.json:", err);
   }
   return false;
 }
 
-// Foundational resident partner for Maison Tourny (permanent on-site partner)
-const BASE_TENANTS: TenantRecord[] = [
-  {
-    id: "TEN-001",
-    name: "Edgar Goizet",
-    company: "Goizet Gestion SARL",
-    role: "Partenaire Résident & Gestion Immobilière",
-    email: "edgar@goizetgestion.fr",
-    phone: "05 56 00 22 10",
-    spaceAssigned: "Bureau Privatif Résident (Aile Est)",
-    workstations: 4,
-    parkingBays: "Places #1 & #2",
-    badgeIds: ["BADGE-048-A", "BADGE-048-B"],
-    leaseStart: "2024-01-15",
-    monthlyRent: "Convention Partenaire",
-    status: "active",
-    isFromWonLead: false
+function mapWebsiteCategoryToAdmin(cat: SpaceItem["category"]): AdminSpaceCategory {
+  switch (cat) {
+    case "private-office":
+      return "private";
+    case "open-space":
+      return "open";
+    case "meeting-room":
+      return "meeting";
+    case "common-areas":
+      return "shared";
   }
-];
+}
+
+function mapAdminCategoryToWebsite(cat: AdminSpaceCategory): SpaceItem["category"] {
+  switch (cat) {
+    case "private":
+      return "private-office";
+    case "open":
+      return "open-space";
+    case "meeting":
+      return "meeting-room";
+    case "shared":
+    case "parking":
+    default:
+      return "common-areas";
+  }
+}
+
+function formatPriceDisplay(space: SpaceItem, lang: "fr" | "en" | "es"): string {
+  const amount = space.pricing.amount[lang];
+  const tax = space.pricing.tax[lang];
+  return tax ? `${amount} ${tax}` : amount;
+}
+
+function stripTaxSuffix(rawPrice: string): string {
+  return rawPrice
+    .replace(/\s*(HT|excl\.?\s*VAT|\+?\s*IVA)\s*$/i, "")
+    .trim();
+}
+
+function inferTaxLabels(rec: SpaceInventoryRecord, isOnRequest: boolean): { fr: string; en: string; es: string } {
+  if (isOnRequest) return { fr: "", en: "", es: "" };
+  const raw = (rec.price_fr || rec.price || "").toLowerCase();
+  if (
+    raw.includes("inclus") ||
+    raw.includes("included") ||
+    raw.includes("tydeck") ||
+    raw.includes("live") ||
+    !raw.includes("€")
+  ) {
+    return {
+      fr: rec.tax_fr ?? "",
+      en: rec.tax_en ?? "",
+      es: rec.tax_es ?? ""
+    };
+  }
+  return {
+    fr: rec.tax_fr ?? (rec.tax || "HT"),
+    en: rec.tax_en ?? "excl. VAT",
+    es: rec.tax_es ?? "+ IVA"
+  };
+}
+
+function spaceItemToInventoryRecord(space: SpaceItem): SpaceInventoryRecord {
+  const cat = mapWebsiteCategoryToAdmin(space.category);
+  return {
+    id: space.id,
+    slug: space.slug,
+    name: space.name.fr,
+    name_fr: space.name.fr,
+    name_en: space.name.en,
+    name_es: space.name.es,
+    category: cat,
+    area: space.area?.fr || "",
+    area_fr: space.area?.fr || "",
+    area_en: space.area?.en || "",
+    area_es: space.area?.es || "",
+    capacity: space.capacity.fr,
+    capacity_fr: space.capacity.fr,
+    capacity_en: space.capacity.en,
+    capacity_es: space.capacity.es,
+    price: formatPriceDisplay(space, "fr"),
+    price_fr: space.pricing.amount.fr,
+    price_en: space.pricing.amount.en,
+    price_es: space.pricing.amount.es,
+    tax: space.pricing.tax.fr,
+    tax_fr: space.pricing.tax.fr,
+    tax_en: space.pricing.tax.en,
+    tax_es: space.pricing.tax.es,
+    period: space.pricing.period.fr,
+    period_fr: space.pricing.period.fr,
+    period_en: space.pricing.period.en,
+    period_es: space.pricing.period.es,
+    note: space.pricing.note?.fr,
+    note_fr: space.pricing.note?.fr,
+    note_en: space.pricing.note?.en,
+    note_es: space.pricing.note?.es,
+    onRequest: Boolean(space.pricing.onRequest),
+    bookingMode: space.bookingMode,
+    tydeckUrl: space.tydeckUrl,
+    status: space.availability.available > 0 ? "available" : "occupied",
+    statusText: space.availability.status.fr,
+    statusText_fr: space.availability.status.fr,
+    statusText_en: space.availability.status.en,
+    statusText_es: space.availability.status.es,
+    image: space.image,
+    gallery: space.gallery,
+    parkingIncluded: false,
+    features: space.features.fr,
+    features_fr: space.features.fr,
+    features_en: space.features.en,
+    features_es: space.features.es,
+    highlight: space.highlight.fr,
+    highlight_fr: space.highlight.fr,
+    highlight_en: space.highlight.en,
+    highlight_es: space.highlight.es,
+    description: space.description.fr,
+    description_fr: space.description.fr,
+    description_en: space.description.en,
+    description_es: space.description.es
+  };
+}
+
+export function toWebsiteSpaceItem(rec: SpaceInventoryRecord): SpaceItem {
+  const category = mapAdminCategoryToWebsite(rec.category);
+  const priceBase = stripTaxSuffix(rec.price || "");
+  const isOnRequest =
+    typeof rec.onRequest === "boolean"
+      ? rec.onRequest
+      : /devis|request|consultar/i.test(priceBase);
+  const taxLabels = inferTaxLabels(rec, isOnRequest);
+
+  const amountFr = rec.price_fr ? stripTaxSuffix(rec.price_fr) : priceBase || "Sur devis";
+  const amountEn = rec.price_en ? stripTaxSuffix(rec.price_en) : priceBase || "On Request";
+  const amountEs = rec.price_es ? stripTaxSuffix(rec.price_es) : priceBase || "A consultar";
+
+  const statusAvailable = rec.status === "occupied" ? 0 : 1;
+  const badgeClass =
+    rec.status === "occupied"
+      ? "bg-rose-100 text-rose-800 border-rose-300"
+      : rec.status === "limited"
+      ? "bg-amber-100 text-amber-800 border-amber-300"
+      : "bg-emerald-100 text-emerald-800 border-emerald-300";
+
+  return {
+    id: rec.id,
+    slug: rec.slug || rec.id,
+    name: {
+      fr: rec.name_fr || rec.name,
+      en: rec.name_en || rec.name,
+      es: rec.name_es || rec.name_en || rec.name
+    },
+    category,
+    area: {
+      fr: rec.area_fr || rec.area || "",
+      en: rec.area_en || rec.area || "",
+      es: rec.area_es || rec.area || ""
+    },
+    capacity: {
+      fr: rec.capacity_fr || rec.capacity || "",
+      en: rec.capacity_en || rec.capacity || "",
+      es: rec.capacity_es || rec.capacity || ""
+    },
+    pricing: {
+      onRequest: isOnRequest,
+      amount: {
+        fr: amountFr,
+        en: amountEn,
+        es: amountEs
+      },
+      tax: taxLabels,
+      period: {
+        fr: rec.period_fr || rec.period || "",
+        en: rec.period_en || rec.period || "",
+        es: rec.period_es || rec.period || ""
+      },
+      ...(rec.note || rec.note_fr || rec.note_en
+        ? {
+            note: {
+              fr: rec.note_fr || rec.note || "",
+              en: rec.note_en || rec.note || "",
+              es: rec.note_es || rec.note_en || rec.note || ""
+            }
+          }
+        : {})
+    },
+    bookingMode: rec.bookingMode || (rec.tydeckUrl ? "tydeck-and-visit" : "tour-only"),
+    ...(rec.tydeckUrl ? { tydeckUrl: rec.tydeckUrl } : {}),
+    availability: {
+      total: 1,
+      available: statusAvailable,
+      status: {
+        fr: rec.statusText_fr || rec.statusText || "Disponible",
+        en: rec.statusText_en || rec.statusText || "Available",
+        es: rec.statusText_es || rec.statusText || "Disponible"
+      },
+      badgeClass
+    },
+    image: rec.image || "/images/tourny/private-offices/office-1.png",
+    ...(rec.gallery ? { gallery: rec.gallery } : {}),
+    features: {
+      fr: rec.features_fr || rec.features || [],
+      en: rec.features_en || rec.features || [],
+      es: rec.features_es || rec.features_en || rec.features || []
+    },
+    highlight: {
+      fr: rec.highlight_fr || rec.highlight || rec.description_fr || rec.description || rec.name_fr || rec.name,
+      en: rec.highlight_en || rec.highlight || rec.description_en || rec.description || rec.name_en || rec.name,
+      es: rec.highlight_es || rec.highlight || rec.description_es || rec.description || rec.name_es || rec.name
+    },
+    description: {
+      fr: rec.description_fr || rec.description || `${rec.name_fr || rec.name} — ${rec.capacity_fr || rec.capacity}`,
+      en: rec.description_en || rec.description || `${rec.name_en || rec.name} — ${rec.capacity_en || rec.capacity}`,
+      es: rec.description_es || rec.description || `${rec.name_es || rec.name} — ${rec.capacity_es || rec.capacity}`
+    }
+  };
+}
+
+// Fresh Maison Tourny system — starts with zero demo/legacy tenants
+const BASE_TENANTS: TenantRecord[] = [];
 
 export function getUnifiedTenants(providedLeads?: Lead[]): TenantRecord[] {
   const leads = providedLeads || getLeads();
   const wonLeads = leads.filter((l) => l.status === "won");
 
   const crmTenants: TenantRecord[] = wonLeads.map((lead, idx) => {
-    let spaceName = "Bureau Privatif Maison Tourny";
-    let rentStr = "950 € HT / mois";
+    let spaceName = "Bureau Privatif — Maison Tourny";
+    let rentStr = "Sur devis";
     let workstations = lead.workstationCount || 1;
-    let parking = "Cour privée (place incluse)";
+    let badgeAccess = "Badge RFID 24/7";
 
     if (lead.type === "private-office") {
-      if (lead.officeSize?.includes("25")) {
-        spaceName = "Bureau Privatif 28 m² (RDC Cour)";
-        rentStr = "1 200 € HT / mois";
-        workstations = 5;
-        parking = "Places #3 & #4";
-      } else if (lead.officeSize?.includes("17") || lead.officeSize?.includes("21")) {
-        spaceName = "Bureau Privatif 21 m² (Aile Ouest)";
-        rentStr = "950 € HT / mois";
-        workstations = 3;
-        parking = "Place #5";
-      } else {
-        spaceName = lead.officeSize || "Bureau Privatif Sur-Mesure";
-        rentStr = "850 € HT / mois";
-        workstations = 4;
-        parking = "Place #6";
-      }
+      spaceName = lead.officeSize || "Bureau Privatif Sur-Mesure";
+      rentStr = "Sur devis";
+      workstations = lead.workstationCount || 4;
     } else if (lead.type === "open-space") {
       workstations = lead.workstationCount || 1;
-      spaceName = `Open Space — Espace A (${workstations} poste${workstations > 1 ? "s fixes" : " fixe"})`;
-      rentStr = `${workstations * 250} € HT / mois`;
-      parking = workstations >= 2 ? "Place #7" : "Accès Piéton & Vélo";
+      spaceName = `Open Space — Poste Résident (${workstations} poste${workstations > 1 ? "s" : ""})`;
+      rentStr = `${workstations * 199} € HT / mois`;
     } else if (lead.type === "meeting-room") {
-      spaceName = `Grande Salle de Réunion 30 m² (${lead.date ? "Réservée le " + lead.date : "Session Confirmée"})`;
+      spaceName = `Salle de Réunion (${lead.date ? "Réservée le " + lead.date : "Session Confirmée"})`;
       rentStr = lead.timeSlot === "full-day" ? "200 € HT (Journée)" : "120 € HT (Demi-journée)";
       workstations = lead.attendees || 8;
-      parking = "Parking Visiteurs Réservé";
+      badgeAccess = "Accès Invité";
     }
 
-    const badgeNum = String(idx + 10).padStart(3, "0");
+    const badgeNum = String(idx + 1).padStart(3, "0");
 
     return {
-      id: `TEN-${lead.id.replace("MC-2026-", "")}`,
+      id: `TEN-${lead.id.replace(/^(MC|MT)-2026-/, "")}`,
       leadId: lead.id,
       name: lead.name,
       company: lead.company || lead.name,
@@ -182,14 +395,14 @@ export function getUnifiedTenants(providedLeads?: Lead[]): TenantRecord[] {
         lead.type === "private-office"
           ? "Résident Bureau Privatif"
           : lead.type === "open-space"
-          ? "Résident Poste Fixe"
+          ? "Résident Open Space"
           : "Client Salle de Réunion",
       email: lead.email,
       phone: lead.phone,
       spaceAssigned: spaceName,
       workstations,
-      parkingBays: parking,
-      badgeIds: [`BADGE-048-${badgeNum}`],
+      parkingBays: badgeAccess,
+      badgeIds: [`BADGE-MT-${badgeNum}`],
       leaseStart: lead.date || lead.createdAt.split("T")[0],
       monthlyRent: rentStr,
       status: "active",
@@ -204,328 +417,119 @@ export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[]
   const leads = providedLeads || getLeads();
   const wonLeads = leads.filter((l) => l.status === "won");
 
-  // Private Offices logic
-  const won25m = wonLeads.find((l) => l.type === "private-office" && l.officeSize?.includes("25"));
-  const won17m = wonLeads.find(
-    (l) => l.type === "private-office" && l.id !== won25m?.id && (l.officeSize?.includes("17") || !l.officeSize)
-  );
-
-  // Open Space logic
+  const wonPrivateLeads = wonLeads.filter((l) => l.type === "private-office");
   const wonOpenSpaceLeads = wonLeads.filter((l) => l.type === "open-space");
   const wonDesksCount = wonOpenSpaceLeads.reduce((acc, l) => acc + (l.workstationCount || 1), 0);
-  const occupiedA = Math.min(5, 2 + wonDesksCount); // Base 2 resident desks in Espace A
-  const freeA = Math.max(0, 5 - occupiedA);
-
-  // Meeting Room logic
   const wonMeetingLeads = wonLeads.filter((l) => l.type === "meeting-room");
-  const primaryMeeting = wonMeetingLeads[0];
 
-  const baseSpaces: SpaceInventoryRecord[] = [
-    {
-      id: "office-17m",
-      name: "Bureau Privatif 21 m²",
-      name_fr: "Bureau Privatif 21 m²",
-      name_en: "Private Office 21 sqm",
-      name_es: "Oficina Privada 21 m²",
-      category: "private",
-      area: "21 m²",
-      area_fr: "21 m²",
-      area_en: "21 sqm",
-      area_es: "21 m²",
-      capacity: "3 à 4 postes de travail",
-      capacity_fr: "3 à 4 postes de travail",
-      capacity_en: "3 to 4 workstations",
-      capacity_es: "3 a 4 puestos de trabajo",
-      price: "950 € HT",
-      period: "par mois",
-      period_fr: "par mois",
-      period_en: "per month",
-      period_es: "al mes",
-      status: won17m ? "occupied" : "available",
-      statusText: won17m
-        ? `Réservé & Occupé par ${won17m.company || won17m.name}`
-        : "Disponible immédiatement",
-      statusText_fr: won17m
-        ? `Réservé & Occupé par ${won17m.company || won17m.name}`
-        : "Disponible immédiatement",
-      statusText_en: won17m
-        ? `Booked & Occupied by ${won17m.company || won17m.name}`
-        : "Immediately available",
-      statusText_es: won17m
-        ? `Reservado y ocupado por ${won17m.company || won17m.name}`
-        : "Disponible de inmediato",
-      image: "/images/spaces/real-office-21m-4k.jpg",
-      parkingIncluded: true,
-      currentTenant: won17m
-        ? {
-            name: won17m.name,
-            company: won17m.company || won17m.name,
-            email: won17m.email,
-            phone: won17m.phone,
-            leaseStart: won17m.date || won17m.createdAt.split("T")[0],
-            leadId: won17m.id
-          }
-        : undefined,
-      features: [
-        "Ameublement personnalisé haut de gamme",
-        "Accès sécurisé 24h/24 et 7j/7 par badge",
-        "Domiciliation d'entreprise comprise (1ère année)",
-        "Accès illimité cuisine équipée & sanitaires",
-        "Boissons chaudes/froides & snacks inclus",
-        "Internet fibre ultra haut débit dédié"
-      ]
-    },
-    {
-      id: "office-25m",
-      name: "Bureau privatif 28 m²",
-      name_fr: "Bureau privatif 28 m²",
-      name_en: "Private Office 28 sqm",
-      name_es: "Oficina Privada 28 m²",
-      category: "private",
-      area: "28 m²",
-      area_fr: "28 m²",
-      area_en: "28 sqm",
-      area_es: "28 m²",
-      capacity: "5 à 6 postes de travail",
-      capacity_fr: "5 à 6 postes de travail",
-      capacity_en: "5 to 6 workstations",
-      capacity_es: "5 a 6 puestos de trabajo",
-      price: "1 200 € HT",
-      period: "par mois",
-      period_fr: "par mois",
-      period_en: "per month",
-      period_es: "al mes",
-      status: won25m ? "occupied" : "available",
-      statusText: won25m
-        ? `Réservé & Occupé par ${won25m.company || won25m.name}`
-        : "1 bureau disponible",
-      statusText_fr: won25m
-        ? `Réservé & Occupé par ${won25m.company || won25m.name}`
-        : "1 bureau disponible",
-      statusText_en: won25m
-        ? `Booked & Occupied by ${won25m.company || won25m.name}`
-        : "1 office available",
-      statusText_es: won25m
-        ? `Reservado y ocupado por ${won25m.company || won25m.name}`
-        : "1 oficina disponible",
-      image: "/images/spaces/real-office-28m-4k.jpg",
-      parkingIncluded: true,
-      currentTenant: won25m
-        ? {
-            name: won25m.name,
-            company: won25m.company || won25m.name,
-            email: won25m.email,
-            phone: won25m.phone,
-            leaseStart: won25m.date || won25m.createdAt.split("T")[0],
-            leadId: won25m.id
-          }
-        : undefined,
-      features: [
-        "Ameublement personnalisé haut de gamme",
-        "Accès sécurisé 24h/24 et 7j/7 par badge",
-        "Domiciliation d'entreprise comprise (1ère année)",
-        "Accès illimité cuisine équipée & sanitaires",
-        "Boissons chaudes/froides & snacks inclus",
-        "Internet fibre ultra haut débit dédié"
-      ]
-    },
-    {
-      id: "open-fixe-a",
-      name: "Open Space — Espace A (Poste Fixe)",
-      name_fr: "Open Space — Espace A (Poste Fixe)",
-      name_en: "Open Space — Area A (Dedicated Desk)",
-      name_es: "Open Space — Espacio A (Puesto Fijo)",
-      category: "open",
-      area: "35 m²",
-      area_fr: "35 m²",
-      area_en: "35 sqm",
-      area_es: "35 m²",
-      capacity: `5 postes résidents max (${occupiedA} occupés / ${freeA} libres)`,
-      capacity_fr: `5 postes résidents max (${occupiedA} occupés / ${freeA} libres)`,
-      capacity_en: `5 resident desks max (${occupiedA} occupied / ${freeA} free)`,
-      capacity_es: `5 puestos residentes máx (${occupiedA} ocupados / ${freeA} libres)`,
-      price: "250 € HT",
-      period: "par mois par poste",
-      period_fr: "par mois par poste",
-      period_en: "per month per desk",
-      period_es: "al mes por puesto",
-      status: freeA === 0 ? "occupied" : freeA <= 2 ? "limited" : "available",
-      statusText:
-        freeA === 0
-          ? "Complet (5/5 postes résidents occupés)"
-          : `${freeA} poste${freeA > 1 ? "s" : ""} disponible${freeA > 1 ? "s" : ""}`,
-      statusText_fr:
-        freeA === 0
-          ? "Complet (5/5 postes résidents occupés)"
-          : `${freeA} poste${freeA > 1 ? "s" : ""} disponible${freeA > 1 ? "s" : ""}`,
-      statusText_en:
-        freeA === 0
-          ? "Fully booked (5/5 resident desks occupied)"
-          : `${freeA} desk${freeA > 1 ? "s" : ""} available`,
-      statusText_es:
-        freeA === 0
-          ? "Completo (5/5 puestos ocupados)"
-          : `${freeA} puesto${freeA > 1 ? "s" : ""} disponible${freeA > 1 ? "s" : ""}`,
-      image: "/images/spaces/real-open-space-fixe-4k.jpg",
-      parkingIncluded: false,
-      currentTenant:
-        wonOpenSpaceLeads.length > 0
-          ? {
-              name: wonOpenSpaceLeads[0].name,
-              company: wonOpenSpaceLeads[0].company || wonOpenSpaceLeads[0].name,
-              email: wonOpenSpaceLeads[0].email,
-              phone: wonOpenSpaceLeads[0].phone,
-              leaseStart: wonOpenSpaceLeads[0].date || wonOpenSpaceLeads[0].createdAt.split("T")[0],
-              leadId: wonOpenSpaceLeads[0].id
-            }
-          : undefined,
-      features: [
-        "Bureau attitré avec caisson sécurisé",
-        "Accès 24/7 par badge RFID",
-        "Ambiance feutrée (< 42 dB)",
-        "Accès phonebox privative",
-        "Café barista & thés bio inclus"
-      ]
-    },
-    {
-      id: "open-fixe-b",
-      name: "Open Space — Espace B (Poste Fixe)",
-      name_fr: "Open Space — Espace B (Poste Fixe)",
-      name_en: "Open Space — Area B (Dedicated Desk)",
-      name_es: "Open Space — Espacio B (Puesto Fijo)",
-      category: "open",
-      area: "35 m²",
-      area_fr: "35 m²",
-      area_en: "35 sqm",
-      area_es: "35 m²",
-      capacity: "5 postes résidents max (3 occupés / 2 libres)",
-      capacity_fr: "5 postes résidents max (3 occupés / 2 libres)",
-      capacity_en: "5 resident desks max (3 occupied / 2 free)",
-      capacity_es: "5 puestos residentes máx (3 ocupados / 2 libres)",
-      price: "250 € HT",
-      period: "par mois par poste",
-      period_fr: "par mois par poste",
-      period_en: "per month per desk",
-      period_es: "al mes por puesto",
-      status: "available",
-      statusText: "2 postes disponibles",
-      statusText_fr: "2 postes disponibles",
-      statusText_en: "2 desks available",
-      statusText_es: "2 puestos disponibles",
-      image: "/images/spaces/real-open-space-fixe-4k.jpg",
-      parkingIncluded: false,
-      features: [
-        "Bureau attitré avec caisson sécurisé",
-        "Accès 24/7 par badge RFID",
-        "Ambiance feutrée (< 42 dB)",
-        "Accès phonebox privative",
-        "Café barista & thés bio inclus"
-      ]
-    },
-    {
-      id: "open-nomad",
-      name: "Open Space — Poste Flexible Nomade",
-      name_fr: "Open Space — Poste Flexible Nomade",
-      name_en: "Open Space — Flexible Nomad Desk",
-      name_es: "Open Space — Puesto Flexible Nómada",
-      category: "open",
-      area: "Accès nomade",
-      area_fr: "Accès nomade",
-      area_en: "Nomad access",
-      area_es: "Acceso nómada",
-      capacity: "Sur réservation préalable",
-      capacity_fr: "Sur réservation préalable",
-      capacity_en: "Prior reservation required",
-      capacity_es: "Con reserva previa",
-      price: "20 € / 10 € HT",
-      period: "journée (20€) / demi-journée (10€)",
-      period_fr: "journée (20€) / demi-journée (10€)",
-      period_en: "full day (€20) / half day (€10)",
-      period_es: "día completo (20€) / media jornada (10€)",
-      status: "available",
-      statusText: "Accessible en ligne",
-      statusText_fr: "Accessible en ligne",
-      statusText_en: "Book online",
-      statusText_es: "Accesible en línea",
-      image: "/images/spaces/real-open-space-nomade-4k.jpg",
-      parkingIncluded: false,
-      features: [
-        "Fibre optique sécurisée",
-        "Accès phonebox acoustique",
-        "Accès libre cuisine équipée",
-        "Boissons chaudes & gourmandises incluses"
-      ]
-    },
-    {
-      id: "meeting-30m",
-      name: "Grande Salle de Réunion 30 m²",
-      name_fr: "Grande Salle de Réunion 30 m²",
-      name_en: "Executive Meeting Room 30 sqm",
-      name_es: "Gran Sala de Reuniones 30 m²",
-      category: "meeting",
-      area: "30 m²",
-      area_fr: "30 m²",
-      area_en: "30 sqm",
-      area_es: "30 m²",
-      capacity: "Jusqu'à 14 participants",
-      capacity_fr: "Jusqu'à 14 participants",
-      capacity_en: "Up to 14 participants",
-      capacity_es: "Hasta 14 participantes",
-      price: "120 € / 200 € HT",
-      period: "demi-journée (120€) / journée entière (200€)",
-      period_fr: "demi-journée (120€) / journée entière (200€)",
-      period_en: "half day (€120) / full day (€200)",
-      period_es: "medio día (120€) / día completo (200€)",
-      status: primaryMeeting ? "occupied" : "available",
-      statusText: primaryMeeting
-        ? `Réservée (${wonMeetingLeads.length} réservation${wonMeetingLeads.length > 1 ? "s" : ""})`
-        : "Disponible à la réservation (créneaux ouverts)",
-      statusText_fr: primaryMeeting
-        ? `Réservée (${wonMeetingLeads.length} réservation${wonMeetingLeads.length > 1 ? "s" : ""})`
-        : "Disponible à la réservation (créneaux ouverts)",
-      statusText_en: primaryMeeting
-        ? `Booked (${wonMeetingLeads.length} reservation${wonMeetingLeads.length > 1 ? "s" : ""})`
-        : "Available for booking",
-      statusText_es: primaryMeeting
-        ? `Reservada (${wonMeetingLeads.length} reserva${wonMeetingLeads.length > 1 ? "s" : ""})`
-        : "Disponible para reservas",
-      image: "/images/spaces/real-meeting-room-30m-4k.jpg",
-      parkingIncluded: true,
-      currentTenant: primaryMeeting
-        ? {
-            name: primaryMeeting.name,
-            company: primaryMeeting.company || primaryMeeting.name,
-            email: primaryMeeting.email,
-            phone: primaryMeeting.phone,
-            leaseStart: primaryMeeting.date || primaryMeeting.createdAt.split("T")[0],
-            leadId: primaryMeeting.id
-          }
-        : undefined,
-      activeBookings: wonMeetingLeads.map((m) => ({
-        leadId: m.id,
-        name: m.name,
-        company: m.company || m.name,
-        date: m.date || m.createdAt.split("T")[0],
-        slot: m.timeSlot === "full-day" ? "Journée entière" : "Demi-journée"
-      })),
-      features: [
-        "Écran 4K visioconférence sans fil",
-        "Système audio & caméra grand angle",
-        "Paperboard et feutres",
-        "Pause café & thés offerts pour vos invités",
-        "Places de parking cour privée réservables"
-      ]
+  const baseSpaces: SpaceInventoryRecord[] = SPACES.map((space, index) => {
+    const rec = spaceItemToInventoryRecord(space);
+
+    // Apply live CRM occupancy overlays for Private Offices
+    if (space.category === "private-office") {
+      const matchedLead = wonPrivateLeads.find((l) => {
+        const target = `${l.officeSize || ""} ${l.source || ""}`.toLowerCase();
+        return (
+          target.includes(space.id.toLowerCase()) ||
+          target.includes(space.name.fr.toLowerCase()) ||
+          target.includes(space.name.en.toLowerCase())
+        );
+      }) || (index === 0 ? wonPrivateLeads[0] : undefined);
+
+      if (matchedLead) {
+        const company = matchedLead.company || matchedLead.name;
+        rec.status = "occupied";
+        rec.statusText = `Réservé & Occupé par ${company}`;
+        rec.statusText_fr = `Réservé & Occupé par ${company}`;
+        rec.statusText_en = `Booked & Occupied by ${company}`;
+        rec.statusText_es = `Reservado y ocupado por ${company}`;
+        rec.currentTenant = {
+          name: matchedLead.name,
+          company,
+          email: matchedLead.email,
+          phone: matchedLead.phone,
+          leaseStart: matchedLead.date || matchedLead.createdAt.split("T")[0],
+          leadId: matchedLead.id
+        };
+      }
     }
-  ];
 
-  // Merge custom overrides from persistent disk storage
+    // Apply live CRM occupancy overlays for Open Space Monthly (30 desks total)
+    if (space.id === "open-space-monthly" && wonDesksCount > 0) {
+      const occupiedDesks = Math.min(30, wonDesksCount);
+      const freeDesks = Math.max(0, 30 - occupiedDesks);
+
+      rec.capacity = `30 postes au total (${occupiedDesks} occupés / ${freeDesks} libres)`;
+      rec.capacity_fr = `30 postes au total (${occupiedDesks} occupés / ${freeDesks} libres)`;
+      rec.capacity_en = `30 desks total (${occupiedDesks} occupied / ${freeDesks} free)`;
+      rec.capacity_es = `30 puestos totales (${occupiedDesks} ocupados / ${freeDesks} libres)`;
+
+      rec.status = freeDesks === 0 ? "occupied" : freeDesks <= 5 ? "limited" : "available";
+      rec.statusText = freeDesks === 0 ? "Complet (30/30 postes occupés)" : `${freeDesks} postes disponibles`;
+      rec.statusText_fr = freeDesks === 0 ? "Complet (30/30 postes occupés)" : `${freeDesks} postes disponibles`;
+      rec.statusText_en = freeDesks === 0 ? "Fully booked (30/30 occupied)" : `${freeDesks} desks available`;
+      rec.statusText_es = freeDesks === 0 ? "Completo (30/30 ocupados)" : `${freeDesks} puestos disponibles`;
+
+      const primaryOpen = wonOpenSpaceLeads[0];
+      if (primaryOpen) {
+        rec.currentTenant = {
+          name: primaryOpen.name,
+          company: primaryOpen.company || primaryOpen.name,
+          email: primaryOpen.email,
+          phone: primaryOpen.phone,
+          leaseStart: primaryOpen.date || primaryOpen.createdAt.split("T")[0],
+          leadId: primaryOpen.id
+        };
+      }
+    }
+
+    // Apply live CRM booking overlays for Meeting Rooms
+    if (space.category === "meeting-room" && wonMeetingLeads.length > 0) {
+      const roomMatches = wonMeetingLeads.filter((l) => {
+        const target = `${l.officeSize || ""} ${l.source || ""}`.toLowerCase();
+        return (
+          target.includes(space.id.toLowerCase()) ||
+          target.includes(space.name.fr.toLowerCase()) ||
+          target.includes(space.name.en.toLowerCase())
+        );
+      });
+      const assigned = roomMatches.length > 0 ? roomMatches : (space.id === "meeting-room-small-1" ? wonMeetingLeads : []);
+      if (assigned.length > 0) {
+        const primary = assigned[0];
+        rec.status = "occupied";
+        rec.statusText = `Réservée (${assigned.length} réservation${assigned.length > 1 ? "s" : ""})`;
+        rec.statusText_fr = rec.statusText;
+        rec.statusText_en = `Booked (${assigned.length} reservation${assigned.length > 1 ? "s" : ""})`;
+        rec.statusText_es = `Reservada (${assigned.length} reserva${assigned.length > 1 ? "s" : ""})`;
+        rec.currentTenant = {
+          name: primary.name,
+          company: primary.company || primary.name,
+          email: primary.email,
+          phone: primary.phone,
+          leaseStart: primary.date || primary.createdAt.split("T")[0],
+          leadId: primary.id
+        };
+        rec.activeBookings = assigned.map((m) => ({
+          leadId: m.id,
+          name: m.name,
+          company: m.company || m.name,
+          date: m.date || m.createdAt.split("T")[0],
+          slot: m.timeSlot === "full-day" ? "Journée entière" : "Demi-journée"
+        }));
+      }
+    }
+
+    return rec;
+  });
+
+  // Merge custom overrides from persistent disk storage (will be replaced or backed by hosting DB)
   const customOverrides = getCustomSpaceOverrides();
   const spaces: SpaceInventoryRecord[] = [];
 
   for (const base of baseSpaces) {
     const override = customOverrides[base.id];
     if (override?.deleted) {
-      continue; // space was deleted by admin
+      continue;
     }
     if (override) {
       spaces.push({ ...base, ...override });
@@ -534,42 +538,61 @@ export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[]
     }
   }
 
-  // Append any entirely new spaces created by admin
+  // Append newly created spaces from Admin
   for (const [id, customSpace] of Object.entries(customOverrides)) {
     if (!baseSpaces.some((b) => b.id === id) && !customSpace.deleted) {
       spaces.push({
         id,
+        slug: customSpace.slug || id,
         name: customSpace.name || "Nouvel Espace",
         name_fr: customSpace.name_fr || customSpace.name || "Nouvel Espace",
         name_en: customSpace.name_en || customSpace.name || "New Space",
         name_es: customSpace.name_es || customSpace.name || "Nuevo Espacio",
         category: customSpace.category || "private",
-        area: customSpace.area || "20 m²",
-        area_fr: customSpace.area_fr || customSpace.area || "20 m²",
-        area_en: customSpace.area_en || customSpace.area || "20 sqm",
-        area_es: customSpace.area_es || customSpace.area || "20 m²",
-        capacity: customSpace.capacity || "4 postes",
-        capacity_fr: customSpace.capacity_fr || customSpace.capacity || "4 postes",
-        capacity_en: customSpace.capacity_en || "4 workstations",
-        capacity_es: customSpace.capacity_es || "4 puestos",
-        price: customSpace.price || "850 € HT",
-        period: customSpace.period || "par mois",
-        period_fr: customSpace.period_fr || "par mois",
-        period_en: customSpace.period_en || "per month",
-        period_es: customSpace.period_es || "al mes",
+        area: customSpace.area || "Sur mesure",
+        area_fr: customSpace.area_fr || customSpace.area || "Sur mesure",
+        area_en: customSpace.area_en || customSpace.area || "Tailored suite",
+        area_es: customSpace.area_es || customSpace.area || "A medida",
+        capacity: customSpace.capacity || "Sur demande",
+        capacity_fr: customSpace.capacity_fr || customSpace.capacity || "Sur demande",
+        capacity_en: customSpace.capacity_en || customSpace.capacity || "On request",
+        capacity_es: customSpace.capacity_es || customSpace.capacity || "Bajo consulta",
+        price: customSpace.price || "Sur devis",
+        price_fr: customSpace.price_fr || customSpace.price || "Sur devis",
+        price_en: customSpace.price_en || customSpace.price || "On Request",
+        price_es: customSpace.price_es || customSpace.price || "A consultar",
+        tax: customSpace.tax || "",
+        period: customSpace.period || "Tarif personnalisé",
+        period_fr: customSpace.period_fr || customSpace.period || "Tarif personnalisé",
+        period_en: customSpace.period_en || customSpace.period || "Tailored pricing",
+        period_es: customSpace.period_es || customSpace.period || "Tarifa personalizada",
+        onRequest: customSpace.onRequest,
+        bookingMode: customSpace.bookingMode || "tour-only",
+        tydeckUrl: customSpace.tydeckUrl,
         status: customSpace.status || "available",
-        statusText: customSpace.statusText || "Disponible",
-        statusText_fr: customSpace.statusText_fr || customSpace.statusText || "Disponible",
-        statusText_en: customSpace.statusText_en || "Available",
-        statusText_es: customSpace.statusText_es || "Disponible",
-        image: customSpace.image || "/images/spaces/real-office-21m-4k.jpg",
+        statusText: customSpace.statusText || "Disponible à la visite",
+        statusText_fr: customSpace.statusText_fr || customSpace.statusText || "Disponible à la visite",
+        statusText_en: customSpace.statusText_en || "Available for tour",
+        statusText_es: customSpace.statusText_es || "Disponible para visitar",
+        image: customSpace.image || "/images/tourny/private-offices/office-1.png",
         parkingIncluded: Boolean(customSpace.parkingIncluded),
-        features: customSpace.features || ["Accès 24/7", "Fibre optique", "Café inclus"]
+        features: customSpace.features || [
+          "Cuisines, salon chill & salle de sport inclus",
+          "Fibre optique dédiée",
+          "Accès sécurisé 24/7"
+        ],
+        features_fr: customSpace.features_fr || customSpace.features,
+        features_en: customSpace.features_en,
+        features_es: customSpace.features_es
       });
     }
   }
 
   return spaces;
+}
+
+export function getPublicWebsiteSpaces(providedLeads?: Lead[]): SpaceItem[] {
+  return getUnifiedSpaces(providedLeads).map(toWebsiteSpaceItem);
 }
 
 export function getInventoryMetrics(providedLeads?: Lead[]) {
@@ -579,31 +602,40 @@ export function getInventoryMetrics(providedLeads?: Lead[]) {
 
   const privateOffices = spaces.filter((s) => s.category === "private");
   const availableSuitesCount = privateOffices.filter((s) => s.status === "available").length;
-  const totalSuitesCount = privateOffices.length + 3; // total 5 private suites on property (including East Wing partner)
+  const totalSuitesCount = privateOffices.length;
 
-  // Calculate open space desks specifically
+  const meetingRooms = spaces.filter((s) => s.category === "meeting");
+  const availableMeetingRooms = meetingRooms.filter((s) => s.status === "available").length;
+  const totalMeetingRooms = meetingRooms.length;
+
+  const sharedSpacesCount = spaces.filter((s) => s.category === "shared").length;
+
   const wonOpenSpaceLeads = leads.filter((l) => l.status === "won" && l.type === "open-space");
   const wonOpenDesks = wonOpenSpaceLeads.reduce((acc, l) => acc + (l.workstationCount || 1), 0);
-  const openSpaceOccupiedCount = Math.min(10, 5 + wonOpenDesks); // Base 5 occupied across Espace A (2) & B (3)
+  const openSpaceOccupiedCount = Math.min(30, wonOpenDesks);
 
-  // Resident members (private suites + open space residents, excluding single event meeting attendees)
   const residentMembersCount = tenants
     .filter((t) => !t.spaceAssigned.toLowerCase().includes("salle") && !t.spaceAssigned.toLowerCase().includes("réunion"))
     .reduce((acc, t) => acc + (t.workstations || 1), 0);
-
-  const occupiedSuites = privateOffices.filter((s) => s.status === "occupied").length;
-  const assignedCourtyardBays = Math.min(9, 2 + occupiedSuites * 2); // 2 partner bays + 2 per occupied suite
 
   return {
     availableSuitesCount,
     totalSuitesCount,
     availablePrivateOffices: availableSuitesCount,
     totalPrivateOffices: totalSuitesCount,
+    availableMeetingRooms,
+    totalMeetingRooms,
+    sharedSpacesCount,
+    totalSpacesCount: spaces.length,
     activeTenantsCount: tenants.length,
     openSpaceOccupiedCount,
+    occupiedDesks: openSpaceOccupiedCount,
+    totalDesks: 30,
     residentMembersCount,
     occupiedDesksCount: residentMembersCount,
-    totalCourtyardBays: 9,
-    assignedCourtyardBays
+    assignedParkingBays: 0,
+    totalParkingBays: 0,
+    totalCourtyardBays: 0,
+    assignedCourtyardBays: 0
   };
 }

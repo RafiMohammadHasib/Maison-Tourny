@@ -21,6 +21,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/admin/"]
       }
     ],
-    sitemap: "https://maisoncalve.fr/sitemap.xml"
+    sitemap: "https://maisontourny.fr/sitemap.xml"
   };
 }

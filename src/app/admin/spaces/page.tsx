@@ -36,54 +36,79 @@ import {
 
 const PHOTO_LIBRARY = [
   {
-    url: "/images/spaces/real-office-21m-4k.jpg",
-    label: "Bureau 21 m² (Bleu cobalt)",
-    enLabel: "21 sqm Office (Cobalt Blue)"
+    url: "/images/tourny/private-offices/office-1.png",
+    label: "Bureau Privatif — Suite Bleu Nuit",
+    enLabel: "Private Office — Deep Navy Suite"
   },
   {
-    url: "/images/spaces/real-office-28m-4k.jpg",
-    label: "Bureau 28 m² (Lustre moderne)",
-    enLabel: "28 sqm Office (Modern Chandelier)"
+    url: "/images/tourny/private-offices/office-2.png",
+    label: "Bureau Privatif — Suite Tourny Lumière",
+    enLabel: "Private Office — Tourny Daylight Suite"
   },
   {
-    url: "/images/spaces/real-office-17m-wide-4k.jpg",
-    label: "Bureau Privatif Lumineux",
-    enLabel: "Bright Private Office"
+    url: "/images/tourny/private-offices/office-3.png",
+    label: "Bureau Privatif — Grande Suite Acoustique",
+    enLabel: "Private Office — Large Acoustic Suite"
   },
   {
-    url: "/images/spaces/real-open-space-fixe-4k.jpg",
-    label: "Open Space Fixe (Pierre & Parquet)",
-    enLabel: "Dedicated Open Space (Stone & Wood)"
+    url: "/images/tourny/private-offices/office-4.png",
+    label: "Bureau Privatif — Suite Cheminée Marbre",
+    enLabel: "Private Office — Marble Fireplace Suite"
   },
   {
-    url: "/images/spaces/real-open-space-nomade-4k.jpg",
-    label: "Open Space Nomade (Luminaires)",
-    enLabel: "Nomad Coworking Space"
+    url: "/images/tourny/private-offices/office-5.png",
+    label: "Bureau Privatif — Suite Mansardée & Salon",
+    enLabel: "Private Office — Top-Floor Lounge Suite"
   },
   {
-    url: "/images/spaces/real-open-space-wide-4k.jpg",
-    label: "Open Space (Vue Panoramique)",
-    enLabel: "Open Space Panoramic"
+    url: "/images/tourny/open-spaces/open-space-1.png",
+    label: "Open Space — Abonnement (30 postes)",
+    enLabel: "Open Space — Monthly Desk (30 desks)"
   },
   {
-    url: "/images/spaces/real-meeting-room-30m-4k.jpg",
-    label: "Grande Salle de Réunion 30 m²",
-    enLabel: "Executive Boardroom 30 sqm"
+    url: "/images/tourny/open-spaces/open-space-2.png",
+    label: "Open Space — Pass Journée / ½ Journée",
+    enLabel: "Open Space — Day & Half-Day Pass"
   },
   {
-    url: "/images/spaces/real-kitchen-4k.jpg",
-    label: "Cuisine Équipée & Espace Café",
-    enLabel: "Equipped Kitchen & Café"
+    url: "/images/tourny/meeting-rooms/meeting-room-small-1.png",
+    label: "Salle de Réunion 1 — Salon Intendance",
+    enLabel: "Meeting Room 1 — Intendance Suite"
   },
   {
-    url: "/images/calve-parking.jpg",
-    label: "Cour Pavée & Parking Sécurisé",
-    enLabel: "Private Courtyard Parking"
+    url: "/images/tourny/meeting-rooms/meeting-room-small-2.png",
+    label: "Salle de Réunion 2 — Salon Atelier",
+    enLabel: "Meeting Room 2 — Atelier Suite"
   },
   {
-    url: "/images/calve-exterior.jpg",
+    url: "/images/tourny/meeting-rooms/meeting-room-large.png",
+    label: "Salle de Réunion 3 — Table en Bois Massif",
+    enLabel: "Meeting Room 3 — Large Boardroom"
+  },
+  {
+    url: "/images/tourny/shared/chill-lounge-1.png",
+    label: "Salle 4 / Salon Lounge",
+    enLabel: "Room 4 / Chill Lounge Suite"
+  },
+  {
+    url: "/images/tourny/shared/kitchen-1.png",
+    label: "Cuisines Équipées & Bars à Café",
+    enLabel: "Equipped Kitchens & Coffee Bars"
+  },
+  {
+    url: "/images/tourny/shared/gym-sport.png",
+    label: "Salle de Sport Privée",
+    enLabel: "On-Site Gym & Fitness Room"
+  },
+  {
+    url: "/images/tourny/building/facade-front.png",
     label: "Façade Extérieure Maison Tourny",
-    enLabel: "Exterior Facade 48 rue Calvé"
+    enLabel: "Exterior Facade Maison Tourny"
+  },
+  {
+    url: "/images/tourny/building/staircase-grand.png",
+    label: "Grand Escalier Historique",
+    enLabel: "Grand Historic Staircase"
   }
 ];
 
@@ -91,6 +116,8 @@ export default function SpacesInventoryPage() {
   const { language, t, isEnglish } = useLanguage();
   const [spaces, setSpaces] = useState<SpaceInventoryRecord[]>([]);
   const [metrics, setMetrics] = useState<any>(null);
+  const [dataSource, setDataSource] = useState<string>("local_cache");
+  const [categoryFilter, setCategoryFilter] = useState<"all" | "private" | "open" | "meeting" | "shared">("all");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -107,7 +134,7 @@ export default function SpacesInventoryPage() {
     name_fr: "",
     name_en: "",
     name_es: "",
-    category: "private" as "private" | "open" | "meeting" | "parking",
+    category: "private" as "private" | "open" | "meeting" | "shared" | "parking",
     area: "",
     area_fr: "",
     area_en: "",
@@ -138,7 +165,7 @@ export default function SpacesInventoryPage() {
     name_fr: "",
     name_en: "",
     name_es: "",
-    category: "private" as "private" | "open" | "meeting" | "parking",
+    category: "private" as "private" | "open" | "meeting" | "shared" | "parking",
     area: "",
     area_fr: "",
     area_en: "",
@@ -157,7 +184,7 @@ export default function SpacesInventoryPage() {
     statusText_fr: "Disponible immédiatement",
     statusText_en: "Immediately available",
     statusText_es: "Disponible de inmediato",
-    image: "/images/spaces/real-office-21m-4k.jpg"
+    image: "/images/tourny/private-offices/office-1.png"
   });
 
   // Localized getters for spaces listing
@@ -171,6 +198,31 @@ export default function SpacesInventoryPage() {
     if (language === "en") return space.capacity_en || space.capacity;
     if (language === "es") return space.capacity_es || space.capacity;
     return space.capacity_fr || space.capacity;
+  };
+
+  const getSpacePrice = (space: SpaceInventoryRecord) => {
+    if (language === "en") {
+      const amt = space.price_en || space.price;
+      const tax = space.tax_en;
+      return tax && !amt.toLowerCase().includes("vat") ? `${amt} ${tax}` : amt;
+    }
+    if (language === "es") {
+      const amt = space.price_es || space.price;
+      const tax = space.tax_es;
+      return tax && !amt.toLowerCase().includes("iva") ? `${amt} ${tax}` : amt;
+    }
+    const amt = space.price_fr || space.price;
+    const tax = space.tax_fr ?? space.tax;
+    return tax && !amt.toLowerCase().includes("ht") && !amt.toLowerCase().includes("devis") && !amt.toLowerCase().includes("inclus") && !amt.toLowerCase().includes("tydeck")
+      ? `${amt} ${tax}`
+      : amt;
+  };
+
+  const getSpaceFeatures = (space: SpaceInventoryRecord): string[] => {
+    if (language === "en" && space.features_en?.length) return space.features_en;
+    if (language === "es" && space.features_es?.length) return space.features_es;
+    if (space.features_fr?.length) return space.features_fr;
+    return space.features || [];
   };
 
   const getSpacePeriod = (space: SpaceInventoryRecord) => {
@@ -194,11 +246,12 @@ export default function SpacesInventoryPage() {
   const fetchSpaces = async () => {
     try {
       setRefreshing(true);
-      const res = await fetch("/api/admin/spaces");
+      const res = await fetch("/api/admin/spaces", { cache: "no-store" });
       const data = await res.json();
       if (data.success) {
         setSpaces(data.spaces || []);
         setMetrics(data.metrics || null);
+        setDataSource(data.source || "local_cache");
       }
     } catch (err) {
       console.error("Error loading spaces:", err);
@@ -256,6 +309,7 @@ export default function SpacesInventoryPage() {
           statusText_es: nextTextEs
         })
       });
+      fetchSpaces();
     } catch (err) {
       console.error("Error toggling space status in DB:", err);
       fetchSpaces();
@@ -268,12 +322,12 @@ export default function SpacesInventoryPage() {
     setShowGallery(false);
     setPhotoMessage(null);
 
-    // Get current translated values based on active system language
     const currentName = getSpaceName(space);
     const currentArea = getSpaceArea(space);
     const currentCapacity = getSpaceCapacity(space);
     const currentPeriod = getSpacePeriod(space);
     const currentStatusText = getSpaceStatusText(space);
+    const currentPrice = getSpacePrice(space);
 
     setEditForm({
       name: currentName || space.name || "",
@@ -289,7 +343,7 @@ export default function SpacesInventoryPage() {
       capacity_fr: space.capacity_fr || space.capacity || "",
       capacity_en: space.capacity_en || currentCapacity || space.capacity || "",
       capacity_es: space.capacity_es || space.capacity || "",
-      price: space.price || "",
+      price: currentPrice || space.price || "",
       period: currentPeriod || space.period || (isEnglish ? "per month" : "par mois"),
       period_fr: space.period_fr || space.period || "par mois",
       period_en: space.period_en || currentPeriod || "per month",
@@ -308,10 +362,15 @@ export default function SpacesInventoryPage() {
     e.preventDefault();
     if (!editingSpace) return;
 
+    const cleanPrice = editForm.price.trim();
+    const isOnRequest = /devis|request|consultar/i.test(cleanPrice);
+
     const payload = {
       id: editingSpace.id,
       ...editForm,
       name: editForm.name,
+      price: cleanPrice,
+      onRequest: isOnRequest,
       period: editForm.period,
       area: editForm.area,
       capacity: editForm.capacity,
@@ -319,6 +378,7 @@ export default function SpacesInventoryPage() {
       ...(language === "en"
         ? {
             name_en: editForm.name,
+            price_en: cleanPrice,
             period_en: editForm.period,
             area_en: editForm.area,
             capacity_en: editForm.capacity,
@@ -327,6 +387,7 @@ export default function SpacesInventoryPage() {
         : language === "es"
         ? {
             name_es: editForm.name,
+            price_es: cleanPrice,
             period_es: editForm.period,
             area_es: editForm.area,
             capacity_es: editForm.capacity,
@@ -334,6 +395,7 @@ export default function SpacesInventoryPage() {
           }
         : {
             name_fr: editForm.name,
+            price_fr: cleanPrice,
             period_fr: editForm.period,
             area_fr: editForm.area,
             capacity_fr: editForm.capacity,
@@ -350,10 +412,8 @@ export default function SpacesInventoryPage() {
 
       const data = await res.json();
       if (data.success) {
-        setSpaces((prev) =>
-          prev.map((s) => (s.id === editingSpace.id ? { ...s, ...payload } : s))
-        );
         setEditingSpace(null);
+        fetchSpaces();
       }
     } catch (err) {
       console.error("Error updating space:", err);
@@ -373,6 +433,7 @@ export default function SpacesInventoryPage() {
       await fetch(`/api/admin/spaces?id=${encodeURIComponent(id)}`, {
         method: "DELETE"
       });
+      fetchSpaces();
     } catch (err) {
       console.error("Error deleting space:", err);
       fetchSpaces();
@@ -387,6 +448,9 @@ export default function SpacesInventoryPage() {
     const newId = createForm.id || `space-${Date.now()}`;
     const isEn = language === "en";
     const isEs = language === "es";
+
+    const cleanPrice = createForm.price.trim() || (isEn ? "On Request" : isEs ? "A consultar" : "Sur devis");
+    const isOnRequest = /devis|request|consultar/i.test(cleanPrice);
 
     const newSpacePayload = {
       ...createForm,
@@ -403,20 +467,37 @@ export default function SpacesInventoryPage() {
       capacity_fr: !isEn && !isEs ? createForm.capacity : createForm.capacity_fr || createForm.capacity,
       capacity_en: isEn ? createForm.capacity : createForm.capacity_en || createForm.capacity,
       capacity_es: isEs ? createForm.capacity : createForm.capacity_es || createForm.capacity,
-      period: createForm.period || (isEnglish ? "per month" : "par mois"),
-      period_fr: !isEn && !isEs ? createForm.period || "par mois" : createForm.period_fr || "par mois",
-      period_en: isEn ? createForm.period || "per month" : createForm.period_en || "per month",
-      period_es: isEs ? createForm.period || "al mes" : createForm.period_es || "al mes",
-      statusText: createForm.statusText || (isEnglish ? "Available immediately" : "Disponible immédiatement"),
-      statusText_fr: !isEn && !isEs ? createForm.statusText || "Disponible immédiatement" : createForm.statusText_fr || "Disponible immédiatement",
-      statusText_en: isEn ? createForm.statusText || "Available immediately" : createForm.statusText_en || "Available immediately",
-      statusText_es: isEs ? createForm.statusText || "Disponible de inmediato" : createForm.statusText_es || "Disponible de inmediato",
-      parkingIncluded: createForm.category === "private" || createForm.category === "meeting",
+      price: cleanPrice,
+      price_fr: !isEn && !isEs ? cleanPrice : cleanPrice,
+      price_en: isEn ? cleanPrice : cleanPrice,
+      price_es: isEs ? cleanPrice : cleanPrice,
+      onRequest: isOnRequest,
+      period: createForm.period || (isEnglish ? "Tailored pricing" : "Tarif personnalisé"),
+      period_fr: !isEn && !isEs ? createForm.period || "Tarif personnalisé" : createForm.period_fr || "Tarif personnalisé",
+      period_en: isEn ? createForm.period || "Tailored pricing" : createForm.period_en || "Tailored pricing",
+      period_es: isEs ? createForm.period || "Tarifa personalizada" : createForm.period_es || "Tarifa personalizada",
+      statusText: createForm.statusText || (isEnglish ? "Available for tour" : "Disponible à la visite"),
+      statusText_fr: !isEn && !isEs ? createForm.statusText || "Disponible à la visite" : createForm.statusText_fr || "Disponible à la visite",
+      statusText_en: isEn ? createForm.statusText || "Available for tour" : createForm.statusText_en || "Available for tour",
+      statusText_es: isEs ? createForm.statusText || "Disponible para visitar" : createForm.statusText_es || "Disponible para visitar",
+      parkingIncluded: false,
       features: [
         "Ameublement haut de gamme",
-        "Accès sécurisé par badge RFID",
+        "Cuisines, salon chill & salle de sport inclus",
         "Fibre optique ultra haut débit",
-        "Accès illimité cuisine équipée"
+        "Accès sécurisé 24h/24 et 7j/7"
+      ],
+      features_fr: [
+        "Ameublement haut de gamme",
+        "Cuisines, salon chill & salle de sport inclus",
+        "Fibre optique ultra haut débit",
+        "Accès sécurisé 24h/24 et 7j/7"
+      ],
+      features_en: [
+        "Turnkey executive furnishings",
+        "Full access to kitchens, chill lounge & gym",
+        "High-speed dedicated fiber Wi-Fi",
+        "24/7 secure keyless access"
       ],
       activeBookings: []
     };
@@ -456,7 +537,7 @@ export default function SpacesInventoryPage() {
           statusText_fr: "Disponible immédiatement",
           statusText_en: "Immediately available",
           statusText_es: "Disponible de inmediato",
-          image: "/images/spaces/real-office-21m-4k.jpg"
+          image: "/images/tourny/private-offices/office-1.png"
         });
       }
     } catch (err) {
@@ -483,17 +564,23 @@ export default function SpacesInventoryPage() {
           <div className="min-w-0">
             <div className="text-sm font-extrabold text-calve-charcoal flex items-center gap-2 flex-wrap">
               <span>
-                {isEnglish ? "Automated Space Booking System" : "Attribution Automatisée des Espaces"}
+                {isEnglish ? "Dynamic Spaces & Website Sync" : "Inventaire Dynamique & Synchro Site"}
               </span>
               <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {isEnglish ? "Live Synced" : "Synchro Directe"}
+                {dataSource === "ovh_mysql"
+                  ? isEnglish
+                    ? "MySQL DB Connected"
+                    : "Base MySQL Connectée"
+                  : isEnglish
+                  ? "Live Synced · DB Ready"
+                  : "Synchro Directe · Prêt BDD"}
               </span>
             </div>
             <p className="text-xs text-calve-muted mt-0.5 leading-relaxed">
               {isEnglish
-                ? "When an opportunity is marked as 'Won' in the CRM, its requested space immediately locks as Booked / Occupied."
-                : "Dès qu'un prospect passe en statut 'Gagné' dans le CRM, son espace est instantanément verrouillé comme Réservé / Occupé."}
+                ? "Changes here update the public website immediately and automatically sync with CRM won deals & your hosting database once connected."
+                : "Toute modification met à jour le site public en temps réel et se synchronise avec le CRM ainsi qu'avec votre future base de données."}
             </p>
           </div>
         </div>
@@ -539,13 +626,13 @@ export default function SpacesInventoryPage() {
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-black text-calve-charcoal tracking-tight">
-            {metrics?.availablePrivateOffices ?? 2}{" "}
+            {metrics?.availablePrivateOffices ?? 0}{" "}
             <span className="text-xs sm:text-sm font-normal text-slate-400">
-              / {metrics?.totalPrivateOffices ?? 5} {isEnglish ? "avail" : "dispos"}
+              / {metrics?.totalPrivateOffices ?? 0} {isEnglish ? "avail" : "dispos"}
             </span>
           </div>
           <p className="text-[11px] text-calve-muted mt-1 truncate">
-            21 m² (950 €) · 28 m² (1 200 €)
+            {isEnglish ? "Tailored suites · Pricing on request" : "Suites sur mesure · Tarif sur demande"}
           </p>
         </div>
 
@@ -560,36 +647,74 @@ export default function SpacesInventoryPage() {
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-black text-calve-charcoal tracking-tight">
-            {metrics?.occupiedDesks ?? 5}{" "}
+            {metrics?.occupiedDesks ?? 0}{" "}
             <span className="text-xs sm:text-sm font-normal text-slate-400">
-              / {metrics?.totalDesks ?? 10} {isEnglish ? "occupied" : "occupés"}
+              / {metrics?.totalDesks ?? 30} {isEnglish ? "occupied" : "occupés"}
             </span>
           </div>
           <p className="text-[11px] text-emerald-700 font-medium mt-1 truncate">
-            {isEnglish ? "Dedicated desks with secure pedestal" : "Postes dédiés sécurisés"}
+            {isEnglish
+              ? "10 desks €199/mo · 20 at €250 · €10/€20 pass"
+              : "10 postes à 199€ · 20 à 250€ · Pass 10€/20€"}
           </p>
         </div>
 
-        {/* KPI 3: Parking Bays */}
+        {/* KPI 3: Meeting Rooms */}
         <div className="col-span-2 lg:col-span-1 p-3.5 sm:p-5 rounded-2xl bg-white border border-calve-border/80 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-1 mb-1">
             <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-calve-muted truncate">
-              {isEnglish ? "Courtyard & Parking" : "Cour & Parking"}
+              {isEnglish ? "Meeting Rooms" : "Salles de Réunion"}
             </span>
             <div className="w-6 h-6 rounded-lg bg-slate-100 text-calve-slate flex items-center justify-center shrink-0">
-              <Car className="w-3.5 h-3.5" />
+              <Calendar className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-black text-calve-charcoal tracking-tight">
-            {metrics?.assignedParkingBays ?? 2}{" "}
+            {metrics?.availableMeetingRooms ?? 0}{" "}
             <span className="text-xs sm:text-sm font-normal text-slate-400">
-              / {metrics?.totalParkingBays ?? 9} {isEnglish ? "bays" : "places"}
+              / {metrics?.totalMeetingRooms ?? 0} {isEnglish ? "avail" : "dispos"}
             </span>
           </div>
           <p className="text-[11px] text-calve-muted mt-1 truncate">
-            {isEnglish ? "Automated gate with RFID keycard" : "Portail motorisé automatique RFID"}
+            {isEnglish
+              ? "2 small (€120/€200) · Large (€150/€220) · Lounge"
+              : "2 petites (120€/200€) · Grande (150€/220€) · Salon"}
           </p>
         </div>
+      </div>
+
+      {/* Category Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        {[
+          { id: "all", label: isEnglish ? "All Spaces" : "Tous les Espaces", count: spaces.length },
+          { id: "private", label: isEnglish ? "Private Offices" : "Bureaux Privatifs", count: spaces.filter((s) => s.category === "private").length },
+          { id: "open", label: "Open Space", count: spaces.filter((s) => s.category === "open").length },
+          { id: "meeting", label: isEnglish ? "Meeting Rooms" : "Salles de Réunion", count: spaces.filter((s) => s.category === "meeting").length },
+          { id: "shared", label: isEnglish ? "Shared Amenities" : "Espaces Partagés", count: spaces.filter((s) => s.category === "shared").length }
+        ].map((tab) => {
+          const active = categoryFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setCategoryFilter(tab.id as any)}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                active
+                  ? "bg-calve-charcoal text-white shadow-xs"
+                  : "bg-white hover:bg-calve-stone/60 text-calve-charcoal/80 border border-calve-border/80"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                  active ? "bg-white/20 text-white" : "bg-calve-stone text-calve-muted"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Spaces Grid */}
@@ -602,15 +727,19 @@ export default function SpacesInventoryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {spaces.map((space, idx) => {
-            const isAvailable = space.status === "available";
-            const isOccupied = space.status === "occupied";
-            const isLimited = space.status === "limited";
-            const displayName = getSpaceName(space);
-            const displayCapacity = getSpaceCapacity(space);
-            const displayPeriod = getSpacePeriod(space);
-            const displayArea = getSpaceArea(space);
-            const displayStatusText = getSpaceStatusText(space);
+          {spaces
+            .filter((s) => categoryFilter === "all" || s.category === categoryFilter)
+            .map((space, idx) => {
+              const isAvailable = space.status === "available";
+              const isOccupied = space.status === "occupied";
+              const isLimited = space.status === "limited";
+              const displayName = getSpaceName(space);
+              const displayCapacity = getSpaceCapacity(space);
+              const displayPrice = getSpacePrice(space);
+              const displayPeriod = getSpacePeriod(space);
+              const displayArea = getSpaceArea(space);
+              const displayStatusText = getSpaceStatusText(space);
+              const displayFeatures = getSpaceFeatures(space);
 
             return (
               <div
@@ -675,18 +804,22 @@ export default function SpacesInventoryPage() {
                         {space.category === "private"
                           ? isEnglish
                             ? "Private Executive Suite"
-                            : "Bureau Privatif Standing"
+                            : "Bureau Privatif"
                           : space.category === "open"
                           ? isEnglish
                             ? "Coworking Space"
-                            : "Open Space & Coworking"
+                            : "Open Space"
                           : space.category === "meeting"
                           ? isEnglish
-                            ? "Conference Room"
+                            ? "Meeting Room"
                             : "Salle de Réunion"
+                          : space.category === "shared"
+                          ? isEnglish
+                            ? "Shared Amenities"
+                            : "Espaces Partagés"
                           : isEnglish
-                          ? "Courtyard & Parking"
-                          : "Cour & Stationnement"}
+                          ? "Workspace"
+                          : "Espace"}
                       </span>
                     </div>
                   </div>
@@ -697,30 +830,23 @@ export default function SpacesInventoryPage() {
                       <h3 className="text-lg font-black text-calve-charcoal tracking-tight">
                         {displayName}
                       </h3>
-                      <div className="flex items-center gap-4 text-xs text-calve-muted mt-1">
+                      <div className="flex items-center gap-2 text-xs text-calve-muted mt-1 flex-wrap">
                         {displayArea && <span>{displayArea}</span>}
-                        {displayCapacity && (
-                          <>
-                            <span>•</span>
-                            <span>{displayCapacity}</span>
-                          </>
-                        )}
+                        {displayArea && displayCapacity && <span>•</span>}
+                        {displayCapacity && <span>{displayCapacity}</span>}
                       </div>
                     </div>
 
                     {/* Price Block */}
-                    <div className="flex items-baseline justify-between pt-1 border-t border-slate-100">
-                      <div>
-                        <span className="text-2xl font-extrabold text-calve-charcoal">
-                          {space.price}
+                    <div className="pt-2 border-t border-slate-100">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-xl font-extrabold text-calve-charcoal whitespace-nowrap tabular-nums">
+                          {displayPrice}
                         </span>
-                        <span className="text-xs text-calve-muted ml-1">{displayPeriod}</span>
                       </div>
-
-                      {space.parkingIncluded && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-calve-slate bg-slate-100 px-2.5 py-1 rounded-lg">
-                          <Car className="w-3.5 h-3.5" />
-                          <span>{isEnglish ? "Parking incl." : "Parking inclus"}</span>
+                      {displayPeriod && (
+                        <span className="text-xs text-calve-muted block mt-0.5">
+                          {displayPeriod}
                         </span>
                       )}
                     </div>
@@ -757,7 +883,7 @@ export default function SpacesInventoryPage() {
 
                     {/* Features Checklist */}
                     <ul className="space-y-1.5 text-xs text-calve-charcoal/80">
-                      {space.features.slice(0, 4).map((f, i) => (
+                      {displayFeatures.slice(0, 4).map((f, i) => (
                         <li key={i} className="flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                           <span className="truncate">{f}</span>
@@ -1380,11 +1506,11 @@ export default function SpacesInventoryPage() {
                   >
                     <option value="private">{isEnglish ? "Private Office" : "Bureau Privatif"}</option>
                     <option value="open">
-                      {isEnglish ? "Dedicated Desk / Coworking" : "Open Space Fixe"}
+                      {isEnglish ? "Open Space / Desk" : "Open Space"}
                     </option>
                     <option value="meeting">{isEnglish ? "Meeting Room" : "Salle de Réunion"}</option>
-                    <option value="parking">
-                      {isEnglish ? "Courtyard Parking" : "Stationnement & Cour"}
+                    <option value="shared">
+                      {isEnglish ? "Shared Amenities" : "Espaces Partagés"}
                     </option>
                   </select>
                 </div>
@@ -1395,7 +1521,7 @@ export default function SpacesInventoryPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="850 € HT"
+                    placeholder={isEnglish ? "On Request (or €200 excl. VAT)" : "Sur devis (ou 200€ HT)"}
                     value={createForm.price}
                     onChange={(e) => setCreateForm({ ...createForm, price: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900"

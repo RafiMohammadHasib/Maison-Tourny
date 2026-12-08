@@ -1,144 +1,207 @@
 "use client";
 
 import React from "react";
-import { Check, ArrowRight, ShieldCheck } from "lucide-react";
+import { Check, ArrowRight, ExternalLink, Calendar } from "lucide-react";
 import { Language, CONTENT } from "@/data/content";
+import { getTydeckUrl, TYDECK_URLS } from "@/data/tydeck";
 
 interface PricingSectionProps {
   language: Language;
-  onOpenEnquiry: (spaceId?: string) => void;
+  onOpenEnquiry: (spaceId?: string, source?: string) => void;
 }
 
 export default function PricingSection({ language, onOpenEnquiry }: PricingSectionProps) {
   const t = CONTENT[language].pricingSection;
+  const openSpaceTydeck = getTydeckUrl("open-space");
+  const meetingTydeck = getTydeckUrl("meeting-room");
 
   const plans = [
     {
       id: "open-space-flexible",
-      name: language === "fr" ? "Option Flexible Nomade" : language === "en" ? "Flexible Nomad Pass" : "Opción Flexible Nómada",
-      tagline: language === "fr" ? "Idéal pour télétravailleurs & indépendants" : language === "en" ? "Ideal for remote workers & founders" : "Ideal para nómadas y remotos",
-      price: "20€ / 10€",
-      tax: "HT",
-      period: language === "fr" ? "journée (20€) / demi-journée (10€)" : language === "en" ? "day (€20) / half-day (€10)" : "día (20€) / media jornada (10€)",
+      enquiryId: "open-space",
+      tydeckUrl: openSpaceTydeck,
+      name:
+        language === "fr"
+          ? "Open Space — Pass Flexible"
+          : language === "en"
+          ? "Open Space — Flexible Pass"
+          : "Open Space — Pase Flexible",
+      tagline:
+        language === "fr"
+          ? "Demi-journée ou journée complète (30 postes)"
+          : language === "en"
+          ? "Half-day or full-day drop-in access (30 desks)"
+          : "Acceso por media jornada o día completo",
+      price: language === "fr" || language === "es" ? "10€ / 20€" : "€10 / €20",
+      tax: language === "fr" ? "HT" : language === "es" ? "+ IVA" : "excl. VAT",
+      period:
+        language === "fr"
+          ? "demi-journée (10€) / journée (20€)"
+          : language === "en"
+          ? "half-day (€10) / full day (€20)"
+          : "media jornada (10€) / día (20€)",
       popular: false,
-      features: language === "fr" ? [
-        "Accessible pendant 24h",
-        "Accès illimité aux espaces communs",
-        "Cuisine, sanitaires & espace détente",
-        "Boissons chaudes/froides & snacks inclus",
-        "Internet fibre haut débit sécurisé",
-        "Accès phonebox pour appels confidentiels"
-      ] : language === "en" ? [
-        "24-hour pass validity",
-        "Unlimited access to common areas",
-        "Equipped kitchen, amenities & lounge",
-        "Complimentary hot/cold drinks & snacks",
-        "Secure high-speed fiber internet",
-        "Phone booth access for private calls"
-      ] : [
-        "Validez de pase 24 horas",
-        "Acceso ilimitado a zonas comunes",
-        "Cocina equipada, aseos y descanso",
-        "Bebidas frías/calientes y snacks incluidos",
-        "Fibra óptica de alta velocidad y segura",
-        "Cabina phonebox para llamadas privadas"
-      ]
+      onRequest: false,
+      features:
+        language === "fr"
+          ? [
+              "10€ HT la demi-journée · 20€ HT la journée",
+              "Accès aux 30 postes lumineux en open space",
+              "Cuisines équipées & bar à café inclus",
+              "Espaces détente chill-out accessibles",
+              "Salle de sport privée sur place incluse",
+              "Fibre optique ultra-rapide"
+            ]
+          : [
+              "€10 excl. VAT half-day · €20 excl. VAT full day",
+              "Seat in our bright 30-desk coworking space",
+              "Full access to equipped kitchens & coffee bars",
+              "Sunlit chill-out lounges included",
+              "Complimentary access to private on-site gym",
+              "High-speed dedicated fiber Wi-Fi"
+            ]
     },
     {
-      id: "open-space-fixe",
-      name: language === "fr" ? "Option Fixe Open Space" : language === "en" ? "Dedicated Desk Resident" : "Puesto Fijo Residente",
-      tagline: language === "fr" ? "Votre bureau attitré dans un calme absolu" : language === "en" ? "Your dedicated desk in quiet calm" : "Tu escritorio asignado en calma total",
-      price: "250€",
-      tax: "HT",
-      period: language === "fr" ? "par mois pour un poste fixe" : language === "en" ? "per month for a dedicated desk" : "al mes por un puesto fijo",
+      id: "open-space-monthly",
+      enquiryId: "open-space",
+      tydeckUrl: null,
+      directFormOnly: true,
+      name:
+        language === "fr"
+          ? "Open Space — À l'Année / Mensuel"
+          : language === "en"
+          ? "Open Space — Year-Round / Monthly"
+          : "Open Space — Anual / Mensual",
+      tagline:
+        language === "fr"
+          ? "30 postes au total · Offre 10 premiers postes"
+          : language === "en"
+          ? "30 desks total · Launch rate on first 10"
+          : "30 puestos totales · Tarifa especial",
+      price: language === "fr" || language === "es" ? "199€ / 250€" : "€199 / €250",
+      tax: language === "fr" ? "HT" : language === "es" ? "+ IVA" : "excl. VAT",
+      period:
+        language === "fr"
+          ? "par mois (199€ 10 premiers postes, puis 250€)"
+          : language === "en"
+          ? "per month (€199 first 10 desks · €250 after)"
+          : "al mes (199€ 10 primeros · luego 250€)",
       popular: true,
-      features: language === "fr" ? [
-        "Ameublement personnalisé de qualité",
-        "Accessible 7j/7 et 24h/24",
-        "Accès illimité espaces communs (cuisine, sanitaires)",
-        "Salle de réunion en accès partagé",
-        "Boissons chaudes/froides & snacks inclus",
-        "Possibilité de domiciliation d'entreprise"
-      ] : language === "en" ? [
-        "High-quality personalized desk & chair",
-        "24/7 keyless secure access",
-        "Unlimited common area access (kitchen, amenities)",
-        "Shared meeting room booking privileges",
-        "All beverages and snacks included",
-        "Company business domiciliation option"
-      ] : [
-        "Mobiliario de calidad personalizado",
-        "Acceso seguro 24/7",
-        "Acceso ilimitado a zonas comunes (cocina, aseos)",
-        "Acceso a sala de reuniones compartida",
-        "Bebidas frías/calientes y snacks incluidos",
-        "Opción de domiciliación de empresa"
-      ]
+      onRequest: false,
+      features:
+        language === "fr"
+          ? [
+              "199€ HT/mois pour les 10 premiers postes",
+              "250€ HT/mois pour les 20 postes suivants",
+              "Accès sécurisé 24h/24 et 7j/7",
+              "Cuisines équipées, salons chill & salle de sport",
+              "Éclairage individuel & rangements",
+              "Demande directe et visite via notre formulaire"
+            ]
+          : [
+              "€199 excl. VAT/mo for the first 10 desks",
+              "€250 excl. VAT/mo for the remaining 20 desks",
+              "24/7 secure member access",
+              "Kitchens, chill-out lounges & gym included",
+              "Ergonomic chairs & personal desk storage",
+              "Direct request & tour via our website form"
+            ]
     },
     {
-      id: "office-17m",
-      name: language === "fr" ? "Bureaux Privatifs" : language === "en" ? "Private Office Suites" : "Despachos Privados",
-      tagline: language === "fr" ? "Pour équipes de 3 à 6 collaborateurs" : language === "en" ? "For teams of 3 to 6 members" : "Para equipos de 3 a 6 personas",
-      price: "950€ à 1200€",
-      tax: "HT",
-      period: language === "fr" ? "par mois (21 m² à 28 m²)" : language === "en" ? "per month (21 sqm to 28 sqm)" : "al mes (21 m² a 28 m²)",
+      id: "meeting-rooms",
+      enquiryId: "meeting-room",
+      tydeckUrl: meetingTydeck,
+      roomLinks: [
+        { label: language === "fr" ? "Salle 1 (6p)" : "Room 1 (6p)", href: TYDECK_URLS.meetingRoom1 },
+        { label: language === "fr" ? "Salle 2 (6p)" : "Room 2 (6p)", href: TYDECK_URLS.meetingRoom2 },
+        { label: language === "fr" ? "Salle 3 (10p)" : "Room 3 (10p)", href: TYDECK_URLS.meetingRoom3 },
+        { label: language === "fr" ? "Salle 4 (10p)" : "Room 4 (10p)", href: TYDECK_URLS.meetingRoom4 },
+      ],
+      name:
+        language === "fr"
+          ? "Salles de Réunion (4 salles)"
+          : language === "en"
+          ? "Meeting Rooms (4 suites)"
+          : "Salas de Reuniones (4 salas)",
+      tagline:
+        language === "fr"
+          ? "2 petites salles, 1 grande table en bois & 1 salon"
+          : language === "en"
+          ? "2 smaller rooms, 1 large wooden-table & lounge room"
+          : "2 salas medianas, 1 gran sala de madera y salón",
+      price: language === "fr" || language === "es" ? "120€ – 220€" : "€120 – €220",
+      tax: language === "fr" ? "HT" : language === "es" ? "+ IVA" : "excl. VAT",
+      period:
+        language === "fr"
+          ? "Petites: 120€/200€ · Grande: 150€/220€ (½j / journée)"
+          : language === "en"
+          ? "Small: €120/€200 · Large: €150/€220 (½ day / full day)"
+          : "Mediana: 120€/200€ · Grande: 150€/220€",
       popular: false,
-      features: language === "fr" ? [
-        "Bureaux privatifs fermés de 21 à 28 m²",
-        "Ameublement personnalisé complet",
-        "Accessible 7j/7 et 24h/24",
-        "Accès illimité aux espaces communs",
-        "Boissons chaudes/froides & snacks inclus",
-        "Domiciliation d'entreprise comprise (1ère année)",
-        "Accès prioritaire aux 9 places de parking"
-      ] : language === "en" ? [
-        "Enclosed private offices 21 to 28 sqm",
-        "Complete bespoke furniture provided",
-        "24/7 keyless secure access",
-        "Unlimited access to common areas",
-        "All beverages and snacks included",
-        "Business domiciliation included (1st year)",
-        "Priority access to 9 courtyard parking spaces"
-      ] : [
-        "Despachos privados cerrados de 21 a 28 m²",
-        "Mobiliario completo a medida",
-        "Acceso seguro 24/7",
-        "Acceso ilimitado a zonas comunes",
-        "Bebidas frías/calientes y snacks incluidos",
-        "Domiciliación de empresa incluida (1er año)",
-        "Acceso preferente a las 9 plazas de parking"
-      ]
+      onRequest: false,
+      features:
+        language === "fr"
+          ? [
+              "2 petites salles : 120€ HT ½j / 200€ HT journée",
+              "Grande salle (table bois) : 150€ HT ½j / 220€ HT journée",
+              "Écrans de présentation & tableaux blancs",
+              "Fibre haut débit & climatisation",
+              "Cuisines & espaces détente pour vos invités",
+              "Réservation directe via Tydeck ou visite"
+            ]
+          : [
+              "2 smaller rooms: €120 ½-day / €200 full day excl. VAT",
+              "Large wooden-table room: €150 ½-day / €220 full day",
+              "Presentation displays & whiteboards",
+              "High-speed fiber & air conditioning",
+              "Shared kitchen & coffee access for guests",
+              "Direct Tydeck reservation or pre-visit tour"
+            ]
     },
     {
-      id: "meeting-room",
-      name: language === "fr" ? "Salle de Réunion 30 m²" : language === "en" ? "Meeting Room 30 sqm" : "Sala de Reuniones 30 m²",
-      tagline: language === "fr" ? "Comités, formations & séminaires" : language === "en" ? "Board meetings, trainings & workshops" : "Reuniones de consejo y formaciones",
-      price: "120€ / 200€",
-      tax: "HT",
-      period: language === "fr" ? "demi-journée (120€) / journée (200€)" : language === "en" ? "half-day (€120) / full day (€200)" : "media jornada (120€) / día (200€)",
+      id: "private-office",
+      enquiryId: "office",
+      tydeckUrl: null,
+      name:
+        language === "fr"
+          ? "Bureaux Privatifs"
+          : language === "en"
+          ? "Private Offices"
+          : "Oficinas Privadas",
+      tagline:
+        language === "fr"
+          ? "Espaces fermés sur mesure pour votre équipe"
+          : language === "en"
+          ? "Tailored enclosed offices for your team"
+          : "Despachos privados a medida",
+      price: language === "fr" ? "Sur devis" : language === "en" ? "On Request" : "A consultar",
+      tax: "",
+      period:
+        language === "fr"
+          ? "Tarif personnalisé selon vos besoins"
+          : language === "en"
+          ? "Provided on request after a visit"
+          : "Tarifa según necesidades",
       popular: false,
-      features: language === "fr" ? [
-        "Salle de 30 m² full équipée",
-        "Écran 4K visioconférence & AirPlay",
-        "Internet très haut débit dédié",
-        "Boissons chaudes/froides & collations",
-        "Capacité jusqu'à 14 participants",
-        "Stationnement facile dans la cour privée"
-      ] : language === "en" ? [
-        "30 sqm fully-equipped boardroom",
-        "4K display with video conf & AirPlay",
-        "Ultra high-speed dedicated fiber",
-        "Hot & cold drinks and refreshments",
-        "Capacity up to 14 participants",
-        "Courtyard parking available for attendees"
-      ] : [
-        "Sala de 30 m² totalmente equipada",
-        "Pantalla 4K con videoconferencia y AirPlay",
-        "Fibra óptica ultrarrápida dedicada",
-        "Bebidas y aperitivos para asistentes",
-        "Capacidad hasta 14 participantes",
-        "Parking en el patio disponible"
-      ]
+      onRequest: true,
+      features:
+        language === "fr"
+          ? [
+              "Bureaux privatifs fermés & meublés",
+              "Moulures d'époque, cheminées & lumière naturelle",
+              "Accès libre cuisines, salons chill & salle de sport",
+              "Configuration adaptée à la taille de votre équipe",
+              "Fibre optique dédiée & accès 24h/24",
+              "Visite privée sur rendez-vous"
+            ]
+          : [
+              "Private enclosed furnished office suites",
+              "Historic architecture, daylight & oak floors",
+              "Full access to kitchens, chill lounge & gym",
+              "Tailored pricing based on your exact needs",
+              "Dedicated fiber & 24/7 secure access",
+              "Schedule a building or office tour"
+            ]
     }
   ];
 
@@ -170,8 +233,8 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
               }`}
             >
               {plan.popular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-calve-slate text-white text-[11px] font-bold tracking-wider uppercase shadow-xs">
-                  {language === "en" ? "Recommended" : language === "es" ? "Recomendado" : "Recommandé"}
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-calve-slate text-white text-[11px] font-bold tracking-wider uppercase shadow-xs whitespace-nowrap">
+                  {language === "en" ? "10 Launch Desks at €199" : language === "es" ? "10 puestos a 199€" : "10 premiers postes à 199€"}
                 </div>
               )}
 
@@ -186,41 +249,91 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
                 </div>
 
                 <div className="py-4 my-2 border-y border-calve-border/60">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold tracking-tight text-calve-charcoal">
+                  <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+                    <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-calve-charcoal tabular-nums">
                       {plan.price}
                     </span>
-                    <span className="text-xs font-semibold text-calve-slate">
-                      {plan.tax}
-                    </span>
+                    {plan.tax && (
+                      <span className="text-xs font-semibold text-calve-slate">
+                        {plan.tax}
+                      </span>
+                    )}
                   </div>
                   <span className="text-[11px] text-calve-muted block mt-1">
                     {plan.period}
                   </span>
                 </div>
 
-                {/* Features List */}
-                <ul className="space-y-2.5 py-4 text-xs text-calve-charcoal/90">
-                  {plan.features.map((feat, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <Check className="w-3.5 h-3.5 text-calve-slate shrink-0 mt-0.5" />
-                      <span>{feat}</span>
+                <ul className="space-y-2.5 my-5 text-xs sm:text-sm text-calve-charcoal">
+                  {plan.features.map((feat, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-calve-slate shrink-0 mt-0.5" />
+                      <span className="text-xs text-calve-charcoal/90 leading-snug">{feat}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="pt-4">
+              {/* Action Buttons */}
+              <div className="pt-4 space-y-2">
+                {!plan.onRequest && "roomLinks" in plan && Array.isArray(plan.roomLinks) ? (
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-calve-muted text-center">
+                      {language === "fr" ? "Réserver en direct sur Tydeck :" : "Book directly via Tydeck:"}
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {plan.roomLinks.map((rl) => (
+                        <a
+                          key={rl.href}
+                          href={rl.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="py-2 px-2.5 rounded-lg bg-calve-charcoal text-white hover:bg-calve-slate text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
+                        >
+                          <span>{rl.label}</span>
+                          <ExternalLink className="w-3 h-3 opacity-80" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ) : !plan.onRequest && plan.tydeckUrl ? (
+                  <a
+                    href={plan.tydeckUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs ${
+                      plan.popular
+                        ? "bg-calve-slate text-white hover:bg-calve-slate-dark"
+                        : "bg-calve-charcoal text-white hover:bg-calve-slate"
+                    }`}
+                  >
+                    <span>{language === "fr" ? "Réserver sur Tydeck" : "Book via Tydeck"}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ) : null}
+
                 <button
-                  onClick={() => onOpenEnquiry(plan.id)}
-                  className={`w-full py-3 rounded-xl text-xs font-semibold tracking-wider uppercase transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                    plan.popular
-                      ? "bg-calve-slate hover:bg-calve-slate-dark text-white shadow-xs"
-                      : "bg-calve-stone/60 hover:bg-calve-slate hover:text-white text-calve-charcoal"
+                  type="button"
+                  onClick={() => onOpenEnquiry(plan.enquiryId, `Pricing Book a Visit: ${plan.name}`)}
+                  className={`w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    plan.onRequest || ("directFormOnly" in plan && plan.directFormOnly)
+                      ? "bg-calve-charcoal text-white hover:bg-calve-slate shadow-xs"
+                      : "bg-calve-stone/60 hover:bg-calve-stone text-calve-charcoal border border-calve-border"
                   }`}
                 >
+                  <Calendar className="w-3.5 h-3.5" />
                   <span>
-                    {language === "en" ? "Enquire" : language === "es" ? "Solicitar" : "Demander"}
+                    {plan.onRequest
+                      ? language === "fr"
+                        ? "Planifier une visite (Sur devis)"
+                        : "Book a Visit (On Request)"
+                      : "directFormOnly" in plan && plan.directFormOnly
+                      ? language === "fr"
+                        ? "Demander ce poste / Visiter"
+                        : "Request Desk / Book a Visit"
+                      : language === "fr"
+                      ? "Planifier une visite"
+                      : "Book a Visit"}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -229,29 +342,23 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
           ))}
         </div>
 
-        {/* Disclaimer / Transparency Box */}
-        <div className="mt-8 sm:mt-10 p-6 rounded-2xl bg-calve-stone/40 border border-calve-border text-xs text-calve-muted leading-relaxed flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0" />
-            <div>
-              <p className="text-calve-charcoal font-medium">
-                {t.disclaimer}
-              </p>
-              <p className="text-[11px] text-calve-muted mt-0.5">
-                {t.commitmentNote}
-              </p>
-            </div>
+        {/* Bottom Guarantee / Note */}
+        <div className="mt-10 p-5 sm:p-6 rounded-2xl bg-calve-cream/70 border border-calve-border flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-calve-muted">
+          <div>
+            <span className="font-semibold text-calve-charcoal block">
+              {t.commitmentNote}
+            </span>
+            <span className="text-xs text-calve-muted block mt-0.5">
+              {t.disclaimer} · {t.viewContractInfo}
+            </span>
           </div>
 
           <button
-            onClick={() => onOpenEnquiry("office")}
-            className="shrink-0 px-4 py-2 rounded-lg bg-white border border-calve-border hover:border-calve-slate text-calve-charcoal text-xs font-medium cursor-pointer"
+            type="button"
+            onClick={() => onOpenEnquiry("office", "Pricing Footer Tour CTA")}
+            className="text-xs font-bold uppercase tracking-wider text-calve-slate hover:text-calve-charcoal underline underline-offset-4 cursor-pointer whitespace-nowrap"
           >
-            {language === "en"
-              ? "Speak with the team"
-              : language === "es"
-              ? "Contactar con el equipo"
-              : "Échanger avec l'équipe"}
+            {language === "fr" ? "Visiter tout l'immeuble →" : "Tour the entire building →"}
           </button>
         </div>
       </div>

@@ -50,23 +50,15 @@ export default function Footer({
               </div>
             </div>
 
-            {/* Social Link */}
+            {/* Direct Tour CTA */}
             <div className="pt-2">
-              <a
-                href="https://www.instagram.com/maisoncalvebordeaux"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white transition-colors"
+              <button
+                type="button"
+                onClick={() => onOpenEnquiry("office")}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white transition-colors cursor-pointer"
               >
-                <svg
-                  className="w-4 h-4 text-calve-accent fill-current"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                </svg>
-                <span>@maisoncalvebordeaux</span>
-              </a>
+                <span>{language === "fr" ? "Planifier une visite" : "Book a Private Building Tour"}</span>
+              </button>
             </div>
           </div>
 
@@ -77,66 +69,66 @@ export default function Footer({
             </h4>
             <ul className="space-y-2 text-xs text-stone-300">
               <li>
-                <a href="#espaces" className="hover:text-white transition-colors">
+                <a href="#architecture" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Private offices (21–28 sqm)"
+                    ? "Façade, Staircase & Shared Spaces"
                     : language === "es"
-                    ? "Despachos privados (21–28 m²)"
-                    : "Bureaux privatifs (21–28 m²)"}
+                    ? "Fachada, Escalera y Zonas Comunes"
+                    : "Façade, Escalier & Espaces Communs"}
                 </a>
               </li>
               <li>
                 <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Dedicated desk (€250 Excl. VAT)"
+                    ? "Private offices (Price on request)"
                     : language === "es"
-                    ? "Puesto fijo (250€ sin IVA)"
-                    : "Open space fixe (250€ HT)"}
+                    ? "Despachos privados (A consultar)"
+                    : "Bureaux privatifs (Sur devis)"}
                 </a>
               </li>
               <li>
                 <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Nomad desk (€20 / €10 Excl. VAT)"
+                    ? "Open space — 30 desks (€199 / €250)"
                     : language === "es"
-                    ? "Pase nómada (20€ / 10€ sin IVA)"
-                    : "Poste nomade (20€ / 10€ HT)"}
+                    ? "Open space — 30 puestos (199€ / 250€)"
+                    : "Open space — 30 postes (199€ / 250€)"}
                 </a>
               </li>
               <li>
                 <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Meeting room 30 sqm"
+                    ? "Day & half-day pass (€10 / €20)"
                     : language === "es"
-                    ? "Sala de reuniones 30 m²"
-                    : "Salle de réunion 30 m²"}
+                    ? "Pase día / media jornada (10€ / 20€)"
+                    : "Pass ½ journée / journée (10€ / 20€ HT)"}
                 </a>
               </li>
               <li>
-                <a href="#about" className="hover:text-white transition-colors">
+                <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Our Positioning"
+                    ? "Meeting rooms (3 suites)"
                     : language === "es"
-                    ? "Nuestro Posicionamiento"
-                    : "Notre Positionnement"}
+                    ? "Salas de reuniones (3 salas)"
+                    : "Salles de réunion (3 salles)"}
                 </a>
               </li>
               <li>
                 <a href="#tarifs" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Transparent pricing"
+                    ? "Pricing & Tydeck Booking"
                     : language === "es"
-                    ? "Tarifas detalladas"
-                    : "Grille tarifaire détaillée"}
+                    ? "Tarifas y Reserva Tydeck"
+                    : "Tarifs & Réservation Tydeck"}
                 </a>
               </li>
               <li>
                 <a href="#localisation" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Location & Tram D Access"
+                    ? "Location in Bordeaux Tourny"
                     : language === "es"
-                    ? "Ubicación & Tranvía D"
-                    : "Plan d'accès & Tram D"}
+                    ? "Ubicación en Burdeos Tourny"
+                    : "Plan d'accès Bordeaux Tourny"}
                 </a>
               </li>
             </ul>
@@ -153,10 +145,10 @@ export default function Footer({
             </h4>
             <p className="text-xs text-stone-400 leading-relaxed">
               {language === "en"
-                ? "Come discover the space, experience the serene acoustics, and meet our residents. Bespoke tours by appointment with Paul and the team."
+                ? "Come discover our private offices, monumental staircase, 30 open-space desks, kitchens, chill-out lounge, and private gym."
                 : language === "es"
-                ? "Venga a descubrir el espacio, comprobar la acústica serena y conocer a los residentes. Visitas guiadas con cita previa con Paul y el equipo."
-                : "Venez découvrir les lieux, tester l'acoustique feutrée et rencontrer les résidents. Visites personnalisées sur rendez-vous avec Paul et l'équipe."}
+                ? "Venga a descubrir nuestros despachos privados, escalera señorial, open space, cocinas, zona chill y gimnasio privado."
+                : "Venez découvrir nos bureaux privatifs, notre escalier d'époque, nos 30 postes open space, nos cuisines, salons chill et salle de sport."}
             </p>
             <div>
               <button
@@ -164,50 +156,11 @@ export default function Footer({
                 className="w-full py-3.5 px-6 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer"
               >
                 {language === "en"
-                  ? "Schedule a tour at 48 rue Calvé"
+                  ? "Book a Visit at Maison Tourny"
                   : language === "es"
-                  ? "Planificar una visita en 48 rue Calvé"
-                  : "Planifier une visite au 48 rue Calvé"}
+                  ? "Planificar una visita en Maison Tourny"
+                  : "Planifier une visite à Maison Tourny"}
               </button>
-            </div>
-            <div className="text-[11px] text-stone-500 pt-1">
-              {language === "en" ? (
-                <>
-                  Resident partner:{" "}
-                  <a
-                    href="https://goizetgestion.fr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-stone-400 hover:text-white underline underline-offset-2 transition-colors"
-                  >
-                    Goizet Gestion
-                  </a>.
-                </>
-              ) : language === "es" ? (
-                <>
-                  Socio residente:{" "}
-                  <a
-                    href="https://goizetgestion.fr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-stone-400 hover:text-white underline underline-offset-2 transition-colors"
-                  >
-                    Goizet Gestion
-                  </a>.
-                </>
-              ) : (
-                <>
-                  Partenaire résident :{" "}
-                  <a
-                    href="https://goizetgestion.fr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-stone-400 hover:text-white underline underline-offset-2 transition-colors"
-                  >
-                    Goizet Gestion
-                  </a>.
-                </>
-              )}
             </div>
           </div>
         </div>
@@ -216,10 +169,10 @@ export default function Footer({
         <div className="py-8 border-b border-white/10 text-[11px] text-stone-400 leading-relaxed">
           <span className="font-semibold text-stone-300 block mb-1">
             {language === "en"
-              ? "Related searches in Bordeaux Fondaudège:"
+              ? "Related searches in Bordeaux Tourny:"
               : language === "es"
-              ? "Búsquedas relacionadas en Burdeos Fondaudège:"
-              : "Recherches associées à Bordeaux Fondaudège :"}
+              ? "Búsquedas relacionadas en Burdeos Tourny:"
+              : "Recherches associées à Bordeaux Tourny :"}
           </span>
           <p>{t.bordeauxSeoText}</p>
         </div>

@@ -1,21 +1,19 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://maisoncalve.fr";
+  const baseUrl = "https://maisontourny.fr";
   const lastModified = new Date();
 
-  // Curated 4K architectural & space imagery for Google Image indexing
   const architecturalImages = [
-    `${baseUrl}/images/calve-exterior.jpg`,
-    `${baseUrl}/images/calve-parking.jpg`,
-    `${baseUrl}/images/spaces/real-meeting-room-30m-4k.jpg`,
-    `${baseUrl}/images/spaces/real-kitchen-4k.jpg`,
-    `${baseUrl}/images/spaces/real-office-21m-4k.jpg`,
-    `${baseUrl}/images/spaces/real-office-28m-4k.jpg`,
-    `${baseUrl}/images/spaces/real-office-17m-wide-4k.jpg`,
-    `${baseUrl}/images/spaces/real-open-space-fixe-4k.jpg`,
-    `${baseUrl}/images/spaces/real-open-space-wide-4k.jpg`,
-    `${baseUrl}/images/spaces/real-open-space-nomade-4k.jpg`
+    `${baseUrl}/images/tourny/building/facade-front.png`,
+    `${baseUrl}/images/tourny/building/staircase-grand.png`,
+    `${baseUrl}/images/tourny/open-spaces/open-space-1.png`,
+    `${baseUrl}/images/tourny/meeting-rooms/meeting-room-large.png`,
+    `${baseUrl}/images/tourny/private-offices/office-1.png`,
+    `${baseUrl}/images/tourny/private-offices/office-4.png`,
+    `${baseUrl}/images/tourny/shared/kitchen-2.png`,
+    `${baseUrl}/images/tourny/shared/chill-lounge-1.png`,
+    `${baseUrl}/images/tourny/shared/gym-sport.png`
   ];
 
   return [
@@ -46,9 +44,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         }
       },
       images: [
-        `${baseUrl}/images/calve-exterior.jpg`,
-        `${baseUrl}/images/calve-parking.jpg`,
-        `${baseUrl}/images/spaces/real-meeting-room-30m-4k.jpg`
+        `${baseUrl}/images/tourny/building/facade-front.png`,
+        `${baseUrl}/images/tourny/building/staircase-grand.png`
       ]
     },
     {
@@ -64,8 +61,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         }
       },
       images: [
-        `${baseUrl}/images/calve-exterior.jpg`,
-        `${baseUrl}/images/calve-parking.jpg`
+        `${baseUrl}/images/tourny/building/facade-front.png`,
+        `${baseUrl}/images/tourny/building/staircase-grand.png`
       ]
     }
   ];

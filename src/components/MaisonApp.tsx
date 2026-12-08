@@ -3,11 +3,10 @@
 import React, { useState } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/hero/Hero";
+import BuildingShowcase from "@/components/sections/BuildingShowcase";
 import SpacesSection from "@/components/spaces/SpacesSection";
 import ComparisonSection from "@/components/sections/ComparisonSection";
 import PricingSection from "@/components/sections/PricingSection";
-import SocialProof14 from "@/components/sections/SocialProof14";
-import InstagramGallery from "@/components/sections/InstagramGallery";
 import LocationMap from "@/components/sections/LocationMap";
 import Footer from "@/components/layout/Footer";
 import EnquiryModal from "@/components/enquiry/EnquiryModal";
@@ -15,9 +14,15 @@ import ScrollProgress from "@/components/ui/ScrollProgress";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 
 import { Language } from "@/data/content";
+import { SpaceItem } from "@/data/spaces";
 import { useLanguage } from "@/lib/languageContext";
 
-export default function MaisonApp() {
+interface MaisonAppProps {
+  initialSpaces?: SpaceItem[];
+  initialCmsContent?: { heroBadge?: string; heroBadge_en?: string; heroDesc?: string; heroDesc_en?: string } | null;
+}
+
+export default function MaisonApp({ initialSpaces, initialCmsContent }: MaisonAppProps) {
   const { language, setLanguage } = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
@@ -49,25 +54,26 @@ export default function MaisonApp() {
       {/* Main Content Sections */}
       <main className="flex-1">
         {/* Architectural Magazine Hero */}
-        <Hero language={language} onOpenEnquiry={handleOpenEnquiry} />
+        <Hero language={language} onOpenEnquiry={handleOpenEnquiry} cmsContent={initialCmsContent} />
+
+        {/* Highlighted Architecture (Staircase & Exterior Façade) + Shared Facilities (Kitchens, Chill, Gym) */}
+        <BuildingShowcase language={language} onOpenEnquiry={handleOpenEnquiry} />
 
         {/* Workspaces Showcase */}
-        <SpacesSection language={language} onOpenEnquiry={handleOpenEnquiry} />
+        <SpacesSection
+          language={language}
+          onOpenEnquiry={handleOpenEnquiry}
+          initialSpaces={initialSpaces}
+        />
 
-        {/* Executive Comparison: Coworking Usine vs Maison Tourny */}
+        {/* Executive Comparison: Standard Coworking vs Maison Tourny */}
         <ComparisonSection language={language} onOpenEnquiry={handleOpenEnquiry} />
 
         {/* Transparent Pricing Table */}
         <PricingSection language={language} onOpenEnquiry={handleOpenEnquiry} />
 
-        {/* Social Proof 14: Masonry Wall of Love & Sticky Intro (Google Reviews) */}
-        <SocialProof14 language={language} onOpenEnquiry={handleOpenEnquiry} />
-
-        {/* Location & Fondaudège District Access */}
+        {/* Location & Bordeaux Tourny District Access */}
         <LocationMap language={language} />
-
-        {/* Real Life & Atmosphere from @maisoncalvebordeaux */}
-        <InstagramGallery language={language} />
       </main>
 
       {/* Footer */}

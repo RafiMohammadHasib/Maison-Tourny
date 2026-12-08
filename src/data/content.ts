@@ -162,56 +162,56 @@ export const CONTENT: Record<Language, LocaleContent> = {
       contact: "Contact"
     },
     hero: {
-      badge: "Coworking haut de gamme - Bordeaux Fondaudège",
+      badge: "Coworking & Bureaux Privatifs · Bordeaux Tourny",
       title: "Maison Tourny",
       subtitle: "",
-      district: "48 rue Calvé, 33000 Bordeaux",
-      description: "Un espace de travail confortable, calme et haut de gamme pensé pour s’y installer dans le temps.",
+      district: "Quartier Tourny · Bordeaux Centre, 33000 Bordeaux",
+      description: "Un hôtel particulier d'exception alliant bureaux privatifs sur mesure, 30 postes open space, 3 salles de réunion et espaces de vie partagés avec salle de sport.",
       ctaExplore: "Explorer les espaces",
-      ctaVisit: "Demander une visite",
-      urgentBadge: "2 bureaux privatifs & postes open space disponibles"
+      ctaVisit: "Visiter l'immeuble",
+      urgentBadge: "30 postes open space (dès 199€ HT/mois) & bureaux privatifs à visiter"
     },
     manifesto: {
       tag: "Notre Philosophie",
-      heading: "Fini le côté usine. Bienvenue dans un écosystème à taille humaine.",
-      paragraph1: "Situé au 48 rue Calvé, en plein cœur du quartier recherché de Fondaudège, Maison Tourny propose une vision différente du travail partagé. Ici, pas de turnover incessant ni de halls impersonnels : nous bâtissons une communauté pérenne où les résidents se connaissent, partagent des valeurs d'excellence et s'élèvent mutuellement.",
-      paragraph2: "Dans ce bel hôtel particulier bordelais alliant pierre blonde d'époque, lumière zénithale et prestations contemporaines, nous offrons un environnement calme, confortable et hautement professionnel. S'implanter à la Maison Tourny, c'est choisir de s'inscrire dans la durée.",
-      quote: "Notre objectif est clair : réduire le turnover, proposer un espace calme, confortable et pro.",
+      heading: "Un hôtel particulier d'exception pensé pour travailler et se retrouver.",
+      paragraph1: "En plein cœur du quartier prestigieux de Tourny à Bordeaux, Maison Tourny réunit l'élégance d'une façade historique et d'un grand escalier monumental en pierre avec des espaces de travail lumineux et chaleureux.",
+      paragraph2: "Bureaux privatifs fermés sur demande, vaste open space de 30 postes, 3 salles de réunion équipées, multiples cuisines conviviales, salons chill et salle de sport privée accessible à tous les membres.",
+      quote: "Un lieu complet où patrimoine bordelais, confort quotidien et flexibilité se rencontrent.",
       quoteAuthor: "L'équipe Maison Tourny",
       values: [
         {
-          title: "Sérénité & Concentration",
-          desc: "Des volumes feutrés, une acoustique soignée et des espaces calibrés pour travailler sans pollution sonore."
+          title: "Patrimoine & Escalier Monumental",
+          desc: "Une adresse emblématique avec façade en pierre bordelaise, grand hall d'accueil et escalier d'époque spectaculaire."
         },
         {
-          title: "Prestations Haut de Gamme",
-          desc: "Mobilier design personnalisé, café de spécialité, fibre optique dédiée, phonebox et cuisine équipée conviviale."
+          title: "Cuisines, Salons Chill & Salle de Sport",
+          desc: "Tous les résidents bénéficient librement des cuisines équipées, salons détente baignés de lumière et du studio de sport."
         },
         {
-          title: "Rareté & Confort Absolu",
-          desc: "9 places de parking sécurisées dans la cour pavée privée : un luxe introuvable ailleurs dans Bordeaux centre."
+          title: "Flexibilité & Services Clés en Main",
+          desc: "Réservation Tydeck pour les salles de réunion et journées open space ; demande directe sur le site pour vos bureaux privatifs et postes à l'année."
         }
       ]
     },
     spacesSection: {
       tag: "Collection d'Espaces",
-      title: "Des espaces singuliers façonnés pour la haute exigence",
-      subtitle: "Bureaux privatifs de caractère, postes résidents feutrés et salle de réunion au cœur de Bordeaux Fondaudège.",
-      filterAll: "Toutes les pièces",
+      title: "Des espaces pensés pour chaque rythme de travail",
+      subtitle: "Bureaux privatifs sur mesure, 30 postes en open space, 3 salles de réunion et espaces partagés (cuisines, salons chill, salle de sport) accessibles à tout l'immeuble.",
+      filterAll: "Tous les espaces",
       filterOffices: "Bureaux privatifs",
-      filterOpenSpace: "Postes de travail",
-      filterMeeting: "Salle de réunion",
+      filterOpenSpace: "Open space (30 postes)",
+      filterMeeting: "Salles de réunion",
       filterCommon: "Espaces partagés",
-      ctaEnquire: "Demander une visite privée",
-      ctaDetails: "Découvrir la pièce",
+      ctaEnquire: "Planifier une visite",
+      ctaDetails: "Découvrir l'espace",
       featuresIncluded: "Prestations & services inclus :",
       specsLabels: {
-        surface: "Superficie",
+        surface: "Configuration",
         capacity: "Capacité",
-        parking: "Stationnement",
+        parking: "Équipements",
         access: "Disponibilité & Accès"
       },
-      tourPrompt: "Planifier une visite privée"
+      tourPrompt: "Planifier une visite"
     },
     parkingSection: {
       tag: "Atout Majeur & Exclusif",
@@ -253,109 +253,97 @@ export const CONTENT: Record<Language, LocaleContent> = {
       }
     },
     pricingSection: {
-      tag: "Transparence & Sérénité",
-      title: "Grille tarifaire claire et sans mauvaise surprise",
-      subtitle: "Toutes nos formules incluent l'accès aux espaces partagés, les boissons chaudes/fraîches, la fibre ultra-rapide et l'entretien régulier.",
-      disclaimer: "Tous les tarifs sont indiqués Hors Taxes (HT).",
-      viewContractInfo: "Bureaux privatifs : engagement annuel privilégié pour préserver la stabilité de notre écosystème.",
-      commitmentNote: "La domiciliation commerciale de votre société est offerte la première année pour toute location de bureau privatif."
+      tag: "Tarifs & Formules",
+      title: "Des formules claires et modulables",
+      subtitle: "Journées open space et salles de réunion réservables via Tydeck. Bureaux privatifs et postes à l'année sur demande directe via notre formulaire.",
+      disclaimer: "Tous les tarifs affichés sont indiqués Hors Taxes (HT). Accès aux cuisines, salons chill et salle de sport inclus pour tous.",
+      viewContractInfo: "Bureaux privatifs : tarification sur mesure selon la taille de votre équipe et vos besoins.",
+      commitmentNote: "L'ensemble des membres de l'immeuble profite librement des cuisines, espaces chill et de la salle de sport."
     },
     locationSection: {
       tag: "Emplacement Privilégié",
-      title: "Au cœur de Bordeaux Fondaudège",
-      address: "48 rue Calvé, 33000 Bordeaux",
-      neighborhood: "Quartier Fondaudège / Jardin Public",
-      description: "Une adresse prestigieuse et paisible à deux pas des commerces réputés de la rue Fondaudège, du Jardin Public et de la place Tourny. Une accessibilité parfaite par le Tram D ou en voiture grâce à notre parking.",
+      title: "Au cœur de Bordeaux Tourny",
+      address: "Quartier Tourny · Bordeaux Centre, 33000 Bordeaux",
+      neighborhood: "Place Tourny · Cours de l'Intendance · Triangle d'Or",
+      description: "Une façade historique emblématique en plein centre de Bordeaux, à deux pas de la Place Tourny, du Grand Théâtre et du Cours de l'Intendance. Accessibilité immédiate par les lignes de tramway B, C et D.",
       accessTitle: "Comment venir à Maison Tourny :",
       accessItems: [
         {
-          mode: "Tramway Ligne D",
-          detail: "Station Fondaudège Muséum ou Croix-de-Seguey à 3 minutes à pied (connexion directe Gare Saint-Jean et Quinconces)."
+          mode: "Tramways Lignes B, C & D",
+          detail: "Stations Quinconces, Grand Théâtre et Gambetta à quelques minutes à pied (accès direct Gare Saint-Jean)."
         },
         {
-          mode: "Voiture & Parking",
-          detail: "Accès facile par les boulevards et la rue Naujac / rue David Johnston. 9 places privatives sur place."
+          mode: "Quartier Tourny & Triangle d'Or",
+          detail: "Adresse centrale prestigieuse au cœur des rues commerçantes, restaurants et parkings publics Tourny / Grands Hommes."
         },
         {
-          mode: "Vélos & Mobilités",
-          detail: "Station V3 Jardin Public / Fondaudège à proximité immédiate, abri vélos privatif dans la cour."
+          mode: "Vélos & Mobilités Douces",
+          detail: "Pistes cyclables et stations V3 Place Tourny / Allées de Tourny à proximité immédiate."
         },
         {
-          mode: "Vie de Quartier",
-          detail: "Boulangeries artisanales, brasseries bordelaises, terrasses et parcs verdoyants pour vos pauses déjeuner."
+          mode: "Vie de Quartier & Services",
+          detail: "Boulangeries, brasseries bordelaises, boutiques et commerces au pied de l'immeuble, plus cuisines, chill & sport sur place."
         }
       ],
       ctaDirections: "Ouvrir dans Google Maps"
     },
     enquiryModal: {
-      title: "Demande d'information & Visite",
-      subtitle: "Précisez votre projet afin que Paul et l'équipe Maison Tourny vous répondent dans les plus brefs délais.",
-      tabOffice: "Bureau Privatif",
+      title: "Planifier une visite de Maison Tourny",
+      subtitle: "Indiquez l'espace qui vous intéresse, votre budget et la taille de votre équipe pour organiser votre visite.",
+      tabOffice: "Bureaux Privatifs",
       tabOpenSpace: "Open Space",
-      tabMeeting: "Salle de Réunion",
-      fieldOfficeSelect: "Bureau souhaité",
-      fieldWorkstationCount: "Nombre de postes de travail",
+      tabMeeting: "Salles de Réunion",
+      fieldOfficeSelect: "Je souhaite visiter",
+      fieldWorkstationCount: "Taille de mon équipe",
       fieldWorkstationType: "Formule souhaitée",
       fieldDate: "Date souhaitée",
       fieldSlot: "Créneau horaire",
-      fieldAttendees: "Nombre de participants estimés",
+      fieldAttendees: "Taille de mon équipe",
       fieldName: "Nom et Prénom",
       fieldCompany: "Entreprise / Activité",
       fieldEmail: "Adresse email professionnelle",
       fieldPhone: "Numéro de téléphone",
       fieldMessage: "Votre message ou besoins particuliers",
-      submitOffice: "Demander une visite du bureau",
-      submitOpenSpace: "Demander la disponibilité open space",
-      submitMeeting: "Réserver ce créneau de réunion",
-      submitting: "Transmission en cours...",
-      successTitle: "Demande bien reçue !",
-      successMessage: "Merci pour votre intérêt pour Maison Tourny. Nous avons bien enregistré votre demande et nous vous recontacterons sous 24h pour organiser votre venue au 48 rue Calvé.",
+      submitOffice: "Demander une visite",
+      submitOpenSpace: "Demander une visite",
+      submitMeeting: "Demander une visite",
+      submitting: "Envoi en cours...",
+      successTitle: "Demande de visite enregistrée !",
+      successMessage: "Merci pour votre intérêt pour Maison Tourny. Votre demande a bien été transmise à notre équipe qui vous recontactera très rapidement par téléphone.",
       close: "Fermer"
     },
     faq: {
       tag: "Questions Fréquentes",
       title: "Tout ce que vous devez savoir sur Maison Tourny",
-      subtitle: "Vous avez une interrogation sur nos conditions d'accès, le parking ou les formalités ? Trouvez vos réponses ici.",
+      subtitle: "Bureaux privatifs sur mesure, 30 postes en open space, salles de réunion et espaces communs : nos réponses ici.",
       items: [
         {
-          q: "Combien de bureaux privatifs sont actuellement disponibles ?",
-          a: "Maison Tourny compte 5 bureaux privatifs au total. 3 sont occupés par des entreprises résidentes durables (dont Goizet Gestion). Il reste actuellement 2 bureaux disponibles : un bureau d'environ 21 m² pour 3 à 4 personnes, et un bureau d'environ 28 m² pouvant accueillir confortablement 5 à 6 personnes."
+          q: "Quels sont les tarifs des postes en open space (30 postes au total) ?",
+          a: "L'open space compte 30 postes au total : 199€ HT/mois pour les 10 premiers postes, puis 250€ HT/mois pour les 20 suivants (demande directe sur notre site). Les réservations à la demi-journée (10€ HT) ou à la journée (20€ HT) s'effectuent directement sur Tydeck."
         },
         {
-          q: "Comment fonctionne l'accès au parking privé de 9 places ?",
-          a: "Le parking est situé directement dans la cour intérieure close du 48 rue Calvé. Les résidents des bureaux privatifs bénéficient d'un accès prioritaire avec télécommande. Des places peuvent également être réservées pour les intervenants lors de la location de la salle de réunion ou selon accord pour les postes fixes."
+          q: "Quels sont les tarifs des 3 salles de réunion ?",
+          a: "Nous proposons 2 petites salles de réunion à 120€ HT la demi-journée / 200€ HT la journée complète, ainsi qu'une grande salle de réunion (avec table en bois massif) à 150€ HT la demi-journée / 220€ HT la journée complète. La réservation s'effectue directement via Tydeck."
         },
         {
-          q: "Quelle est la durée d'engagement pour un bureau privatif ?",
-          a: "Dans le but de préserver un écosystème calme et sans turnover perpétuel, nous privilégions les engagements d'une durée minimale d'un an pour les bureaux privatifs. Nous échangeons directement avec chaque entreprise candidate pour aligner nos perspectives."
+          q: "Comment connaître le tarif des bureaux privatifs ?",
+          a: "Les tarifs des bureaux privatifs sont communiqués sur demande en fonction des besoins et de la taille de votre équipe. Cliquez sur « Planifier une visite » pour découvrir les bureaux disponibles et obtenir une proposition sur mesure."
         },
         {
-          q: "Qu'inclut la formule open space nomade à 20€ / 10€ ?",
-          a: "La formule flexible vous donne accès à un poste ergonomique dans l'un de nos deux open spaces calmes (6 personnes max), l'accès à la phonebox insonorisée pour vos appels, le Wi-Fi fibre haut débit sécurisé, ainsi que la cuisine équipée avec café, thés et gourmandises en libre-service."
-        },
-        {
-          q: "Peut-on domicilier son entreprise à la Maison Tourny ?",
-          a: "Oui ! La domiciliation commerciale au 48 rue Calvé est incluse gratuitement la première année pour toute location d'un bureau privatif, et est proposée en option pour les résidents réguliers en poste fixe."
-        },
-        {
-          q: "Quels équipements sont fournis dans la salle de réunion de 30 m² ?",
-          a: "La salle dispose d'un écran 4K de dernière génération avec partage sans fil AirPlay/HDMI, d'une webcam grand angle pour réunions hybrides et visio Teams/Zoom, d'un paperboard, de la fibre optique dédiée et du service café/thé offert à tous les participants."
-        },
-        {
-          q: "Maison Tourny est-elle adaptée comme centre d'affaires et espace à taille humaine ?",
-          a: "Parfaitement. Maison Tourny allie le standing d'un centre d'affaires (bureaux de direction, salle de réunion 30m² 4K, 9 places de parking privatives et domiciliation) à la convivialité d'un lieu à taille humaine (20 résidents max, accueil personnalisé par Paul & Edgar, cuisine partagée et calme absolu). C'est l'alternative de prestige idéale aux immenses espaces impersonnels de Bordeaux."
+          q: "Qui a accès aux cuisines, aux espaces chill et à la salle de sport ?",
+          a: "L'ensemble des équipements partagés — cuisines équipées, salons détente (chill-out lounges) et salle de sport privée — est accessible librement à toutes les personnes travaillant dans l'immeuble."
         }
       ]
     },
     footer: {
-      brandTagline: "Espace de coworking indépendant & bureaux privatifs d'exception.",
-      address: "48 rue Calvé, 33000 Bordeaux · Quartier Fondaudège",
-      contactHours: "Accueil & Visites sur rendez-vous",
-      hoursDetail: "Accès membres 24h/24 & 7j/7 avec badge sécurisé.",
-      rights: "Tous droits réservés. Maison Tourny Coworking Bordeaux.",
+      brandTagline: "Bureaux privatifs d'exception, open space 30 postes, salles de réunion, salons chill & salle de sport au cœur de Bordeaux Tourny.",
+      address: "Quartier Tourny · 33000 Bordeaux, France",
+      contactHours: "Visites sur rendez-vous · Réservations Open Space & Réunions sur Tydeck",
+      hoursDetail: "Accès membres 24h/24 & 7j/7 · Cuisines, espaces chill & salle de sport inclus.",
+      rights: "Tous droits réservés. Maison Tourny Bordeaux.",
       privacy: "Politique de confidentialité",
       legal: "Mentions légales",
-      bordeauxSeoText: "Coworking Bordeaux · Coworking avec parking Bordeaux · Bureaux privatifs Bordeaux Fondaudège · Open space Bordeaux · Location salle de réunion Bordeaux pour formation et séminaire."
+      bordeauxSeoText: "Coworking Bordeaux Tourny · Bureaux privatifs Bordeaux Centre · Open space 30 postes Bordeaux · Location salle de réunion Bordeaux · Espace travail avec salle de sport Bordeaux."
     }
   },
   en: {
@@ -372,56 +360,56 @@ export const CONTENT: Record<Language, LocaleContent> = {
       contact: "Contact"
     },
     hero: {
-      badge: "High-end Coworking - Bordeaux Fondaudège",
+      badge: "High-end Coworking & Private Offices · Bordeaux Tourny",
       title: "Maison Tourny",
       subtitle: "",
-      district: "48 rue Calvé, 33000 Bordeaux, France",
-      description: "A comfortable, calm, and high-end workspace designed to settle in over time.",
+      district: "Tourny District · Central Bordeaux, 33000 France",
+      description: "An iconic Bordeaux building combining bespoke private offices, 30 open-space desks, 3 meeting rooms, and shared kitchens, chill-out lounges & a private gym.",
       ctaExplore: "Explore Spaces",
-      ctaVisit: "Book a Private Tour",
-      urgentBadge: "2 private offices & open-space desks currently available"
+      ctaVisit: "Book a Visit",
+      urgentBadge: "30 open-space desks (from €199 excl. VAT/mo) & private offices"
     },
     manifesto: {
       tag: "Our Vision",
-      heading: "No corporate factories. Welcome to an intentional human-scale workspace.",
-      paragraph1: "Located at 48 rue Calvé in the heart of Bordeaux's prestigious Fondaudège district, Maison Tourny offers a distinct working philosophy. Rather than endless turnover and impersonal hot-desking, we cultivate a long-term ecosystem where founders and teams know each other, share standards of excellence, and grow together.",
-      paragraph2: "In this historic French mansion combining honey limestone walls, natural light, and modern amenities, we deliver a calm, comfortable, and truly professional sanctuary. Joining Maison Tourny means choosing stability and peace of mind.",
-      quote: "Our objective is simple: eliminate chaotic turnover and provide a calm, comfortable, and professional home.",
+      heading: "A historic Bordeaux sanctuary built for work, focus, and daily wellbeing.",
+      paragraph1: "Nestled in the heart of Bordeaux's prestigious Tourny district, Maison Tourny pairs a grand architectural façade and sculptural stone staircase with bright, thoughtfully designed workspaces.",
+      paragraph2: "Choose tailored private offices on request, 30 ergonomic open-space desks, or 3 fully equipped meeting rooms—all with complimentary access to our shared kitchens, sunlit chill-out lounges, and private on-site gym.",
+      quote: "Heritage architecture meets flexible modern workspace and shared lifestyle amenities.",
       quoteAuthor: "Maison Tourny Team",
       values: [
         {
-          title: "Tranquility & Deep Work",
-          desc: "Soundproofed spaces, acoustic materials, and capped room sizes designed for intense focus without auditory fatigue."
+          title: "Architectural Façade & Grand Staircase",
+          desc: "An iconic historic building showcasing Bordeaux dressed stone, sculpted railings, and welcoming entrance halls."
         },
         {
-          title: "Boutique Hospitality",
-          desc: "Bespoke designer furniture, artisanal coffee, dedicated high-speed fiber, acoustic phone booths, and an equipped kitchen."
+          title: "Kitchens, Chill Lounge & Private Gym",
+          desc: "Accessible to everyone in the building: sunlit dining kitchens, relaxing chill-out rooms, and a complete fitness studio."
         },
         {
-          title: "Ultra-Rare Convenience",
-          desc: "9 secure on-site parking spots inside our private cobblestone courtyard: an unparalleled asset in central Bordeaux."
+          title: "Seamless Tydeck Booking & Direct Tours",
+          desc: "Tydeck booking for meeting rooms and open-space days, plus direct website requests for private offices and year-round open-plan desks."
         }
       ]
     },
     spacesSection: {
       tag: "Curated Workspaces",
-      title: "Distinctive workspaces sculpted for focus and distinction",
-      subtitle: "Characterful private suites, serene dedicated desks, and executive meeting rooms in the heart of Bordeaux Fondaudège.",
+      title: "Distinctive workspaces tailored to your rhythm",
+      subtitle: "Custom private offices, 30 open-space desks, 3 meeting rooms, plus shared kitchens, chill-out lounges, and a private gym for everyone.",
       filterAll: "All Spaces",
       filterOffices: "Private Offices",
-      filterOpenSpace: "Workstations",
-      filterMeeting: "Meeting Suite",
-      filterCommon: "Shared Lounges",
-      ctaEnquire: "Schedule a Private Visit",
+      filterOpenSpace: "Open Space (30 desks)",
+      filterMeeting: "Meeting Rooms",
+      filterCommon: "Shared Spaces",
+      ctaEnquire: "Book a Visit",
       ctaDetails: "Explore This Space",
-      featuresIncluded: "Included amenities & services:",
+      featuresIncluded: "Included amenities & access:",
       specsLabels: {
-        surface: "Surface Area",
+        surface: "Configuration",
         capacity: "Capacity",
-        parking: "On-Site Parking",
+        parking: "Amenities",
         access: "Availability & Access"
       },
-      tourPrompt: "Schedule a Private Tour"
+      tourPrompt: "Book a Visit"
     },
     parkingSection: {
       tag: "Key Competitive Advantage",
@@ -463,109 +451,97 @@ export const CONTENT: Record<Language, LocaleContent> = {
       }
     },
     pricingSection: {
-      tag: "Transparency & Peace of Mind",
-      title: "Straightforward pricing with zero surprises",
-      subtitle: "Every plan includes access to common spaces, specialty coffee and tea, ultra-fast fiber, and regular maintenance.",
-      disclaimer: "All prices are quoted excluding VAT (HT).",
-      viewContractInfo: "Private offices: 1-year minimum commitment favored to preserve community stability.",
-      commitmentNote: "Commercial business address domiciliation is included for free during the first year for private office leases."
+      tag: "Transparent Pricing",
+      title: "Flexible plans & tailored office solutions",
+      subtitle: "Open-plan day passes and meeting rooms book via Tydeck. Private offices and year-round desks are requested directly via our website form.",
+      disclaimer: "All displayed rates are quoted excluding VAT (HT). Shared kitchens, chill-out lounge, and gym included.",
+      viewContractInfo: "Private offices: customized pricing based on your exact team size and workspace requirements.",
+      commitmentNote: "Every member in the building enjoys complimentary access to all kitchens, chill-out spaces, and our private gym."
     },
     locationSection: {
       tag: "Prime Bordeaux Location",
-      title: "At the heart of Bordeaux Fondaudège",
-      address: "48 rue Calvé, 33000 Bordeaux, France",
-      neighborhood: "Fondaudège / Jardin Public Quarter",
-      description: "An authentic, tranquil address moments away from the culinary boutiques of Rue Fondaudège, the lush Jardin Public, and Place Tourny. Easily reached via Tram D or by car with direct access to our private parking.",
+      title: "At the heart of Bordeaux Tourny",
+      address: "Tourny Quarter · Central Bordeaux, 33000 Bordeaux",
+      neighborhood: "Place Tourny · Cours de l'Intendance · Golden Triangle",
+      description: "An iconic stone building right in the center of Bordeaux, steps away from Place Tourny, Grand Théâtre, and Cours de l'Intendance. Directly served by Tram lines B, C, and D.",
       accessTitle: "How to reach Maison Tourny:",
       accessItems: [
         {
-          mode: "Tram Line D",
-          detail: "Fondaudège Muséum or Croix-de-Seguey stop 3 minutes away on foot (direct link to Saint-Jean train station and Quinconces)."
+          mode: "Tram Lines B, C & D",
+          detail: "Quinconces, Grand Théâtre, and Gambetta tram stops just a short walk away (direct link to Saint-Jean station)."
         },
         {
-          mode: "Car & On-site Parking",
-          detail: "Convenient access from the boulevards via Rue Naujac or Rue David Johnston. 9 private spots on-site."
+          mode: "Tourny & Golden Triangle",
+          detail: "Prestigious central address surrounded by Bordeaux's finest cafés, restaurants, and Tourny / Grands Hommes public parking."
         },
         {
           mode: "Cycling & Micro-mobility",
-          detail: "V3 bike sharing station nearby, sheltered private bike racks in our courtyard."
+          detail: "V3 city bike stations and dedicated bike lanes along Place Tourny & Allées de Tourny."
         },
         {
-          mode: "Vibrant Neighborhood",
-          detail: "Artisanal bakeries, French bistros, leafy parks, and sunny terraces for your lunch breaks."
+          mode: "Everyday Amenities",
+          detail: "Enjoy artisanal bakeries nearby plus our own on-site kitchens, chill-out lounge, and private fitness studio."
         }
       ],
       ctaDirections: "Open in Google Maps"
     },
     enquiryModal: {
-      title: "Request Information & Arrange a Viewing",
-      subtitle: "Tell us about your team and schedule so Paul and the Maison Tourny team can assist you promptly.",
-      tabOffice: "Private Office",
-      tabOpenSpace: "Open Space",
-      tabMeeting: "Meeting Room",
-      fieldOfficeSelect: "Desired Office Suite",
-      fieldWorkstationCount: "Number of Workstations",
+      title: "Book a Visit at Maison Tourny",
+      subtitle: "Select the spaces you would like to tour along with your budget, team size, and phone number.",
+      tabOffice: "Private Offices",
+      tabOpenSpace: "Open-Plan Office",
+      tabMeeting: "Meeting Rooms",
+      fieldOfficeSelect: "I want to tour",
+      fieldWorkstationCount: "My team size",
       fieldWorkstationType: "Membership Plan",
-      fieldDate: "Preferred Start Date",
+      fieldDate: "Preferred Tour Date",
       fieldSlot: "Time Slot",
-      fieldAttendees: "Estimated Attendees",
+      fieldAttendees: "My team size",
       fieldName: "Full Name",
       fieldCompany: "Company / Project",
       fieldEmail: "Professional Email",
       fieldPhone: "Phone Number",
-      fieldMessage: "Additional requirements or notes",
-      submitOffice: "Request Office Tour",
-      submitOpenSpace: "Check Desk Availability",
-      submitMeeting: "Request Meeting Room Slot",
+      fieldMessage: "Additional notes or questions",
+      submitOffice: "Book a Visit",
+      submitOpenSpace: "Book a Visit",
+      submitMeeting: "Book a Visit",
       submitting: "Submitting request...",
-      successTitle: "Enquiry successfully sent!",
-      successMessage: "Thank you for reaching out to Maison Tourny. We have received your details and will get back to you within 24 hours to schedule your visit to 48 rue Calvé.",
+      successTitle: "Tour request received!",
+      successMessage: "Thank you for contacting Maison Tourny. Your request has been sent to our opportunity board and our team will reach out to you shortly.",
       close: "Close"
     },
     faq: {
       tag: "Frequently Asked Questions",
       title: "Everything you need to know about Maison Tourny",
-      subtitle: "Have questions about terms, parking availability, or office amenities? Find answers below.",
+      subtitle: "Private offices on request, 30 open-space desks, 3 meeting rooms, and shared facilities—find answers below.",
       items: [
         {
-          q: "How many private offices are currently available?",
-          a: "Maison Tourny houses 5 private offices in total. 3 are currently occupied by long-term resident companies (including Goizet Gestion). We currently have 2 private offices available: one of ~21 sqm (suitable for 3 to 4 desks) and one of ~28 sqm (comfortably accommodating 5 to 6 desks)."
+          q: "How is the 30-desk Open Space priced and booked?",
+          a: "We have 30 desks in total: €199 excl. VAT/month for the first 10 desks, and €250 excl. VAT/month for the remaining 20 desks (requested directly via our website form). Flexible half-day (€10 excl. VAT) and full-day (€20 excl. VAT) passes are booked via Tydeck."
         },
         {
-          q: "How does the private 9-space parking work?",
-          a: "Parking is located directly inside the secure gated courtyard at 48 rue Calvé. Private office residents receive dedicated spots with automated remote control. Spaces can also be arranged for meeting room attendees upon reservation."
+          q: "What are the rates for the Meeting Rooms?",
+          a: "Our 2 smaller meeting rooms are €120 excl. VAT for half a day and €200 excl. VAT for a full day. Our large wooden-table boardroom is €150 excl. VAT for half a day and €220 excl. VAT for a full day, bookable via Tydeck."
         },
         {
-          q: "What is the commitment term for private offices?",
-          a: "To maintain an uncrowded, calm, and trustworthy ecosystem with low turnover, we look for members ready to establish themselves for at least one year. We review each application individually."
+          q: "How does Private Office pricing work?",
+          a: "Private office pricing is tailored to each client's specific needs and team size and is provided on request. Click 'Book a Visit' to schedule a tour of our available offices."
         },
         {
-          q: "What is included in the flexible desk pass (€20 / €10)?",
-          a: "The flexible nomadic pass grants you a workstation in one of our two quiet 6-desk open spaces, full access to acoustic phone booths, high-speed fiber Wi-Fi, and the kitchen with complimentary coffee, teas, and refreshments."
-        },
-        {
-          q: "Can I register my business address at Maison Tourny?",
-          a: "Yes! Commercial domiciliation at 48 rue Calvé is included free of charge for the first year with any private office lease, and is available as an add-on for dedicated open-space residents."
-        },
-        {
-          q: "What equipment is provided in the 30 sqm meeting room?",
-          a: "The executive meeting room includes a 4K wireless display (AirPlay/HDMI), a wide-angle video conferencing webcam for hybrid Teams/Zoom meetings, a whiteboard, high-speed fiber, and complimentary hot/cold refreshments for all guests."
-        },
-        {
-          q: "Is Maison Tourny suitable as a professional business centre and boutique friendly workspace?",
-          a: "Absolutely. Maison Tourny bridges the prestige of a professional business centre (executive private suites, 30 sqm 4K meeting room, 9 private courtyard parking spots, and legal domiciliation) with the warmth of a boutique, friendly workspace (capped at ~20-25 members, personalized hospitality by Paul & Edgar, and deep-work calm). It is the premier boutique alternative to crowded, noisy corporate hubs in Bordeaux."
+          q: "Who can use the kitchens, chill-out lounge, and gym?",
+          a: "All shared facilities—including our kitchens, chill-out lounges, and private on-site gym—are accessible to everyone in the building."
         }
       ]
     },
     footer: {
-      brandTagline: "Independent coworking space & bespoke private offices in Bordeaux.",
-      address: "48 rue Calvé, 33000 Bordeaux, France · Fondaudège Quarter",
-      contactHours: "Reception & Tours by appointment",
-      hoursDetail: "24/7 keyless access for resident members.",
-      rights: "All rights reserved. Maison Tourny Coworking Bordeaux.",
+      brandTagline: "Private offices, 30 open-space desks, meeting rooms, chill-out lounges & private gym in central Bordeaux.",
+      address: "Tourny Quarter · 33000 Bordeaux, France",
+      contactHours: "Private building tours by appointment · Reservations via Tydeck",
+      hoursDetail: "24/7 member access · Shared kitchens, chill lounge & gym included.",
+      rights: "All rights reserved. Maison Tourny Bordeaux.",
       privacy: "Privacy Policy",
       legal: "Legal Notices",
-      bordeauxSeoText: "Coworking Bordeaux · Coworking with parking Bordeaux · Private offices Bordeaux Fondaudège · Open space Bordeaux · Meeting room rental Bordeaux for corporate workshops and seminars."
+      bordeauxSeoText: "Coworking Bordeaux Tourny · Private offices central Bordeaux · Open space 30 desks Bordeaux · Meeting room rental Bordeaux · Coworking with gym Bordeaux."
     }
   },
   es: {
@@ -582,56 +558,56 @@ export const CONTENT: Record<Language, LocaleContent> = {
       contact: "Contacto"
     },
     hero: {
-      badge: "Coworking de alta gama - Burdeos Fondaudège",
+      badge: "Oficinas Privadas & Coworking · Burdeos Tourny",
       title: "Maison Tourny",
       subtitle: "",
-      district: "48 rue Calvé, 33000 Burdeos, Francia",
-      description: "Un espacio de trabajo confortable, tranquilo y de alta gama pensado para establecerse en el tiempo.",
+      district: "Quartier Tourny · Burdeos Centro",
+      description: "Oficinas privadas a medida bajo consulta, 30 puestos en open space, salas de reuniones, cocinas, salones chill y gimnasio.",
       ctaExplore: "Explorar los espacios",
-      ctaVisit: "Pedir una visita privada",
-      urgentBadge: "2 oficinas privadas y puestos en open space disponibles"
+      ctaVisit: "Reservar una visita",
+      urgentBadge: "Oficinas privadas bajo consulta · Open space desde 199€"
     },
     manifesto: {
       tag: "Nuestra Filosofía",
-      heading: "Basta del modelo fábrica. Bienvenidos a un ecosistema a escala humana.",
-      paragraph1: "Ubicado en el 48 rue Calvé, en el codiciado barrio de Fondaudège en Burdeos, Maison Tourny propone una visión diferente del coworking. Aquí no hay rotación caótica ni espacios anónimos: forjamos una comunidad estable donde los miembros se conocen, colaboran y progresan juntos.",
-      paragraph2: "En este distinguido palacete bordelés con piedra rubia de época, luz natural y prestaciones contemporáneas, ofrecemos un entorno tranquilo, confortable y altamente profesional. Instalarse en Maison Tourny es apostar por la duración y la serenidad.",
-      quote: "Nuestro objetivo es claro: reducir la rotación y ofrecer un espacio tranquilo, cómodo y profesional.",
+      heading: "Un palacete histórico con carácter, pensado para trabajar y desconectar.",
+      paragraph1: "En el corazón del barrio Tourny de Burdeos, Maison Tourny combina la arquitectura señorial con una gran escalera monumental, una fachada de piedra bordelesa y espacios luminosos.",
+      paragraph2: "Todas las personas del edificio disfrutan libremente de cocinas totalmente equipadas, acogedores salones chill-out y un gimnasio privado integrado.",
+      quote: "Un entorno profesional, luminoso e inspirador donde cada detalle contribuye a su comodidad diaria.",
       quoteAuthor: "Equipo Maison Tourny",
       values: [
         {
-          title: "Serenidad & Concentración",
-          desc: "Ambientes insonorizados y salas con aforos reducidos diseñados para trabajar sin contaminación acústica."
+          title: "Escalera Monumental & Fachada",
+          desc: "Un edificio emblemático en el corazón de Tourny que impresiona desde el primer instante."
         },
         {
-          title: "Servicios de Alta Gama",
-          desc: "Mobiliario ergonómico a medida, café de especialidad, fibra óptica de alta velocidad, phonebox y cocina equipada."
+          title: "Cocinas, Chill & Gimnasio",
+          desc: "Accesibles para todos los usuarios del edificio: cocinas equipadas, salones chill-out y gimnasio privado."
         },
         {
-          title: "Exclusividad & Parking",
-          desc: "9 plazas de aparcamiento privadas en patio adoquinado cerrado: una comodidad inigualable en el centro de Burdeos."
+          title: "Reservas en Tydeck & Visitas",
+          desc: "Reserva rápida vía Tydeck para salas de reuniones y días de open space; solicitud directa en la web para oficinas privadas y puestos anuales."
         }
       ]
     },
     spacesSection: {
       tag: "Colección de Espacios",
-      title: "Espacios singulares diseñados para la máxima exigencia",
-      subtitle: "Oficinas privadas con carácter, puestos residentes silenciosos y salas ejecutivas en Burdeos Fondaudège.",
+      title: "Espacios pensados para cada ritmo de trabajo",
+      subtitle: "Oficinas privadas a medida, 30 puestos en open space, 4 salas de reuniones y zonas compartidas para todo el edificio.",
       filterAll: "Todos los espacios",
       filterOffices: "Oficinas privadas",
-      filterOpenSpace: "Puestos de trabajo",
-      filterMeeting: "Sala de reuniones",
-      filterCommon: "Zonas comunes",
-      ctaEnquire: "Solicitar una visita privada",
+      filterOpenSpace: "Open space (30 puestos)",
+      filterMeeting: "Salas de reuniones",
+      filterCommon: "Zonas compartidas",
+      ctaEnquire: "Reservar una visita",
       ctaDetails: "Descubrir el espacio",
-      featuresIncluded: "Servicios y equipamiento incluidos:",
+      featuresIncluded: "Servicios y acceso incluidos:",
       specsLabels: {
-        surface: "Superficie",
+        surface: "Configuración",
         capacity: "Capacidad",
-        parking: "Aparcamiento",
+        parking: "Equipamiento",
         access: "Disponibilidad y Acceso"
       },
-      tourPrompt: "Planificar una visita privada"
+      tourPrompt: "Reservar una visita"
     },
     parkingSection: {
       tag: "Ventaja Exclusiva",
@@ -682,100 +658,96 @@ export const CONTENT: Record<Language, LocaleContent> = {
     },
     locationSection: {
       tag: "Ubicación Privilegiada",
-      title: "En el corazón de Burdeos Fondaudège",
-      address: "48 rue Calvé, 33000 Burdeos, Francia",
-      neighborhood: "Barrio Fondaudège / Jardín Público",
-      description: "Una dirección prestigiosa y tranquila a pocos pasos de los comercios de la rue Fondaudège, del Jardín Público y de la Place Tourny. Excelente comunicación mediante el tranvía D o en coche con acceso directo a nuestro parking privado.",
+      title: "En el corazón de Burdeos Tourny",
+      address: "Quartier Tourny, 33000 Burdeos, Francia",
+      neighborhood: "Barrio Tourny / Quinconces",
+      description: "Una dirección prestigiosa y céntrica en el corazón del barrio Tourny de Burdeos, a pocos pasos de los tranvías y comercios del Triángulo de Oro. Un edificio de piedra bordelesa restaurado con escalera monumental y todas las comodidades.",
       accessTitle: "Cómo llegar a Maison Tourny:",
       accessItems: [
         {
-          mode: "Tranvía Línea D",
-          detail: "Parada Fondaudège Muséum o Croix-de-Seguey a 3 minutos a pie (conexión directa con la estación Saint-Jean y Quinconces)."
+          mode: "Tranvía B, C y D",
+          detail: "Paradas Quinconces, Grand Théâtre y Fondaudège a pocos minutos a pie."
         },
         {
-          mode: "Coche y Parking Privado",
-          detail: "Fácil acceso desde los bulevares por Rue Naujac o Rue David Johnston. 9 plazas privadas en el recinto."
+          mode: "Zonas Comunes para Todos",
+          detail: "Cocinas equipadas, salones chill-out y gimnasio incluidos para todo el edificio."
         },
         {
           mode: "Bicicletas y Movilidad",
-          detail: "Estación de bicicletas V3 muy cerca, aparcamiento privado para bicis en el patio."
+          detail: "Estaciones V3 muy cerca en Place Tourny y Allées de Tourny."
         },
         {
           mode: "Vida de Barrio",
-          detail: "Panaderías artesanales, restaurantes bordeleses y zonas verdes para sus pausas."
+          detail: "Restaurantes, cafeterías y servicios de primer nivel alrededor de Tourny."
         }
       ],
       ctaDirections: "Abrir en Google Maps"
     },
     enquiryModal: {
-      title: "Solicitud de Información & Visita",
-      subtitle: "Detalle sus necesidades para que Paul y el equipo de Maison Tourny le respondan con la máxima brevedad.",
-      tabOffice: "Oficina Privada",
+      title: "Programar una Visita Privada",
+      subtitle: "Indíquenos sus necesidades, presupuesto y tamaño de equipo para que Maison Tourny organice su visita.",
+      tabOffice: "Oficinas Privadas",
       tabOpenSpace: "Open Space",
-      tabMeeting: "Sala de Reuniones",
-      fieldOfficeSelect: "Oficina de interés",
-      fieldWorkstationCount: "Número de puestos de trabajo",
+      tabMeeting: "Salas de Reuniones",
+      fieldOfficeSelect: "Espacio de interés",
+      fieldWorkstationCount: "Tamaño de equipo",
       fieldWorkstationType: "Modalidad deseada",
       fieldDate: "Fecha deseada",
       fieldSlot: "Horario preferido",
-      fieldAttendees: "Número de asistentes estimados",
+      fieldAttendees: "Número de participantes",
       fieldName: "Nombre y Apellidos",
       fieldCompany: "Empresa / Actividad",
       fieldEmail: "Correo electrónico profesional",
-      fieldPhone: "Teléfono de contacto",
-      fieldMessage: "Mensaje o peticiones especiales",
-      submitOffice: "Solicitar visita de la oficina",
-      submitOpenSpace: "Consultar disponibilidad en open space",
-      submitMeeting: "Solicitar reserva de la sala",
+      fieldPhone: "Número de teléfono",
+      fieldMessage: "Mensaje o necesidades específicas",
+      submitOffice: "Enviar solicitud de visita",
+      submitOpenSpace: "Enviar solicitud de visita",
+      submitMeeting: "Enviar solicitud de visita",
       submitting: "Enviando solicitud...",
-      successTitle: "¡Solicitud recibida con éxito!",
-      successMessage: "Gracias por su interés en Maison Tourny. Hemos registrado sus datos y nos pondremos en contacto con usted en un plazo de 24h para coordinar su visita al 48 rue Calvé.",
+      successTitle: "¡Solicitud enviada correctamente!",
+      successMessage: "Gracias por su interés en Maison Tourny. Hemos recibido su solicitud en nuestro Opportunity Board y le contactaremos muy pronto para organizar su visita.",
       close: "Cerrar"
     },
     faq: {
       tag: "Preguntas Frecuentes",
-      title: "Todo lo que necesita saber sobre Maison Tourny",
-      subtitle: "¿Tiene dudas sobre el parking, los despachos o las condiciones? Encuentre aquí las respuestas.",
+      title: "Todo sobre Maison Tourny",
+      subtitle: "Tarifas del open space y salas de reuniones, despachos privados bajo presupuesto, gimnasio y acceso compartido.",
       items: [
         {
-          q: "¿Cuántas oficinas privadas hay disponibles actualmente?",
-          a: "Maison Tourny dispone de 5 oficinas privadas en total. 3 están ocupadas por empresas residentes estables (incluyendo Goizet Gestion). Quedan 2 oficinas disponibles: una de unos 21 m² (adecuada para 3 o 4 personas) y otra de unos 28 m² (para 5 o 6 puestos)."
+          q: "¿Cómo funcionan las tarifas de las oficinas privadas?",
+          a: "Cada oficina privada en Maison Tourny ofrece precios a medida bajo solicitud según sus necesidades y tamaño de equipo. Solicite una visita para recibir una propuesta personalizada."
         },
         {
-          q: "¿Cómo funciona el parking privado de 9 plazas?",
-          a: "El parking se ubica en el patio cerrado del 48 rue Calvé. Los residentes de despachos privados tienen acceso prioritario con mando. También se pueden habilitar plazas para asistentes a la sala de reuniones previa reserva."
+          q: "¿Cuál es la tarifa del Open Space de 30 puestos?",
+          a: "Los 10 primeros puestos cuestan 199€ + IVA/mes y los 20 siguientes 250€ + IVA/mes (solicitud directa en nuestra web). Los pases flexibles de media jornada (10€ + IVA) y jornada completa (20€ + IVA) se reservan vía Tydeck."
         },
         {
-          q: "¿Cuál es el compromiso de permanencia en oficina privada?",
-          a: "Para conservar un ecosistema tranquilo sin rotación constante, buscamos empresas dispuestas a establecerse al menos durante un año. Evaluamos cada caso de manera personalizada."
+          q: "¿Cómo se reservan el Open Space y las Salas de Reuniones?",
+          a: "Todas las reservas del open space y de las salas de reuniones se gestionan directamente a través de Tydeck. También puede programar una visita previa."
         },
         {
-          q: "¿Qué incluye el pase nómada flexible (20€ / 10€)?",
-          a: "Incluye un puesto en uno de nuestros dos open spaces tranquilos (máx. 6 puestos), acceso a cabina acústica phonebox, Wi-Fi fibra de alta velocidad y café, té y refrescos gratuitos en la cocina equipada."
+          q: "¿Qué tarifas tienen las salas de reuniones?",
+          a: "Nuestras 2 salas medianas cuestan 120€ + IVA media jornada y 200€ + IVA día completo. La gran sala con mesa de madera cuesta 150€ + IVA media jornada y 220€ + IVA día completo."
         },
         {
-          q: "¿Se puede domiciliar la empresa en Maison Tourny?",
-          a: "¡Sí! La domiciliación comercial en el 48 rue Calvé está incluida gratis durante el primer año con cualquier contrato de oficina privada, y disponible como opción para miembros de puesto fijo."
+          q: "¿Quién puede acceder a las cocinas, el chill-out y el gimnasio?",
+          a: "Todos los espacios compartidos (cocinas equipadas, salones chill-out y gimnasio) son accesibles para todas las personas del edificio."
         },
         {
-          q: "¿Qué equipamiento tiene la sala de reuniones de 30 m²?",
-          a: "Dispone de pantalla 4K inalámbrica (AirPlay/HDMI), cámara de videoconferencia para reuniones híbridas Teams/Zoom, pizarra, fibra óptica y servicio de café y bebidas para los participantes."
-        },
-        {
-          q: "¿Maison Tourny funciona como centro de negocios y espacio acogedor a escala humana?",
-          a: "Totalmente. Maison Tourny combina el prestigio de un centro de negocios (despachos de dirección, sala de reuniones 30 m² 4K, 9 plazas de parking y domiciliación fiscal) con la calidez de un espacio a escala humana (máx. 20 residentes, trato cercano de Paul y Edgar, cocina compartida y máxima tranquilidad). Es la alternativa boutique ideal frente a los grandes coworkings impersonales de Burdeos."
+          q: "¿Puedo visitar el edificio antes de reservar?",
+          a: "¡Por supuesto! Haga clic en 'Reservar una visita' en cualquier sección para recorrer las oficinas privadas, el open space, las salas de reuniones o todo el edificio."
         }
       ]
     },
     footer: {
-      brandTagline: "Espacio de coworking independiente y oficinas privadas de prestigio en Burdeos.",
-      address: "48 rue Calvé, 33000 Burdeos, Francia · Barrio Fondaudège",
-      contactHours: "Recepción y visitas con cita previa",
-      hoursDetail: "Acceso miembros 24 horas al día, 7 días a la semana con tarjeta electrónica.",
-      rights: "Todos los derechos reservados. Maison Tourny Coworking Burdeos.",
+      brandTagline: "Oficinas privadas a medida, open space, salas de reuniones y bienestar en el corazón de Burdeos Tourny.",
+      address: "Quartier Tourny, 33000 Burdeos, Francia",
+      contactHours: "Visitas solo con cita previa",
+      hoursDetail: "Cocinas, salones chill y gimnasio accesibles para todo el edificio.",
+      rights: "Todos los derechos reservados. Maison Tourny Burdeos.",
       privacy: "Política de privacidad",
       legal: "Aviso legal",
-      bordeauxSeoText: "Coworking Burdeos · Coworking con parking Burdeos · Oficinas privadas Burdeos Fondaudège · Open space Burdeos · Alquiler sala de reuniones Burdeos para formaciones y eventos de empresa."
+      bordeauxSeoText: "Coworking Burdeos Tourny · Oficinas Privadas Burdeos · Open Space 30 puestos · Alquiler Salas de Reuniones Burdeos · Edificio histórico con gimnasio y salones."
     }
   }
 };

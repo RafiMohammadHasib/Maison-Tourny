@@ -62,10 +62,10 @@ export default function TenantsPage() {
     role: "Résident Partenaire",
     email: "",
     phone: "",
-    spaceAssigned: "Bureau Privatif 21 m²",
+    spaceAssigned: "Bureau Privatif — Suite Bleu Nuit",
     workstations: 3,
-    parkingBays: "Places #3 & #4",
-    monthlyRent: "950 € HT / mois",
+    parkingBays: "Badge RFID 24/7",
+    monthlyRent: "Sur devis",
     status: "active" as "active" | "onboarding" | "notice"
   });
 
@@ -169,10 +169,10 @@ export default function TenantsPage() {
           role: "Résident Partenaire",
           email: "",
           phone: "",
-          spaceAssigned: "Bureau Privatif 21 m²",
+          spaceAssigned: "Bureau Privatif — Suite Bleu Nuit",
           workstations: 3,
-          parkingBays: "Places #3 & #4",
-          monthlyRent: "950 € HT / mois",
+          parkingBays: "Badge RFID 24/7",
+          monthlyRent: "Sur devis",
           status: "active"
         });
       }
@@ -250,11 +250,11 @@ export default function TenantsPage() {
     const title = company || contactPerson || (isEnglish ? "Resident Occupant" : "Résident Occupant");
     const subtitle = contactPerson && contactPerson !== company ? contactPerson : null;
 
-    const initials = (company || contactPerson || "MC")
+    const initials = (company || contactPerson || "MT")
       .split(/\s+/)
       .slice(0, 2)
       .map((w) => w[0]?.toUpperCase())
-      .join("") || "MC";
+      .join("") || "MT";
 
     return { title, subtitle, initials };
   };
@@ -355,7 +355,7 @@ export default function TenantsPage() {
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-black text-calve-charcoal tracking-tight">
-            {metrics?.assignedDesks ?? 4}
+            {metrics?.assignedDesks ?? 0}
             <span className="text-xs sm:text-sm font-normal text-slate-400 ml-1.5">
               {isEnglish ? "desks" : "postes"}
             </span>
@@ -365,27 +365,27 @@ export default function TenantsPage() {
           </p>
         </div>
 
-        {/* KPI 3: Courtyard Parking Bays */}
+        {/* KPI 3: Open Space Capacity */}
         <div className="p-3.5 sm:p-5 rounded-2xl bg-white border border-calve-border/80 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-1 mb-1">
             <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-calve-muted truncate">
-              {isEnglish ? "Parking Bays" : "Parking Cour"}
+              {isEnglish ? "Open Space Capacity" : "Capacité Open Space"}
             </span>
             <div className="w-6 h-6 rounded-lg bg-slate-100 text-calve-slate flex items-center justify-center shrink-0">
-              <Car className="w-3.5 h-3.5" />
+              <Building2 className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-black text-calve-charcoal tracking-tight">
-            {metrics?.parkingBaysAssigned ?? 2}
+            {metrics?.openSpaceOccupiedCount ?? 0}
             <span className="text-xs sm:text-sm font-normal text-slate-400">
-              {" "}/ {metrics?.totalParkingBays ?? 9}
+              {" "}/ 30
             </span>
             <span className="text-xs sm:text-sm font-normal text-slate-400 ml-1">
-              {isEnglish ? "bays" : "places"}
+              {isEnglish ? "desks" : "postes"}
             </span>
           </div>
           <p className="text-[11px] text-calve-muted mt-1 truncate">
-            {isEnglish ? "7 visitor bays open" : "7 places visiteurs"}
+            {isEnglish ? "Kitchens, chill lounge & gym incl." : "Cuisines, salon chill & sport inclus"}
           </p>
         </div>
 
@@ -400,13 +400,13 @@ export default function TenantsPage() {
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-black text-calve-charcoal tracking-tight">
-            {metrics?.activeBadges ?? 3}
+            {metrics?.activeBadges ?? tenants.length}
             <span className="text-xs sm:text-sm font-normal text-slate-400 ml-1.5">
               {isEnglish ? "badges" : "badges"}
             </span>
           </div>
           <p className="text-[11px] text-calve-muted mt-1 truncate">
-            {isEnglish ? "24/7 keycard access" : "Accès 24/7 portail"}
+            {isEnglish ? "24/7 secure keycard access" : "Accès sécurisé par badge 24/7"}
           </p>
         </div>
       </div>
@@ -989,7 +989,7 @@ export default function TenantsPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder={isEnglish ? "e.g. Private Office Resident (East Wing)" : "Ex: Bureau Privatif Résident (Aile Est)"}
+                  placeholder={isEnglish ? "e.g. Private Office — Deep Navy Suite" : "Ex : Bureau Privatif — Suite Bleu Nuit"}
                   value={createForm.spaceAssigned}
                   onChange={(e) => setCreateForm({ ...createForm, spaceAssigned: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900"
@@ -1003,7 +1003,7 @@ export default function TenantsPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="850 € HT"
+                    placeholder={isEnglish ? "On Request (or €199 excl. VAT)" : "Sur devis (ou 199€ HT)"}
                     value={createForm.monthlyRent}
                     onChange={(e) => setCreateForm({ ...createForm, monthlyRent: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900"
@@ -1011,11 +1011,11 @@ export default function TenantsPage() {
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
-                    {isEnglish ? "Parking Spaces" : "Places de Parking"}
+                    {isEnglish ? "Access / Badge" : "Accès / Badge"}
                   </label>
                   <input
                     type="text"
-                    placeholder={isEnglish ? "e.g. Bays #1 & #2" : "Ex: Places #1 & #2"}
+                    placeholder={isEnglish ? "e.g. 24/7 RFID Badge" : "Ex : Badge RFID 24/7"}
                     value={createForm.parkingBays}
                     onChange={(e) => setCreateForm({ ...createForm, parkingBays: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900"

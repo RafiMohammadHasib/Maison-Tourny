@@ -30,7 +30,6 @@ import {
   Copy,
   Check,
   Code,
-  Sparkles,
   Search,
   Layers,
   HelpCircle,
@@ -120,11 +119,11 @@ export default function SettingsPage() {
 
   // Form State: 1. Identity & Agency
   const [agencyName, setAgencyName] = useState("MAISON TOURNY");
-  const [tagline, setTagline] = useState("High-End Real Estate & Coworking in Bordeaux");
+  const [tagline, setTagline] = useState("Private Offices, Coworking & Meeting Rooms in Bordeaux Tourny");
   const [paulPhone, setPaulPhone] = useState("+33 5 56 00 22 10");
   const [edgarPhone, setEdgarPhone] = useState("+33 7 81 96 83 95");
-  const [agencyEmail, setAgencyEmail] = useState("contact@maisoncalve.fr");
-  const [officeAddress, setOfficeAddress] = useState("48 rue Calvé, 33000 Bordeaux");
+  const [agencyEmail, setAgencyEmail] = useState("contact@maisontourny.fr");
+  const [officeAddress, setOfficeAddress] = useState("Quartier Tourny, 33000 Bordeaux");
   const [officeHours, setOfficeHours] = useState("Monday - Friday: 08:30 AM - 07:00 PM | Saturday: By Appointment (Residents 24/7)");
 
   // Form State: 2. Legal Notice
@@ -133,15 +132,15 @@ export default function SettingsPage() {
   const [guarantee, setGuarantee] = useState("Galian Assurances — 120 000 € / Allianz Pro");
 
   // Form State: 3. Rental Rules & Rates
-  const [office17Rate, setOffice17Rate] = useState("€950 excl. VAT / month");
-  const [office25Rate, setOffice25Rate] = useState("€1,200 excl. VAT / month");
-  const [openSpaceRate, setOpenSpaceRate] = useState("€250 excl. VAT / month");
-  const [nomadRate, setNomadRate] = useState("€20 excl. VAT day / €10 excl. VAT half-day");
-  const [meetingRate, setMeetingRate] = useState("€120 excl. VAT half-day / €200 excl. VAT full day");
+  const [office17Rate, setOffice17Rate] = useState("On Request (tailored pricing)");
+  const [office25Rate, setOffice25Rate] = useState("On Request (tailored pricing)");
+  const [openSpaceRate, setOpenSpaceRate] = useState("€199 excl. VAT/mo (first 10 desks) · €250 excl. VAT/mo (remaining 20)");
+  const [nomadRate, setNomadRate] = useState("€20 excl. VAT full day / €10 excl. VAT half-day");
+  const [meetingRate, setMeetingRate] = useState("Small rooms: €120/€200 excl. VAT · Large wooden table: €150/€220 excl. VAT");
   const [vatRate, setVatRate] = useState("20%");
   const [depositRule, setDepositRule] = useState("2 months rent excl. VAT");
-  const [noticePeriod, setNoticePeriod] = useState("3 months for private offices · 1 month for open space");
-  const [parkingPolicy, setParkingPolicy] = useState("Included with private suites (9 secure courtyard bays total)");
+  const [noticePeriod, setNoticePeriod] = useState("Flexible terms for open space · Tailored for private offices");
+  const [parkingPolicy, setParkingPolicy] = useState("Kitchens, chill-out lounges & private gym included for every member");
 
   // Form State: 4. SEO & Google Analytics (User requested image integration)
   const [googleTagId, setGoogleTagId] = useState("GTM-K7CVNBTS");
@@ -150,32 +149,32 @@ export default function SettingsPage() {
   const [googleSearchConsole, setGoogleSearchConsole] = useState(
     '<meta name="google-site-verification" content="x6PyptfUZpTT1LWFaEJEzgoTPkTt3_4s9j48E-ZJmdI" />'
   );
-  const [metaTitle, setMetaTitle] = useState("Maison Tourny — Coworking Bordeaux Fondaudège avec Parking");
+  const [metaTitle, setMetaTitle] = useState("Maison Tourny — Bureaux Privatifs, Open Space & Salles de Réunion à Bordeaux");
   const [metaDescription, setMetaDescription] = useState(
-    "Maison Tourny : espace de coworking haut de gamme à Bordeaux Fondaudège (48 rue Calvé). 5 bureaux privatifs, open space feutré, salle de réunion 30m² et 9 places de parking privatives sécurisées."
+    "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space (dès 199€ HT/mois), salles de réunion, cuisines, espaces chill et salle de sport au cœur de Bordeaux Tourny."
   );
   const [metaKeywords, setMetaKeywords] = useState(
-    "coworking bordeaux, coworking bordeaux parking, espace de coworking bordeaux, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, meeting room bordeaux, coworking with parking bordeaux, coworking fondaudege, location bureau bordeaux"
+    "coworking bordeaux tourny, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux"
   );
-  const [canonicalUrl, setCanonicalUrl] = useState("https://maisoncalve.fr");
+  const [canonicalUrl, setCanonicalUrl] = useState("https://maisontourny.fr");
   const [allowIndexing, setAllowIndexing] = useState(true);
-  const [ogTitle, setOgTitle] = useState("Maison Tourny — Coworking Bordeaux Fondaudège");
+  const [ogTitle, setOgTitle] = useState("Maison Tourny — Bureaux Privatifs & Coworking Bordeaux Tourny");
   const [ogDescription, setOgDescription] = useState(
-    "Bureaux privatifs, open space feutré et salle de réunion au 48 rue Calvé avec 9 places de parking privatives."
+    "Escalier monumental, façade historique, bureaux privatifs sur devis, 30 postes open space, salles de réunion, cuisines, chill-out & salle de sport."
   );
-  const [ogImage, setOgImage] = useState("/images/spaces/real-open-space-fixe-4k.jpg");
+  const [ogImage, setOgImage] = useState("/images/tourny/building/facade-front.png");
   const [customHeadCode, setCustomHeadCode] = useState("");
   const [customBodyCode, setCustomBodyCode] = useState("");
   const [copiedSnippet, setCopiedSnippet] = useState(false);
 
   // Form State: 5. System, Coordinates & Alerts
-  const [instagramAccount, setInstagramAccount] = useState("@maisoncalvebordeaux");
-  const [gpsCoordinates, setGpsCoordinates] = useState("44.8488° N, 0.5843° W (Tram D Croix-de-Seguey)");
-  const [leadDispatcherEmail, setLeadDispatcherEmail] = useState("admin@maisoncalve.fr");
+  const [instagramAccount, setInstagramAccount] = useState("@maisontourny");
+  const [gpsCoordinates, setGpsCoordinates] = useState("44.8442° N, 0.5786° W (Place des Quinconces / Tourny)");
+  const [leadDispatcherEmail, setLeadDispatcherEmail] = useState("admin@maisontourny.fr");
 
   // Form State: 6. Profile & Security
-  const [adminName, setAdminName] = useState("Paul (Operations Director)");
-  const [adminEmail, setAdminEmail] = useState("admin@maisoncalve.fr");
+  const [adminName, setAdminName] = useState("Maison Tourny Team");
+  const [adminEmail, setAdminEmail] = useState("admin@maisontourny.fr");
 
   // Password Update State
   const [currentPassword, setCurrentPassword] = useState("");
@@ -985,7 +984,7 @@ export default function SettingsPage() {
 
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-calve-muted mb-1.5">
-                      GEOGRAPHICAL COORDINATES (BORDEAUX FONDAUDÈGE)
+                      {isEnglish ? "GEOGRAPHICAL COORDINATES (BORDEAUX TOURNY)" : "COORDONNÉES GPS (BORDEAUX TOURNY)"}
                     </label>
                     <div className="relative">
                       <MapPin className="w-3.5 h-3.5 text-calve-muted absolute left-3.5 top-1/2 -translate-y-1/2" />

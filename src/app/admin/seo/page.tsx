@@ -17,7 +17,6 @@ import {
   ExternalLink,
   Laptop,
   Smartphone,
-  Sparkles,
   AlertCircle,
   RefreshCw,
   Eye
@@ -41,20 +40,20 @@ export default function SeoPage() {
   const [googleSearchConsole, setGoogleSearchConsole] = useState(
     '<meta name="google-site-verification" content="x6PyptfUZpTT1LWFaEJEzgoTPkTt3_4s9j48E-ZJmdI" />'
   );
-  const [metaTitle, setMetaTitle] = useState("Maison Tourny — Coworking Bordeaux Fondaudège avec Parking");
+  const [metaTitle, setMetaTitle] = useState("Maison Tourny — Bureaux Privatifs, Open Space & Salles de Réunion à Bordeaux");
   const [metaDescription, setMetaDescription] = useState(
-    "Maison Tourny : espace de coworking haut de gamme à Bordeaux Fondaudège (48 rue Calvé). 5 bureaux privatifs, open space feutré, salle de réunion 30m² et 9 places de parking privatives sécurisées."
+    "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space (dès 199€ HT/mois), salles de réunion, cuisines, espaces chill et salle de sport au cœur de Bordeaux Tourny."
   );
   const [metaKeywords, setMetaKeywords] = useState(
-    "coworking bordeaux, coworking bordeaux parking, espace de coworking bordeaux, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, meeting room bordeaux, coworking with parking bordeaux, coworking fondaudege, location bureau bordeaux"
+    "coworking bordeaux tourny, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux"
   );
-  const [canonicalUrl, setCanonicalUrl] = useState("https://maisoncalve.fr");
+  const [canonicalUrl, setCanonicalUrl] = useState("https://maisontourny.fr");
   const [allowIndexing, setAllowIndexing] = useState(true);
-  const [ogTitle, setOgTitle] = useState("Maison Tourny — Coworking Bordeaux Fondaudège");
+  const [ogTitle, setOgTitle] = useState("Maison Tourny — Bureaux Privatifs & Coworking Bordeaux Tourny");
   const [ogDescription, setOgDescription] = useState(
-    "Bureaux privatifs, open space feutré et salle de réunion au 48 rue Calvé avec 9 places de parking privatives."
+    "Escalier monumental, façade historique, bureaux privatifs sur devis, 30 postes open space, salles de réunion, cuisines, chill-out & salle de sport."
   );
-  const [ogImage, setOgImage] = useState("/images/spaces/real-open-space-fixe-4k.jpg");
+  const [ogImage, setOgImage] = useState("/images/tourny/building/facade-front.png");
   const [customHeadCode, setCustomHeadCode] = useState("");
   const [customBodyCode, setCustomBodyCode] = useState("");
 
@@ -476,7 +475,7 @@ export default function SeoPage() {
                   type="text"
                   value={canonicalUrl}
                   onChange={(e) => setCanonicalUrl(e.target.value)}
-                  placeholder="https://maisoncalve.fr"
+                  placeholder="https://maisontourny.fr"
                   className="w-full px-4 py-2.5 rounded-xl border border-calve-border bg-white text-xs font-mono text-calve-charcoal focus:border-calve-slate shadow-2xs"
                 />
               </div>
@@ -512,7 +511,7 @@ export default function SeoPage() {
         <div className="p-6 sm:p-8 rounded-3xl bg-white border border-calve-border/80 shadow-2xs space-y-5">
           <div className="flex items-center justify-between border-b border-calve-border/60 pb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
+              <Eye className="w-4 h-4 text-emerald-600" />
               <h3 className="text-base font-extrabold text-calve-charcoal">
                 {isEnglish ? "3. Google Search Result Real-Time Preview (SERP)" : "3. Aperçu en Temps Réel dans les Résultats Google"}
               </h3>
@@ -550,28 +549,34 @@ export default function SeoPage() {
           <div className={`p-5 rounded-2xl bg-white border border-slate-200 shadow-sm ${searchPreviewDevice === "mobile" ? "max-w-md mx-auto" : "w-full"}`}>
             <div className="flex items-center gap-2 mb-1.5">
               <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-700">
-                MC
+                MT
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-slate-800 leading-none">Maison Tourny</span>
-                <span className="text-[11px] text-slate-500 font-mono leading-tight">{canonicalUrl || "https://maisoncalve.fr"}</span>
+                <span className="text-[11px] text-slate-500 font-mono leading-tight">{canonicalUrl || "https://maisontourny.fr"}</span>
               </div>
             </div>
             <h4 className="text-base sm:text-lg font-medium text-[#1a0dab] hover:underline cursor-pointer leading-snug">
-              {metaTitle || "Maison Tourny — Coworking Bordeaux Fondaudège avec Parking"}
+              {metaTitle ||
+                (isEnglish
+                  ? "Maison Tourny — Private Offices & Coworking Bordeaux Tourny"
+                  : "Maison Tourny — Bureaux Privatifs, Open Space & Salles de Réunion à Bordeaux")}
             </h4>
             <p className="text-xs sm:text-sm text-[#4d5156] mt-1 leading-relaxed line-clamp-3">
-              {metaDescription || "Maison Tourny : espace de coworking haut de gamme à Bordeaux Fondaudège avec bureaux privatifs, open space feutré et parking."}
+              {metaDescription ||
+                (isEnglish
+                  ? "Maison Tourny: tailored private offices, 30 open-space desks (from €199 excl. VAT/mo), meeting rooms, kitchens, chill lounges & gym in Bordeaux Tourny."
+                  : "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space, salles de réunion, cuisines, espaces chill et salle de sport à Bordeaux Tourny.")}
             </p>
 
             <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-2 text-[11px] text-[#1a0dab]">
-              <span className="hover:underline cursor-pointer">Bureaux Privatifs</span>
+              <span className="hover:underline cursor-pointer">{isEnglish ? "Private Offices" : "Bureaux Privatifs"}</span>
               <span>·</span>
-              <span className="hover:underline cursor-pointer">Open Space Feutré</span>
+              <span className="hover:underline cursor-pointer">{isEnglish ? "Open Space (30 desks)" : "Open Space (30 postes)"}</span>
               <span>·</span>
-              <span className="hover:underline cursor-pointer">Salle de Réunion</span>
+              <span className="hover:underline cursor-pointer">{isEnglish ? "Meeting Rooms" : "Salles de Réunion"}</span>
               <span>·</span>
-              <span className="hover:underline cursor-pointer">Parking Cour Privée</span>
+              <span className="hover:underline cursor-pointer">{isEnglish ? "Kitchens & On-Site Gym" : "Cuisines & Salle de Sport"}</span>
             </div>
           </div>
         </div>

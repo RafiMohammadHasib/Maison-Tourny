@@ -15,6 +15,8 @@ import {
   deleteOvhSpace
 } from "@/lib/ovhBridge";
 
+export const dynamic = "force-dynamic";
+
 // In-memory / file cache for space state overrides
 let customSpacesCache: SpaceInventoryRecord[] | null = null;
 

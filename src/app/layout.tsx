@@ -27,15 +27,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = getLocalSettings();
   const seo = settings.settings_seo || DEFAULT_SEO_SETTINGS;
 
-  const canonicalUrl = seo.canonicalUrl || "https://maisoncalve.fr";
-  const title = seo.metaTitle || "Maison Tourny — Coworking Bordeaux Fondaudège avec Parking";
+  const canonicalUrl = seo.canonicalUrl || "https://maisontourny.fr";
+  const title = seo.metaTitle || "Maison Tourny — Bureaux Privatifs, Coworking & Salle de Sport à Bordeaux";
   const description =
     seo.metaDescription ||
-    "Maison Tourny : espace de coworking haut de gamme à Bordeaux Fondaudège (48 rue Calvé). 5 bureaux privatifs, open space feutré, salle de réunion 30m² et 9 places de parking privatives sécurisées.";
+    "Maison Tourny : bureaux privatifs sur mesure, 30 postes open space (dès 199€ HT/mois), 3 salles de réunion, cuisines, espaces chill et salle de sport au cœur de Bordeaux Tourny.";
 
   const rawKeywords =
     seo.metaKeywords ||
-    "coworking bordeaux, coworking bordeaux parking, espace de coworking bordeaux, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, meeting room bordeaux, coworking with parking bordeaux, coworking fondaudege, location bureau bordeaux";
+    "coworking bordeaux tourny, bureaux privatifs bordeaux centre, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux";
   const keywords = rawKeywords.split(",").map((k) => k.trim()).filter(Boolean);
 
   const ogTitle = seo.ogTitle || title;
@@ -89,7 +89,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: ogImage,
           width: 1200,
           height: 800,
-          alt: "Maison Tourny - Coworking Hôtel Particulier Bordeaux Fondaudège"
+          alt: "Maison Tourny - Bureaux Privatifs & Coworking Bordeaux Tourny"
         }
       ],
       locale: "fr_FR",
@@ -103,20 +103,20 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     robots: seo.allowIndexing
       ? {
+        index: true,
+        follow: true,
+        googleBot: {
           index: true,
           follow: true,
-          googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1
-          }
+          "max-video-preview": -1,
+          "max-image-preview": "large",
+          "max-snippet": -1
         }
+      }
       : {
-          index: false,
-          follow: false
-        }
+        index: false,
+        follow: false
+      }
   };
 }
 
@@ -141,22 +141,14 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head suppressHydrationWarning>
-        <script
-          id="anti-extension-shield"
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: `(function(){if(typeof window==="undefined")return;try{var oE=console.error;console.error=function(){for(var i=0;i<arguments.length;i++){var a=arguments[i];if(typeof a==="string"&&(a.indexOf("chrome-extension://")!==-1||a.indexOf("moz-extension://")!==-1||a.indexOf("eppiocemhmnlbhjplcgkofciiegomcon")!==-1||a.indexOf("bis_skin_checked")!==-1||(a.indexOf("hydration-mismatch")!==-1&&(a.indexOf("google-tag-manager-init")!==-1||a.indexOf("application/ld+json")!==-1||a.indexOf("extension")!==-1))))return;}return oE.apply(console,arguments);};}catch(e){}})();`
-          }}
-        />
-        <script src="/anti-extension.js" suppressHydrationWarning />
         <meta name="google-site-verification" content={cleanGscCode} />
-        <GoogleTagHead seo={seo} />
         <JsonLd />
       </head>
       <body
         className="min-h-full flex flex-col font-sans bg-calve-cream text-calve-charcoal"
         suppressHydrationWarning
       >
+        <GoogleTagHead seo={seo} />
         <GoogleTagBody seo={seo} />
         <LanguageProvider>
           <SmoothScroll>{children}</SmoothScroll>

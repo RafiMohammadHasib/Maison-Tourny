@@ -43,3 +43,7 @@ ovh-data-bridge/config.php
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw unreferenced source archive
+public/Maison Tourny/
+public/Tydeck links.pdf

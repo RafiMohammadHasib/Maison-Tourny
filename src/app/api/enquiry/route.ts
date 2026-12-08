@@ -4,20 +4,22 @@ import { addLead } from "@/lib/leads";
 import { isOvhBridgeConfigured, addOvhLead } from "@/lib/ovhBridge";
 
 const enquirySchema = z.object({
-  type: z.enum(["private-office", "open-space", "meeting-room"]),
+  type: z.enum(["private-office", "open-space", "meeting-room", "entire-building"]),
   name: z.string().min(2, "Le nom doit comporter au moins 2 caractères"),
   email: z.string().email("Adresse email invalide"),
   phone: z.string().min(6, "Numéro de téléphone requis"),
   company: z.string().optional().default(""),
   message: z.string().optional().default(""),
-  // Space-specific fields
+  // Tour & Space-specific fields
+  budget: z.string().optional(),
+  teamSize: z.union([z.number().int().min(1).max(500), z.string()]).optional(),
   officeSize: z.string().optional(),
-  workstationCount: z.number().int().min(1).max(20).optional(),
+  workstationCount: z.number().int().min(1).max(500).optional(),
   openSpacePlan: z.enum(["fixe", "flexible"]).optional(),
   timeSlot: z.enum(["morning", "afternoon", "full-day"]).optional(),
   date: z.string().optional(),
   duration: z.string().optional(),
-  attendees: z.number().int().min(1).max(20).optional(),
+  attendees: z.number().int().min(1).max(500).optional(),
   meetingPurpose: z.string().optional(),
   visitRequested: z.boolean().optional().default(true),
   source: z.string().optional(),
@@ -51,15 +53,32 @@ export async function POST(request: Request) {
       }
     }
 
-    // 1. Persist directly to local CRM database file
+    // Preserve budget & team size in both structured fields and readable message summary
+    const teamDisplay = data.teamSize ?? data.workstationCount;
+    const summaryParts: string[] = [];
+    if (data.budget && data.budget.trim()) summaryParts.push(`Budget: ${data.budget.trim()}`);
+    if (teamDisplay) summaryParts.push(`Équipe: ${teamDisplay} pers.`);
+    const enrichedMessage =
+      summaryParts.length > 0 && !(data.message || "").includes("Budget:")
+        ? `[${summaryParts.join(" · ")}]${data.message ? `\n${data.message}` : ""}`
+        : data.message || "";
+
+    // 1. Persist directly to local database file
     const savedLead = addLead({
       name: data.name,
       email: data.email,
       phone: data.phone,
       company: data.company || "",
       type: data.type,
+      budget: data.budget?.trim() || undefined,
+      teamSize: teamDisplay,
       officeSize: data.officeSize,
-      workstationCount: data.workstationCount,
+      workstationCount:
+        typeof data.workstationCount === "number"
+          ? data.workstationCount
+          : typeof data.teamSize === "number"
+          ? data.teamSize
+          : undefined,
       openSpacePlan: data.openSpacePlan,
       date: data.date,
       timeSlot: data.timeSlot,
@@ -68,8 +87,8 @@ export async function POST(request: Request) {
       visitRequested: data.visitRequested ?? true,
       source: sourceLabel,
       status: "new",
-      priority: data.type === "private-office" ? "urgent" : "high",
-      message: data.message
+      priority: data.type === "private-office" || data.type === "entire-building" ? "urgent" : "high",
+      message: enrichedMessage
     });
 
     // 2. Synchronize to OVH MySQL Database Bridge

@@ -68,21 +68,13 @@ export default function LocationMap({ language }: LocationMapProps) {
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
-                href="https://maps.google.com/?q=48+Rue+Calve+33000+Bordeaux"
+                href="https://maps.google.com/?q=Place+Tourny+33000+Bordeaux"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-calve-charcoal hover:bg-calve-slate text-white text-xs font-bold tracking-wider uppercase transition-all shadow-xs cursor-pointer"
               >
                 <span>{t.ctaDirections}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-
-              <a
-                href="tel:+33695577033"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-calve-stone text-calve-charcoal border border-calve-border text-xs font-semibold tracking-wider uppercase transition-all shadow-2xs cursor-pointer"
-              >
-                <Phone className="w-3.5 h-3.5 text-calve-slate" />
-                <span>+33 6 95 57 70 33</span>
               </a>
             </div>
           </div>
@@ -111,7 +103,7 @@ export default function LocationMap({ language }: LocationMapProps) {
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-calve-border shadow-xs text-xs font-semibold text-calve-charcoal">
                 <span className="w-2 h-2 rounded-full bg-calve-slate" />
-                <span>Bordeaux Fondaudège · 48 Rue Calvé</span>
+                <span>Bordeaux Centre · Quartier Tourny</span>
               </div>
             </div>
 
@@ -128,10 +120,10 @@ export default function LocationMap({ language }: LocationMapProps) {
                 </span>
                 <span className="text-[11px] text-calve-slate font-medium block">
                   {language === "en"
-                    ? "9 private on-site parking spots"
+                    ? "Private Offices · 30 Open-Space Desks · Gym"
                     : language === "es"
-                      ? "9 plazas de parking privadas en el patio"
-                      : "9 Places de parking privatives sur site"}
+                      ? "Oficinas · 30 Puestos Open Space · Gimnasio"
+                      : "Bureaux Privatifs · 30 Postes · Sport & Chill"}
                 </span>
               </div>
             </div>
@@ -141,21 +133,21 @@ export default function LocationMap({ language }: LocationMapProps) {
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-calve-muted block">
                   {language === "en"
-                    ? "Nearest transit stop"
+                    ? "Nearest transit stops"
                     : language === "es"
-                      ? "Parada más cercana"
-                      : "Arrêt le plus proche"}
+                      ? "Paradas más cercanas"
+                      : "Stations les plus proches"}
                 </span>
                 <span className="text-xs font-semibold text-calve-charcoal">
                   {language === "en"
-                    ? "Tram D · Fondaudège Muséum (3 min walk)"
+                    ? "Tram B, C & D · Quinconces / Grand Théâtre"
                     : language === "es"
-                      ? "Tranvía D · Fondaudège Muséum (3 min a pie)"
-                      : "Tram D · Fondaudège Muséum (3 min à pied)"}
+                      ? "Tranvía B, C & D · Quinconces / Grand Théâtre"
+                      : "Tram B, C & D · Quinconces / Grand Théâtre"}
                 </span>
               </div>
               <a
-                href="https://maps.google.com/?q=48+Rue+Calve+33000+Bordeaux"
+                href="https://maps.google.com/?q=Place+Tourny+33000+Bordeaux"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-medium text-calve-slate hover:underline shrink-0"
