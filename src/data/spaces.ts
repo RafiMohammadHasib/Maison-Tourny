@@ -179,9 +179,9 @@ export const SPACES: SpaceItem[] = [
       es: "A medida"
     },
     capacity: {
-      fr: "4 postes",
-      en: "4 workstations",
-      es: "4 puestos"
+      fr: "3 postes",
+      en: "3 workstations",
+      es: "3 puestos"
     },
     pricing: {
       onRequest: true,
@@ -666,9 +666,9 @@ export const SPACES: SpaceItem[] = [
       es: "Suite con encanto"
     },
     capacity: {
-      fr: "4 postes",
-      en: "4 workstations",
-      es: "4 puestos"
+      fr: "6 postes",
+      en: "6 workstations",
+      es: "6 puestos"
     },
     pricing: {
       onRequest: true,
@@ -700,36 +700,36 @@ export const SPACES: SpaceItem[] = [
       },
       badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
     },
-    image: "/images/tourny/private-offices/office-le-guepard.png",
+    image: "/images/tourny/private-offices/office-le-guepard.jpg",
     features: {
       fr: [
-        "4 postes ergonomiques avec rangements individuels",
-        "Palette chaleureuse XVIIIe, boiseries bordeaux & luminaires laiton",
+        "6 postes spacieux autour d'une grande table en chêne",
+        "Panneaux acoustiques muraux, buffet de rangement & éclairage design",
         "Accès libre aux 3 cuisines, espaces chill & salle de sport",
-        "Grande porte-fenêtre vitrée, fibre dédiée & accès 24/7"
+        "Grande fenêtre sur cour/balcon, fibre dédiée & accès 24/7"
       ],
       en: [
-        "4 ergonomic workstations with private drawer storage",
-        "Warm 18th-century tones, heritage trim & brass pendant",
+        "6 spacious workstations around a collaborative oak desk",
+        "Wall acoustic panels, credenza storage & designer pendant",
         "Full access to 3 kitchens, chill lounge & gym",
         "Full-height French window, fiber internet & 24/7 entry"
       ],
       es: [
-        "4 puestos ergonómicos con cajoneras individuales",
-        "Tonos cálidos históricos, carpintería y luminaria de latón",
+        "6 amplios puestos en gran mesa de roble",
+        "Paneles acústicos, mueble de almacenaje y luminaria de diseño",
         "Acceso total a las 3 cocinas, salón chill y gimnasio",
         "Gran ventanal, fibra óptica dedicada y acceso 24/7"
       ]
     },
     highlight: {
-      fr: "Bureau privatif raffiné de 4 postes aux teintes chaudes, idéal pour recevoir et travailler au calme.",
-      en: "Warm-toned 4-desk heritage suite offering timeless Bordeaux proportions and refined finishes.",
-      es: "Elegante despacho de 4 puestos con decoración cálida y proporciones señoriales."
+      fr: "Bureau privatif raffiné de 6 postes aux teintes chaudes avec traitement acoustique et lumière naturelle.",
+      en: "Warm-toned 6-desk heritage suite featuring acoustic wall panels and tall Bordeaux window light.",
+      es: "Elegante despacho de 6 puestos con paneles acústicos y gran luz natural."
     },
     description: {
-      fr: "Une suite privative clé en main pour 4 collaborateurs, baignée de lumière et connectée à tous les services de Maison Tourny.",
-      en: "A turnkey 4-desk private suite combining architectural warmth, acoustic comfort, and full access to shared spaces.",
-      es: "Suite privada llave en mano para 4 personas con todos los servicios de Maison Tourny incluidos."
+      fr: "Une suite privative clé en main pour 6 collaborateurs, baignée de lumière et connectée à tous les services de Maison Tourny.",
+      en: "A turnkey 6-desk private suite combining architectural warmth, acoustic comfort, and full access to shared spaces.",
+      es: "Suite privada llave en mano para 6 personas con todos los servicios de Maison Tourny incluidos."
     }
   },
   {

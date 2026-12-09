@@ -66,9 +66,9 @@ const PHOTO_LIBRARY = [
     enLabel: "Private Office - Fenêtre sur Cour (4 desks)"
   },
   {
-    url: "/images/tourny/private-offices/office-le-guepard.png",
-    label: "Bureau Privatif - Le Guépard (4 postes)",
-    enLabel: "Private Office - Le Guépard (4 desks)"
+    url: "/images/tourny/private-offices/office-le-guepard.jpg",
+    label: "Bureau Privatif - Le Guépard (6 postes)",
+    enLabel: "Private Office - Le Guépard (6 desks)"
   },
   {
     url: "/images/tourny/private-offices/office-un-singe-en-hiver.png",
