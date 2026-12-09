@@ -27,16 +27,16 @@ const MODAL_STRINGS = {
         sub: "Tarif sur demande selon vos besoins"
       },
       "open-space": {
-        title: "L'Open Space (30 postes)",
-        sub: "Dès 199€ HT/mois · Pass 10€ / 20€"
+        title: "L'Open Space (30+ postes)",
+        sub: "250€ HT/mois · Pass 10€ / 20€ / 180€"
       },
       "meeting-room": {
-        title: "Les Salles de Réunion",
-        sub: "Petites (120€/200€) · Grande (150€/220€)"
+        title: "Les Salles de Réunion (4 salles)",
+        sub: "Dès 35€ HT/h · 120€–380€ HT"
       },
       "entire-building": {
         title: "Tout l'immeuble",
-        sub: "Bureaux, espaces chill, cuisines & sport"
+        sub: "15 bureaux, open spaces, 3 cuisines & sport"
       }
     },
     budgetLabel: "Mon budget",
@@ -67,15 +67,15 @@ const MODAL_STRINGS = {
       },
       "open-space": {
         title: "The Open-Plan Office",
-        sub: "30 desks · From €199/mo or €10/€20 pass"
+        sub: "30+ desks · €250/mo or €10/€20/€180 pass"
       },
       "meeting-room": {
-        title: "The Meeting Rooms",
-        sub: "Small (€120/€200) · Large (€150/€220)"
+        title: "The Meeting Rooms (4 suites)",
+        sub: "From €35/hr · €120–€380 excl. VAT"
       },
       "entire-building": {
         title: "The Entire Building",
-        sub: "Offices, open space, kitchens, chill & gym"
+        sub: "15 offices, open spaces, 3 kitchens & gym"
       }
     },
     budgetLabel: "My budget",
@@ -105,16 +105,16 @@ const MODAL_STRINGS = {
         sub: "Precio personalizado bajo consulta"
       },
       "open-space": {
-        title: "El Open Space (30 puestos)",
-        sub: "Desde 199€/mes · Pase 10€ / 20€"
+        title: "El Open Space (30+ puestos)",
+        sub: "250€/mes · Pase 10€ / 20€ / 180€"
       },
       "meeting-room": {
-        title: "Las Salas de Reuniones",
-        sub: "Medianas (120€/200€) · Grande (150€/220€)"
+        title: "Las Salas de Reuniones (4 salas)",
+        sub: "Desde 35€/h · 120€–380€"
       },
       "entire-building": {
         title: "Todo el Edificio",
-        sub: "Oficinas, open space, cocinas, chill y gimnasio"
+        sub: "15 oficinas, open spaces, 3 cocinas y gimnasio"
       }
     },
     budgetLabel: "Mi presupuesto",

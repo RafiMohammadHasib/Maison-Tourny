@@ -18,7 +18,7 @@ const jakartaSans = Plus_Jakarta_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#a5aed7",
+  themeColor: "#a5aed6",
   width: "device-width",
   initialScale: 1
 };
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo.metaTitle || "Maison Tourny — Bureaux Privatifs, Coworking & Salle de Sport à Bordeaux";
   const description =
     seo.metaDescription ||
-    "Maison Tourny : bureaux privatifs sur mesure, 30 postes open space (dès 199€ HT/mois), 3 salles de réunion, cuisines, espaces chill et salle de sport au cœur de Bordeaux Tourny.";
+    "Maison Tourny : 15 bureaux privatifs sur mesure, 2 open spaces (30+ postes à 250€ HT/mois), 4 salles de réunion (dès 35€ HT/h), 3 cuisines, espaces chill et salle de sport au 30 Allées de Tourny à Bordeaux.";
 
   const rawKeywords =
     seo.metaKeywords ||

@@ -469,10 +469,10 @@ export default function PipelinePage() {
       return language === "fr" ? "Sur devis" : "On Request";
     }
     if (lead.type === "open-space") {
-      return lead.openSpacePlan === "fixe" ? "199€ – 250€ HT" : "10€ – 20€ HT";
+      return lead.openSpacePlan === "fixe" ? "250€ HT/mois" : "10€ / 20€ / 180€ HT";
     }
     if (lead.type === "meeting-room") {
-      return lead.timeSlot === "full-day" ? "200€ – 220€ HT" : "120€ – 150€ HT";
+      return lead.timeSlot === "full-day" ? "200€ – 380€ HT" : "35€–70€/h · 120€–220€";
     }
     return language === "fr" ? "Sur devis" : "On Request";
   };
@@ -949,7 +949,7 @@ export default function PipelinePage() {
                       title={stage.label}
                       className={`flex-1 min-w-[78px] py-2 px-2 rounded-xl text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         isCurrent
-                          ? "bg-calve-charcoal text-white shadow-xs font-bold"
+                          ? "bg-calve-slate text-white shadow-xs font-bold"
                           : isPast
                           ? "bg-white/80 text-calve-charcoal hover:bg-white hover:shadow-2xs font-semibold"
                           : "text-stone-400 hover:text-stone-700 hover:bg-white/50 font-medium"
@@ -1338,7 +1338,7 @@ export default function PipelinePage() {
                     type="text"
                     value={createForm.officeSize}
                     onChange={(e) => setCreateForm({ ...createForm, officeSize: e.target.value })}
-                    placeholder={language === "fr" ? "Suite Bleu Nuit / Sur mesure" : "Deep Navy Suite / Tailored"}
+                    placeholder={language === "fr" ? "Rivière Sans Retour / Casablanca" : "Rivière Sans Retour / Casablanca"}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-calve-border focus:border-calve-slate"
                   />
                 </div>

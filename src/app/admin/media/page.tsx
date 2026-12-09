@@ -255,7 +255,7 @@ export default function MediaLibraryPage() {
               <div className="flex items-center gap-3 pt-2">
                 <button
                   onClick={() => handleCopy(selectedAsset.path)}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-calve-charcoal hover:bg-calve-slate text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {copiedPath === selectedAsset.path ? (
                     <>

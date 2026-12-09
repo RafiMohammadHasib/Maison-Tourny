@@ -26,14 +26,14 @@ export default function CMSPage() {
   const [heroBadge, setHeroBadge] = useState("Coworking & Bureaux Privatifs · Bordeaux Tourny");
   const [heroBadgeEn, setHeroBadgeEn] = useState("High-end Coworking & Private Offices · Bordeaux Tourny");
   const [heroDesc, setHeroDesc] = useState(
-    "Un hôtel particulier d'exception alliant bureaux privatifs sur mesure, 30 postes open space, 3 salles de réunion et espaces de vie partagés avec salle de sport."
+    "Un sublime bâtiment du XVIIIe siècle de 900 m² composé de 15 bureaux privatifs, 2 open spaces, 4 salles de réunion, 3 cuisines et salle de sport."
   );
   const [heroDescEn, setHeroDescEn] = useState(
-    "An iconic Bordeaux building combining bespoke private offices, 30 open-space desks, 3 meeting rooms, and shared kitchens, chill-out lounges & a private gym."
+    "A magnificent 18th-century, 900 sqm building featuring 15 private offices, 2 open spaces, 4 meeting rooms, 3 kitchens, and a private gym."
   );
   const [office17Price, setOffice17Price] = useState("Sur devis");
-  const [office25Price, setOffice25Price] = useState("Sur devis");
-  const [openSpacePrice, setOpenSpacePrice] = useState("199€ / 250€ HT");
+  const [office25Price, setOffice25Price] = useState("À partir de 35€ HT/h · 120€–380€");
+  const [openSpacePrice, setOpenSpacePrice] = useState("250€ HT/mois · Pass 10€ / 20€ / 180€");
   const [spaceSummary, setSpaceSummary] = useState<{
     totalSpaces: number;
     privateOffices: number;
@@ -251,12 +251,12 @@ export default function CMSPage() {
                 id="cms-office25Price"
                 name="office25Price"
                 type="text"
-                value={isEnglish && office25Price === "Sur devis" ? "€120 / €220 excl. VAT" : office25Price}
+                value={isEnglish && office25Price.includes("35€") ? "From €35 excl. VAT/hr · €120–€380" : office25Price}
                 onChange={(e) => setOffice25Price(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs font-bold text-calve-charcoal"
               />
               <span className="text-[10px] text-calve-muted mt-1 block">
-                {isEnglish ? "Small €120/€200 · Large €150/€220 (Tydeck)" : "Petites 120€/200€ · Grande 150€/220€ (Tydeck)"}
+                {isEnglish ? "From €35/hr · €120–€220 ½-day · €200–€380 day" : "Dès 35€/h · 120€–220€ ½j · 200€–380€ jour"}
               </span>
             </div>
 
@@ -268,12 +268,12 @@ export default function CMSPage() {
                 id="cms-openSpacePrice"
                 name="openSpacePrice"
                 type="text"
-                value={isEnglish && openSpacePrice === "199€ / 250€ HT" ? "€199 / €250 excl. VAT" : openSpacePrice}
+                value={isEnglish && openSpacePrice === "250€ HT/mois · Pass 10€ / 20€ / 180€" ? "€250 excl. VAT/mo · €10 / €20 / €180 pass" : openSpacePrice}
                 onChange={(e) => setOpenSpacePrice(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs font-bold text-calve-charcoal"
               />
               <span className="text-[10px] text-calve-muted mt-1 block">
-                {isEnglish ? "First 10 at €199 · Pass €10 / €20" : "10 premiers à 199€ · Pass 10€ / 20€"}
+                {isEnglish ? "€250/mo · €10 ½-day · €20 day · €180 (10 days)" : "250€/mois · 10€ ½j · 20€ jour · 180€ (10j)"}
               </span>
             </div>
           </div>

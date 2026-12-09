@@ -53,12 +53,12 @@ export default function Hero({ language, onOpenEnquiry, cmsContent }: HeroProps)
       }
     },
     {
-      id: "boardroom",
-      image: "/images/tourny/meeting-rooms/meeting-room-large.png",
+      id: "lounge",
+      image: "/images/tourny/shared/chill-lounge-1.png",
       alt: {
-        fr: "Maison Tourny - Grande Salle de Réunion Table en Bois",
-        en: "Maison Tourny - Large Wooden-Table Meeting Room",
-        es: "Maison Tourny - Gran Sala de Reuniones"
+        fr: "Maison Tourny - Salon Lounge & Espaces de Vie",
+        en: "Maison Tourny - Sunlit Chill-Out Lounge & Suites",
+        es: "Maison Tourny - Salón Lounge Luminoso"
       }
     }
   ];
@@ -84,7 +84,7 @@ export default function Hero({ language, onOpenEnquiry, cmsContent }: HeroProps)
   return (
     <section className="relative pt-28 pb-12 sm:pt-36 sm:pb-20 overflow-hidden bg-gradient-to-b from-calve-stone/30 via-calve-cream to-white">
       {/* Background Subtle Architectural Grid */}
-      <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[radial-gradient(#181b2e_1px,transparent_1px)] [background-size:24px_24px]" />
+      <div className="absolute inset-0 opacity-[0.04] pointer-events-none bg-[radial-gradient(#a5aed6_1px,transparent_1px)] [background-size:24px_24px]" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Top Heritage Overline: Quiet Editorial Typography */}
@@ -102,12 +102,21 @@ export default function Hero({ language, onOpenEnquiry, cmsContent }: HeroProps)
           </span>
         </div>
 
-        {/* Authentic Brand Wordmark in Center */}
+        {/* Authentic Brand Wordmark in Center (#A5AED6 · Meizola Black Semi Condensed) */}
         <div className="text-center space-y-3 mb-8" data-reveal="fade-up">
-          <div className="flex flex-col items-center justify-center font-extrabold tracking-tighter lowercase leading-[0.82] text-5xl sm:text-7xl md:text-8xl lg:text-9xl selection:bg-calve-slate selection:text-white">
-            <span className="text-calve-slate">maison</span>
-            <span className="text-calve-slate">tourny</span>
-          </div>
+          <h1
+            className="flex flex-col items-center justify-center"
+            style={{ fontFamily: '"Meizola Black Semi Condensed", "Meizola", var(--font-sans), sans-serif' }}
+          >
+            <img
+              src="/images/brand/maison-tourny-wordmark.png"
+              alt="maison tourny"
+              width={931}
+              height={537}
+              fetchPriority="high"
+              className="w-[240px] sm:w-[320px] md:w-[390px] lg:w-[440px] h-auto mx-auto select-none pointer-events-none"
+            />
+          </h1>
 
           <div className="flex items-center justify-center gap-1.5 text-xs text-calve-muted font-medium pt-2">
             <MapPin className="w-3.5 h-3.5 text-calve-slate/80 shrink-0" strokeWidth={1.5} />
@@ -132,7 +141,7 @@ export default function Hero({ language, onOpenEnquiry, cmsContent }: HeroProps)
             <button
               type="button"
               onClick={() => onOpenEnquiry("office", "Book a Private Tour (Hero)")}
-              className="flex items-center gap-2 px-8 py-3.5 rounded-full bg-calve-charcoal hover:bg-calve-slate text-white font-medium text-xs tracking-wider uppercase transition-[background-color,box-shadow,transform] duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+              className="flex items-center gap-2 px-8 py-3.5 rounded-full bg-calve-slate hover:bg-calve-slate-dark text-white font-medium text-xs tracking-wider uppercase transition-[background-color,box-shadow,transform] duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>{t.ctaVisit}</span>
@@ -153,10 +162,10 @@ export default function Hero({ language, onOpenEnquiry, cmsContent }: HeroProps)
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block shrink-0" />
             <span>
               {language === "en"
-                ? "Private Offices · 30 Open-Space Desks · 3 Meeting Rooms · Shared Kitchens, Chill & Gym"
+                ? "15 Private Offices · 2 Open Spaces (30+ desks) · 4 Meeting Rooms · 3 Kitchens & Gym"
                 : language === "es"
-                  ? "Oficinas Privadas · 30 Puestos Open Space · 3 Salas de Reunión · Cocinas, Chill & Gimnasio"
-                  : "Bureaux Privatifs · 30 Postes Open Space · 3 Salles de Réunion · Cuisines, Chill & Sport"}
+                  ? "15 Oficinas Privadas · 2 Open Spaces (30+ puestos) · 4 Salas de Reunión · 3 Cocinas & Gimnasio"
+                  : "15 Bureaux Privatifs · 2 Open Spaces (30+ postes) · 4 Salles de Réunion · 3 Cuisines & Salle de Sport"}
             </span>
           </div>
         </div>
@@ -185,21 +194,29 @@ export default function Hero({ language, onOpenEnquiry, cmsContent }: HeroProps)
         </div>
 
         {/* Clean Key Stats Grid with Concentric Corners and Tabular Numerals */}
-        <div data-reveal="stagger" className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+        <div data-reveal="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8 items-stretch">
           {BUILDING_STATS.map((stat, idx) => (
             <div
               key={idx}
-              className="p-5 rounded-2xl bg-white border border-calve-border/80 shadow-2xs text-center space-y-1 hover:border-calve-slate/40 transition-[border-color,box-shadow] duration-200 ring-1 ring-black/5"
+              className="p-5 rounded-2xl bg-white border border-calve-border/80 shadow-2xs text-center flex flex-col justify-start space-y-1.5 hover:border-calve-slate/40 transition-[border-color,box-shadow] duration-200 ring-1 ring-black/5 h-full"
             >
-              <div className="text-3xl font-bold tracking-tight text-calve-charcoal tabular-nums">
+              <div className="text-3xl font-bold tracking-tight text-calve-slate tabular-nums">
                 {stat.number}
                 {stat.unit && <span className="text-lg font-medium ml-0.5 text-calve-slate">{stat.unit}</span>}
               </div>
-              <div className="text-xs font-semibold text-calve-slate">
+              <div className="text-xs font-bold text-calve-slate">
                 {stat.label[language]}
               </div>
-              <div className="text-[11px] text-calve-muted font-normal">
-                {stat.detail[language]}
+              <div className="text-[11px] text-calve-muted font-normal leading-relaxed space-y-0.5 pt-0.5">
+                {stat.details ? (
+                  stat.details[language].map((line, lIdx) => (
+                    <span key={lIdx} className="block">
+                      {line}
+                    </span>
+                  ))
+                ) : (
+                  <span className="block">{stat.detail[language]}</span>
+                )}
               </div>
             </div>
           ))}

@@ -382,7 +382,7 @@ export default function AdminLoginPage() {
 
         {/* Bottom Minimal Watermark */}
         <div className="text-center text-[10px] text-slate-400 uppercase tracking-widest">
-          MAISON TOURNY · QUARTIER TOURNY, 33000 BORDEAUX
+          MAISON TOURNY · 30 ALLÉES DE TOURNY, 33000 BORDEAUX
         </div>
       </div>
     </div>

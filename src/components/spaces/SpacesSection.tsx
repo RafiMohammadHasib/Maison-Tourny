@@ -54,7 +54,9 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
     };
   }, []);
 
-  const filteredSpaces = spaces.filter((space) => {
+  const visibleSpaces = spaces.filter((s) => !s.hiddenOnWebsite);
+
+  const filteredSpaces = visibleSpaces.filter((space) => {
     if (filter === "all") return true;
     return space.category === filter;
   });
@@ -104,11 +106,11 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
   };
 
   const filterTabs = [
-    { id: "all", label: t.filterAll, count: spaces.length },
-    { id: "private-office", label: t.filterOffices, count: spaces.filter((s) => s.category === "private-office").length },
-    { id: "open-space", label: t.filterOpenSpace, count: spaces.filter((s) => s.category === "open-space").length },
-    { id: "meeting-room", label: t.filterMeeting, count: spaces.filter((s) => s.category === "meeting-room").length },
-    { id: "common-areas", label: t.filterCommon, count: spaces.filter((s) => s.category === "common-areas").length },
+    { id: "all", label: t.filterAll, count: visibleSpaces.length },
+    { id: "private-office", label: t.filterOffices, count: visibleSpaces.filter((s) => s.category === "private-office").length },
+    { id: "open-space", label: t.filterOpenSpace, count: visibleSpaces.filter((s) => s.category === "open-space").length },
+    { id: "meeting-room", label: t.filterMeeting, count: visibleSpaces.filter((s) => s.category === "meeting-room").length },
+    { id: "common-areas", label: t.filterCommon, count: visibleSpaces.filter((s) => s.category === "common-areas").length },
   ];
 
   return (
@@ -144,7 +146,7 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                 aria-label={language === "en" ? "Grid View" : "Vue Grille"}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-calve-charcoal text-white shadow-xs"
+                    ? "bg-calve-slate text-white shadow-xs"
                     : "text-calve-muted hover:text-calve-charcoal"
                 }`}
               >
@@ -157,7 +159,7 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                 aria-label={language === "en" ? "Focus View" : "Vue Focus"}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
                   viewMode === "focus"
-                    ? "bg-calve-charcoal text-white shadow-xs"
+                    ? "bg-calve-slate text-white shadow-xs"
                     : "text-calve-muted hover:text-calve-charcoal"
                 }`}
               >
@@ -180,7 +182,7 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                 onClick={() => setFilter(tab.id as any)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold tracking-wider transition-all cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? "bg-calve-charcoal text-white shadow-xs"
+                    ? "bg-calve-slate text-white shadow-xs"
                     : "bg-white hover:bg-calve-stone/60 text-calve-charcoal/80 hover:text-calve-charcoal border border-calve-border/80"
                 }`}
               >
@@ -252,50 +254,50 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                   <div className="space-y-3">
                     {/* Eyebrow & Capacity */}
                     <div className="flex items-center justify-between gap-2 border-b border-calve-border/60 pb-2">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-calve-slate">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-calve-charcoal bg-calve-slate/20 border border-calve-slate/40 px-2 py-0.5 rounded-md shrink-0">
                         {getCategoryLabel(space.category)}
                       </span>
-                      <span className="text-[11px] font-medium text-calve-muted">
+                      <span className="text-[11px] font-semibold text-calve-muted text-right leading-snug">
                         {space.capacity[language]}
                       </span>
                     </div>
 
                     {/* Room Title */}
                     <div>
-                      <h3 className="text-lg sm:text-xl font-extrabold text-calve-charcoal tracking-tight group-hover:text-calve-slate transition-colors leading-snug">
+                      <h3 className="text-lg sm:text-xl font-extrabold text-calve-charcoal tracking-tight group-hover:text-calve-slate-dark transition-colors leading-snug">
                         {space.name[language]}
                       </h3>
-                      <p className="text-xs text-calve-muted mt-1 leading-relaxed line-clamp-2 min-h-[2.5rem]">
+                      <p className="text-xs text-calve-muted mt-1.5 leading-relaxed">
                         {space.description[language]}
                       </p>
                     </div>
 
                     {/* Architectural Specifications Grid */}
-                    <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-calve-cream/40 border border-calve-border/70 text-[11px]">
-                      <div>
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-calve-slate mb-0.5">
+                    <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-calve-cream/40 border border-calve-border/70 text-[11px]">
+                      <div className="min-w-0">
+                        <span className="block text-[9px] font-bold uppercase tracking-wider text-calve-muted mb-0.5">
                           {t.specsLabels?.surface || "Superficie"}
                         </span>
-                        <span className="font-bold text-calve-charcoal">
+                        <span className="font-bold text-calve-charcoal block leading-snug">
                           {space.area?.[language] || getCategoryLabel(space.category)}
                         </span>
                       </div>
-                      <div>
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-calve-slate mb-0.5">
+                      <div className="min-w-0">
+                        <span className="block text-[9px] font-bold uppercase tracking-wider text-calve-muted mb-0.5">
                           {t.specsLabels?.capacity || "Capacité"}
                         </span>
-                        <span className="font-bold text-calve-charcoal truncate block">
+                        <span className="font-bold text-calve-charcoal block leading-snug">
                           {space.capacity[language]}
                         </span>
                       </div>
                     </div>
 
-                    {/* Curated Inclusions (Top 3 items) */}
+                    {/* Curated Inclusions (Top 3 items - full text, never clipped) */}
                     <div className="space-y-1.5 pt-0.5">
                       {space.features[language].slice(0, 3).map((feat, fIdx) => (
-                        <div key={fIdx} className="flex items-start gap-2 text-[11px] text-calve-charcoal/85">
-                          <span className="w-1.5 h-1.5 rounded-full bg-calve-slate/60 shrink-0 mt-1.5" />
-                          <span className="line-clamp-1">{feat}</span>
+                        <div key={fIdx} className="flex items-start gap-2 text-[11px] text-calve-charcoal/85 leading-snug">
+                          <span className="w-1.5 h-1.5 rounded-full bg-calve-slate shrink-0 mt-1.5" />
+                          <span>{feat}</span>
                         </div>
                       ))}
                     </div>
@@ -310,30 +312,37 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                             {language === "fr" ? "Tarif sur demande" : language === "es" ? "Precio a consultar" : "Price on request"}
                           </span>
                         </div>
-                        <span className="block text-[11px] text-calve-muted font-medium mt-0.5 truncate">
+                        <span className="block text-[11px] text-calve-muted font-medium mt-0.5 leading-snug">
                           {language === "fr" ? "Tarification personnalisée sur visite" : language === "es" ? "Presupuesto a medida según necesidades" : "Tailored quote after viewing"}
                         </span>
                       </div>
                     ) : (
                       <div>
-                        <div className="flex items-baseline gap-2 whitespace-nowrap">
-                          <span className="text-lg sm:text-xl font-extrabold text-calve-charcoal tracking-tight tabular-nums">
-                            {space.pricing.amount[language]}
-                          </span>
-                          {space.pricing.tax[language] && (
-                            <span className="text-[10px] font-bold text-calve-slate uppercase tracking-wider px-1.5 py-0.5 rounded bg-calve-stone/70">
-                              {space.pricing.tax[language]}
+                        <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                          <div className="flex items-baseline gap-2 whitespace-nowrap">
+                            <span className="text-lg sm:text-xl font-extrabold text-calve-charcoal tracking-tight tabular-nums">
+                              {space.pricing.amount[language]}
+                            </span>
+                            {space.pricing.tax[language] && (
+                              <span className="text-[10px] font-bold text-calve-charcoal uppercase tracking-wider px-1.5 py-0.5 rounded bg-calve-slate/20 border border-calve-slate/40">
+                                {space.pricing.tax[language]}
+                              </span>
+                            )}
+                          </div>
+                          {space.pricing.hourlyRate?.[language] && (
+                            <span className="text-[11px] font-extrabold text-calve-charcoal bg-calve-slate/25 border border-calve-slate/60 px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-2xs">
+                              {space.pricing.hourlyRate[language]}
                             </span>
                           )}
                         </div>
-                        <span className="block text-[11px] text-calve-muted font-medium mt-0.5 truncate">
+                        <span className="block text-[11px] text-calve-muted font-medium mt-1 leading-snug">
                           {space.pricing.period[language]}
                           {space.pricing.note?.[language] ? ` · ${space.pricing.note[language]}` : ""}
                         </span>
                       </div>
                     )}
 
-                    <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex flex-col gap-2">
                       {space.bookingMode === "tydeck-and-visit" && (
                         (() => {
                           const tydeckHref =
@@ -347,10 +356,10 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                                 href={tydeckHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 py-2.5 sm:py-3 px-3 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-[11px] font-bold tracking-[0.08em] uppercase transition-[background-color,transform] duration-150 shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-[0.98]"
+                                className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-[11px] font-bold tracking-[0.08em] uppercase transition-[background-color,transform] duration-150 shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
                               >
                                 <span>{language === "fr" ? "Réserver (Tydeck)" : language === "es" ? "Reservar (Tydeck)" : "Book (Tydeck)"}</span>
-                                <ExternalLink className="w-3.5 h-3.5" />
+                                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                               </a>
                             );
                           }
@@ -358,11 +367,11 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                             <button
                               type="button"
                               onClick={() => onOpenEnquiry(space.id, `Tydeck Pending: ${space.name[language]}`)}
-                              className="flex-1 py-2.5 sm:py-3 px-3.5 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-[11px] font-bold tracking-[0.1em] uppercase transition-[background-color,transform] duration-150 shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
+                              className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-[11px] font-bold tracking-[0.08em] uppercase transition-[background-color,transform] duration-150 shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
                               title={language === "fr" ? "Lien Tydeck bientôt disponible" : "Tydeck booking link coming soon"}
                             >
                               <span>{language === "fr" ? "Tydeck" : "Book (Tydeck)"}</span>
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                             </button>
                           );
                         })()
@@ -371,15 +380,15 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                       <button
                         type="button"
                         onClick={() => onOpenEnquiry(space.id, `Spaces Book a Visit: ${space.name[language]}`)}
-                        className={`flex-1 py-2.5 sm:py-3 px-3.5 rounded-xl text-[11px] font-bold tracking-[0.1em] uppercase transition-[background-color,transform] duration-150 shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap group/btn cursor-pointer active:scale-[0.98] ${
+                        className={`w-full py-2.5 sm:py-3 px-4 rounded-xl text-[11px] font-bold tracking-[0.08em] uppercase transition-[background-color,transform] duration-150 shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 group/btn cursor-pointer active:scale-[0.98] ${
                           space.bookingMode === "tydeck-and-visit"
-                            ? "bg-white hover:bg-calve-stone text-calve-charcoal border border-calve-border"
-                            : "bg-calve-charcoal hover:bg-calve-slate text-white"
+                            ? "bg-white hover:bg-calve-stone text-calve-charcoal border border-calve-slate/60"
+                            : "bg-calve-slate hover:bg-calve-slate-dark text-white"
                         }`}
                       >
-                        <Calendar className="w-3.5 h-3.5" />
+                        <Calendar className="w-3.5 h-3.5 shrink-0" />
                         <span>{t.ctaEnquire}</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover/btn:translate-x-0.5 transition-transform" />
                       </button>
                     </div>
                   </div>
@@ -519,13 +528,18 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                             : activeSpace.pricing.amount[language]}
                         </span>
                         {!activeSpace.pricing.onRequest && activeSpace.pricing.tax[language] && (
-                          <span className="text-xs font-bold text-calve-slate uppercase whitespace-nowrap">
+                          <span className="text-xs font-bold text-calve-charcoal bg-calve-slate/20 border border-calve-slate/40 px-2 py-0.5 rounded uppercase whitespace-nowrap">
                             {activeSpace.pricing.tax[language]}
                           </span>
                         )}
                         {!activeSpace.pricing.onRequest && (
                           <span className="text-xs text-calve-muted font-medium whitespace-nowrap">
                             · {activeSpace.pricing.period[language]}
+                          </span>
+                        )}
+                        {!activeSpace.pricing.onRequest && activeSpace.pricing.hourlyRate?.[language] && (
+                          <span className="text-xs font-extrabold text-calve-charcoal bg-calve-slate/25 border border-calve-slate/60 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                            {activeSpace.pricing.hourlyRate[language]}
                           </span>
                         )}
                       </div>
@@ -561,7 +575,7 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
                   <button
                     type="button"
                     onClick={() => onOpenEnquiry(activeSpace.id, `Spaces: ${activeSpace.name[language]}`)}
-                    className="w-full py-3.5 px-6 rounded-xl bg-calve-charcoal hover:bg-calve-slate text-white text-xs font-bold tracking-[0.14em] uppercase transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2 group cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-bold tracking-[0.14em] uppercase transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2 group cursor-pointer"
                   >
                     <span>
                       {activeSpace.category === "common-areas"

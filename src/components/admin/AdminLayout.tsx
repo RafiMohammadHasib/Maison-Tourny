@@ -688,7 +688,7 @@ export default function AdminLayout({
                     className="w-full px-3.5 py-2.5 rounded-xl border border-calve-border text-xs focus:border-calve-slate font-medium"
                   >
                     <option value="private-office">{language === "fr" ? "Bureau Privatif (Sur devis)" : "Private Office (On Request)"}</option>
-                    <option value="open-space">{language === "fr" ? "Open Space (30 postes · 199€/250€ ou Pass 10€/20€)" : "Open Space (30 desks · €199/€250 or €10/€20 pass)"}</option>
+                    <option value="open-space">{language === "fr" ? "Open Space (30+ postes · 250€/mois ou Pass 10€/20€/180€)" : "Open Space (30+ desks · €250/mo or €10/€20/€180 pass)"}</option>
                     <option value="meeting-room">{language === "fr" ? "Salles de Réunion (4 salles)" : "Meeting Rooms (4 suites)"}</option>
                   </select>
                 </div>

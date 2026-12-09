@@ -27,7 +27,9 @@ export default function MaisonLogo({
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
       <div
-        className="relative rounded-xl overflow-hidden shrink-0 shadow-sm border border-white/10"
+        className={`relative rounded-xl overflow-hidden shrink-0 shadow-sm border ${
+          light ? "border-white/40" : "border-white/10"
+        }`}
         style={{ width: sizeMap.badge, height: sizeMap.badge }}
       >
         <Image
@@ -39,7 +41,10 @@ export default function MaisonLogo({
           priority
         />
       </div>
-      <div className={`flex flex-col tracking-tight font-extrabold lowercase font-sans ${sizeMap.text}`}>
+      <div
+        className={`flex flex-col tracking-tight font-black lowercase ${sizeMap.text}`}
+        style={{ fontFamily: '"Meizola Black Semi Condensed", "Meizola", var(--font-sans), sans-serif' }}
+      >
         <span className={textColor}>maison</span>
         <span className={calveColor}>tourny</span>
       </div>

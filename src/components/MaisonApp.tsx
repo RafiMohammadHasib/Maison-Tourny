@@ -5,7 +5,6 @@ import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/hero/Hero";
 import BuildingShowcase from "@/components/sections/BuildingShowcase";
 import SpacesSection from "@/components/spaces/SpacesSection";
-import ComparisonSection from "@/components/sections/ComparisonSection";
 import PricingSection from "@/components/sections/PricingSection";
 import LocationMap from "@/components/sections/LocationMap";
 import Footer from "@/components/layout/Footer";
@@ -65,9 +64,6 @@ export default function MaisonApp({ initialSpaces, initialCmsContent }: MaisonAp
           onOpenEnquiry={handleOpenEnquiry}
           initialSpaces={initialSpaces}
         />
-
-        {/* Executive Comparison: Standard Coworking vs Maison Tourny */}
-        <ComparisonSection language={language} onOpenEnquiry={handleOpenEnquiry} />
 
         {/* Transparent Pricing Table */}
         <PricingSection language={language} onOpenEnquiry={handleOpenEnquiry} />

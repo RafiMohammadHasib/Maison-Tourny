@@ -62,7 +62,7 @@ export default function TenantsPage() {
     role: "Résident Partenaire",
     email: "",
     phone: "",
-    spaceAssigned: "Bureau Privatif — Suite Bleu Nuit",
+    spaceAssigned: "Bureau Privatif - Rivière Sans Retour",
     workstations: 3,
     parkingBays: "Badge RFID 24/7",
     monthlyRent: "Sur devis",
@@ -169,7 +169,7 @@ export default function TenantsPage() {
           role: "Résident Partenaire",
           email: "",
           phone: "",
-          spaceAssigned: "Bureau Privatif — Suite Bleu Nuit",
+          spaceAssigned: "Bureau Privatif - Rivière Sans Retour",
           workstations: 3,
           parkingBays: "Badge RFID 24/7",
           monthlyRent: "Sur devis",
@@ -989,7 +989,7 @@ export default function TenantsPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder={isEnglish ? "e.g. Private Office — Deep Navy Suite" : "Ex : Bureau Privatif — Suite Bleu Nuit"}
+                  placeholder={isEnglish ? "e.g. Private Office - Casablanca" : "Ex : Bureau Privatif - Casablanca"}
                   value={createForm.spaceAssigned}
                   onChange={(e) => setCreateForm({ ...createForm, spaceAssigned: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900"
@@ -1003,7 +1003,7 @@ export default function TenantsPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder={isEnglish ? "On Request (or €199 excl. VAT)" : "Sur devis (ou 199€ HT)"}
+                    placeholder={isEnglish ? "On Request (or €250 excl. VAT)" : "Sur devis (ou 250€ HT)"}
                     value={createForm.monthlyRent}
                     onChange={(e) => setCreateForm({ ...createForm, monthlyRent: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900"

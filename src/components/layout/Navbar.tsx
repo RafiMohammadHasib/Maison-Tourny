@@ -74,11 +74,14 @@ export default function Navbar({
                 priority
               />
             </div>
-            <div className="flex flex-col leading-[0.84] text-lg sm:text-xl font-extrabold tracking-tighter lowercase select-none">
-              <span className="text-calve-slate transition-colors group-hover:text-calve-charcoal">
+            <div
+              className="flex flex-col leading-[0.84] text-lg sm:text-xl font-black tracking-tight lowercase select-none"
+              style={{ fontFamily: '"Meizola Black Semi Condensed", "Meizola", var(--font-sans), sans-serif' }}
+            >
+              <span className="text-calve-slate transition-colors group-hover:text-calve-slate-dark">
                 maison
               </span>
-              <span className="text-calve-slate transition-colors group-hover:text-calve-charcoal">
+              <span className="text-calve-slate transition-colors group-hover:text-calve-slate-dark">
                 tourny
               </span>
             </div>
@@ -235,7 +238,7 @@ export default function Navbar({
                       setMobileMenuOpen(false);
                       onOpenEnquiry("office", "Mobile Menu CTA");
                     }}
-                    className="w-full py-4 px-6 rounded-2xl bg-calve-charcoal hover:bg-calve-slate text-white text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                    className="w-full py-4 px-6 rounded-2xl bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                   >
                     <span>{t.requestVisit}</span>
                     <ArrowRight className="w-4 h-4 ml-1" />
@@ -254,7 +257,7 @@ export default function Navbar({
 
             <div className="flex items-center gap-2 text-[11px] text-calve-muted pt-1">
               <MapPin className="w-3.5 h-3.5 text-calve-slate shrink-0" />
-              <span>Quartier Tourny, 33000 Bordeaux · Bureaux, Open Space & Salle de Sport</span>
+              <span>30 Allées de Tourny, 33000 Bordeaux · {language === "en" ? "Offices, Open Space & Gym" : "Bureaux, Open Space & Salle de Sport"}</span>
             </div>
                 </div>
               </div>

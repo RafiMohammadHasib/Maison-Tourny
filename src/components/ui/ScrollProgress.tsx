@@ -38,7 +38,7 @@ export default function ScrollProgress() {
         }
       `}</style>
       <div
-        className={`h-full bg-gradient-to-r from-calve-slate via-[#a5aed7] to-[#737cc2] shadow-[0_0_10px_rgba(165,174,215,0.65)] ${
+        className={`h-full bg-gradient-to-r from-[#a5aed6] via-[#c7cde9] to-[#8b95c6] shadow-[0_0_10px_rgba(165,174,214,0.65)] ${
           supportsScrollTimeline ? "mc-scroll-indicator w-full" : "transition-all duration-75 ease-out"
         }`}
         style={supportsScrollTimeline ? undefined : { width: `${progress}%` }}

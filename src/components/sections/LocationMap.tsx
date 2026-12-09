@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
-import { MapPin, Navigation, Train, Car, Bike, ExternalLink, Phone } from "lucide-react";
+import { MapPin, Navigation, Train, Car, Bike, ExternalLink } from "lucide-react";
 import { Language, CONTENT } from "@/data/content";
+
+const GOOGLE_MAPS_PLACE_URL = "https://maps.app.goo.gl/cu9M6MCnkcL1XZqQA";
 
 interface LocationMapProps {
   language: Language;
@@ -10,6 +12,8 @@ interface LocationMapProps {
 
 export default function LocationMap({ language }: LocationMapProps) {
   const t = CONTENT[language].locationSection;
+
+  const embedUrl = `https://www.google.com/maps?q=Coworking+Maison+Tourny,+30+All%C3%A9es+de+Tourny,+33000+Bordeaux&ll=44.8438889,-0.5766667&z=18&t=m&hl=${language}&output=embed`;
 
   return (
     <section id="localisation" className="py-12 sm:py-16 bg-calve-cream border-t border-calve-border/60">
@@ -68,10 +72,10 @@ export default function LocationMap({ language }: LocationMapProps) {
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
-                href="https://maps.google.com/?q=Place+Tourny+33000+Bordeaux"
+                href={GOOGLE_MAPS_PLACE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-calve-charcoal hover:bg-calve-slate text-white text-xs font-bold tracking-wider uppercase transition-all shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-bold tracking-wider uppercase transition-all shadow-xs cursor-pointer"
               >
                 <span>{t.ctaDirections}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -79,81 +83,44 @@ export default function LocationMap({ language }: LocationMapProps) {
             </div>
           </div>
 
-          {/* Interactive Styled Map View Card */}
-          <div className="lg:col-span-6 min-h-[380px] rounded-3xl overflow-hidden border border-calve-border bg-white shadow-xs relative flex flex-col justify-between p-6 sm:p-8">
-            {/* Map visual graphic representation with street coordinates */}
-            <div className="absolute inset-0 bg-[#f3f4fa] opacity-90">
-              {/* Stylized street lines */}
-              <svg className="w-full h-full text-calve-border/70" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.8" />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#grid)" />
-                {/* Major streets */}
-                <line x1="0" y1="35%" x2="100%" y2="45%" stroke="#d3d7ec" strokeWidth="10" />
-                <line x1="20%" y1="0" x2="30%" y2="100%" stroke="#d3d7ec" strokeWidth="8" />
-                <line x1="65%" y1="0" x2="75%" y2="100%" stroke="#d3d7ec" strokeWidth="8" />
-                <circle cx="48%" cy="40%" r="30" fill="#a5aed7" fillOpacity="0.25" />
-              </svg>
-            </div>
+          {/* Interactive Google Maps View Card */}
+          <div className="lg:col-span-6 min-h-[430px] lg:min-h-[480px] rounded-3xl overflow-hidden border border-calve-border bg-calve-stone/40 shadow-sm relative flex flex-col justify-end">
+            <iframe
+              key={language}
+              title="Coworking Maison Tourny — 30 Allées de Tourny, 33000 Bordeaux"
+              src={embedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 w-full h-full border-0"
+            />
 
-            {/* Map Pins overlay */}
-            <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-calve-border shadow-xs text-xs font-semibold text-calve-charcoal">
-                <span className="w-2 h-2 rounded-full bg-calve-slate" />
-                <span>Bordeaux Centre · Quartier Tourny</span>
-              </div>
-            </div>
-
-            {/* Central Marker */}
-            <div className="relative z-10 self-center my-auto text-center">
-              <div className="relative inline-flex items-center justify-center">
-                <div className="w-12 h-12 rounded-full bg-calve-slate text-white flex items-center justify-center shadow-lg relative border-2 border-white">
-                  <MapPin className="w-6 h-6" />
+            {/* Bottom Quick Transit & Place Link Card */}
+            <div className="relative z-10 px-4 pb-6 pt-2 mt-auto pointer-events-none">
+              <div className="bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl border border-calve-border shadow-md flex items-center justify-between gap-4 pointer-events-auto">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-calve-muted block">
+                    {language === "en"
+                      ? "Nearest transit stops"
+                      : language === "es"
+                        ? "Paradas más cercanas"
+                        : "Stations les plus proches"}
+                  </span>
+                  <span className="text-xs font-semibold text-calve-charcoal">
+                    Tram B, C & D · Quinconces / Grand Théâtre
+                  </span>
                 </div>
+                <a
+                  href={GOOGLE_MAPS_PLACE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-bold transition-colors shrink-0"
+                >
+                  <span>
+                    {language === "en" ? "Directions →" : language === "es" ? "Cómo llegar →" : "Itinéraire →"}
+                  </span>
+                </a>
               </div>
-              <div className="mt-3 bg-white/95 backdrop-blur-md px-4 py-2 rounded-xl border border-calve-border shadow-md inline-block">
-                <span className="text-xs font-extrabold tracking-tight text-calve-charcoal block">
-                  Maison Tourny
-                </span>
-                <span className="text-[11px] text-calve-slate font-medium block">
-                  {language === "en"
-                    ? "Private Offices · 30 Open-Space Desks · Gym"
-                    : language === "es"
-                      ? "Oficinas · 30 Puestos Open Space · Gimnasio"
-                      : "Bureaux Privatifs · 30 Postes · Sport & Chill"}
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom Quick Card */}
-            <div className="relative z-10 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-calve-border flex items-center justify-between gap-4">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-calve-muted block">
-                  {language === "en"
-                    ? "Nearest transit stops"
-                    : language === "es"
-                      ? "Paradas más cercanas"
-                      : "Stations les plus proches"}
-                </span>
-                <span className="text-xs font-semibold text-calve-charcoal">
-                  {language === "en"
-                    ? "Tram B, C & D · Quinconces / Grand Théâtre"
-                    : language === "es"
-                      ? "Tranvía B, C & D · Quinconces / Grand Théâtre"
-                      : "Tram B, C & D · Quinconces / Grand Théâtre"}
-                </span>
-              </div>
-              <a
-                href="https://maps.google.com/?q=Place+Tourny+33000+Bordeaux"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-medium text-calve-slate hover:underline shrink-0"
-              >
-                {language === "en" ? "Directions →" : language === "es" ? "Cómo llegar →" : "Itinéraire →"}
-              </a>
             </div>
           </div>
         </div>

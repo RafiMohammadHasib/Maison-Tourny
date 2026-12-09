@@ -78,7 +78,7 @@ export default function Manifesto({ language, onOpenEnquiry }: ManifestoProps) {
               <div className="pt-4">
                 <button
                   onClick={() => onOpenEnquiry("office", "About Us Discovery CTA")}
-                  className="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-calve-charcoal hover:bg-calve-slate text-white text-xs font-bold tracking-[0.16em] uppercase transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                  className="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-bold tracking-[0.16em] uppercase transition-all shadow-sm hover:shadow-md cursor-pointer group"
                 >
                   <span>
                     {language === "en"

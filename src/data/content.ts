@@ -165,17 +165,17 @@ export const CONTENT: Record<Language, LocaleContent> = {
       badge: "Coworking & Bureaux Privatifs · Bordeaux Tourny",
       title: "Maison Tourny",
       subtitle: "",
-      district: "Quartier Tourny · Bordeaux Centre, 33000 Bordeaux",
-      description: "Un hôtel particulier d'exception alliant bureaux privatifs sur mesure, 30 postes open space, 3 salles de réunion et espaces de vie partagés avec salle de sport.",
+      district: "30 Allées de Tourny, 33000 Bordeaux",
+      description: "Un sublime bâtiment du XVIIIe siècle de 900 m² composé de 15 bureaux privatifs, 2 open spaces, 4 salles de réunion, 3 cuisines et salle de sport.",
       ctaExplore: "Explorer les espaces",
       ctaVisit: "Visiter l'immeuble",
-      urgentBadge: "30 postes open space (dès 199€ HT/mois) & bureaux privatifs à visiter"
+      urgentBadge: "30+ postes open space (250€ HT/mois) & 15+ bureaux privatifs à visiter"
     },
     manifesto: {
       tag: "Notre Philosophie",
       heading: "Un hôtel particulier d'exception pensé pour travailler et se retrouver.",
       paragraph1: "En plein cœur du quartier prestigieux de Tourny à Bordeaux, Maison Tourny réunit l'élégance d'une façade historique et d'un grand escalier monumental en pierre avec des espaces de travail lumineux et chaleureux.",
-      paragraph2: "Bureaux privatifs fermés sur demande, vaste open space de 30 postes, 3 salles de réunion équipées, multiples cuisines conviviales, salons chill et salle de sport privée accessible à tous les membres.",
+      paragraph2: "15 bureaux privatifs sur demande, 2 open spaces totalisant 30+ postes, 4 salles de réunion équipées, 3 cuisines conviviales, salons chill et salle de sport privée accessible à tous les membres.",
       quote: "Un lieu complet où patrimoine bordelais, confort quotidien et flexibilité se rencontrent.",
       quoteAuthor: "L'équipe Maison Tourny",
       values: [
@@ -196,7 +196,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
     spacesSection: {
       tag: "Collection d'Espaces",
       title: "Des espaces pensés pour chaque rythme de travail",
-      subtitle: "Bureaux privatifs sur mesure, 30 postes en open space, 3 salles de réunion et espaces partagés (cuisines, salons chill, salle de sport) accessibles à tout l'immeuble.",
+      subtitle: "15 bureaux privatifs sur mesure, 30+ postes en open space, 4 salles de réunion et espaces partagés (3 cuisines, salons chill, salle de sport) accessibles à tout l'immeuble.",
       filterAll: "Tous les espaces",
       filterOffices: "Bureaux privatifs",
       filterOpenSpace: "Open space (30 postes)",
@@ -263,8 +263,8 @@ export const CONTENT: Record<Language, LocaleContent> = {
     locationSection: {
       tag: "Emplacement Privilégié",
       title: "Au cœur de Bordeaux Tourny",
-      address: "Quartier Tourny · Bordeaux Centre, 33000 Bordeaux",
-      neighborhood: "Place Tourny · Cours de l'Intendance · Triangle d'Or",
+      address: "30 Allées de Tourny, 33000 Bordeaux",
+      neighborhood: "Allées de Tourny · Place Tourny · Triangle d'Or",
       description: "Une façade historique emblématique en plein centre de Bordeaux, à deux pas de la Place Tourny, du Grand Théâtre et du Cours de l'Intendance. Accessibilité immédiate par les lignes de tramway B, C et D.",
       accessTitle: "Comment venir à Maison Tourny :",
       accessItems: [
@@ -318,12 +318,12 @@ export const CONTENT: Record<Language, LocaleContent> = {
       subtitle: "Bureaux privatifs sur mesure, 30 postes en open space, salles de réunion et espaces communs : nos réponses ici.",
       items: [
         {
-          q: "Quels sont les tarifs des postes en open space (30 postes au total) ?",
-          a: "L'open space compte 30 postes au total : 199€ HT/mois pour les 10 premiers postes, puis 250€ HT/mois pour les 20 suivants (demande directe sur notre site). Les réservations à la demi-journée (10€ HT) ou à la journée (20€ HT) s'effectuent directement sur Tydeck."
+          q: "Quels sont les tarifs des postes en open space (30+ postes au total) ?",
+          a: "L'open space propose 2 espaces de plus de 30 postes au total : 250€ HT/mois pour un poste permanent (demande directe sur notre site). Les réservations à la demi-journée (10€ HT), à la journée (20€ HT) ou le pack 10 journées (180€ HT) s'effectuent via Tydeck."
         },
         {
-          q: "Quels sont les tarifs des 3 salles de réunion ?",
-          a: "Nous proposons 2 petites salles de réunion à 120€ HT la demi-journée / 200€ HT la journée complète, ainsi qu'une grande salle de réunion (avec table en bois massif) à 150€ HT la demi-journée / 220€ HT la journée complète. La réservation s'effectue directement via Tydeck."
+          q: "Quels sont les tarifs des 4 salles de réunion ?",
+          a: "Nous proposons 4 salles de réunion à partir de 35€ HT de l'heure, 120€ HT la demi-journée / 200€ HT la journée pour les salles comités (Le Lauréat, Conquête), 150€ HT / 220€ HT (ou 50€ HT/h) pour Colère, et 220€ HT / 380€ HT (ou 70€ HT/h) pour Diamants. Réservation directe sur Tydeck."
         },
         {
           q: "Comment connaître le tarif des bureaux privatifs ?",
@@ -336,8 +336,8 @@ export const CONTENT: Record<Language, LocaleContent> = {
       ]
     },
     footer: {
-      brandTagline: "Bureaux privatifs d'exception, open space 30 postes, salles de réunion, salons chill & salle de sport au cœur de Bordeaux Tourny.",
-      address: "Quartier Tourny · 33000 Bordeaux, France",
+      brandTagline: "15 bureaux privatifs d'exception, 2 open spaces 30+ postes, 4 salles de réunion, 3 cuisines, salons chill & salle de sport au 30 Allées de Tourny.",
+      address: "30 Allées de Tourny, 33000 Bordeaux, France",
       contactHours: "Visites sur rendez-vous · Réservations Open Space & Réunions sur Tydeck",
       hoursDetail: "Accès membres 24h/24 & 7j/7 · Cuisines, espaces chill & salle de sport inclus.",
       rights: "Tous droits réservés. Maison Tourny Bordeaux.",
@@ -363,17 +363,17 @@ export const CONTENT: Record<Language, LocaleContent> = {
       badge: "High-end Coworking & Private Offices · Bordeaux Tourny",
       title: "Maison Tourny",
       subtitle: "",
-      district: "Tourny District · Central Bordeaux, 33000 France",
-      description: "An iconic Bordeaux building combining bespoke private offices, 30 open-space desks, 3 meeting rooms, and shared kitchens, chill-out lounges & a private gym.",
+      district: "30 Allées de Tourny, 33000 Bordeaux",
+      description: "A magnificent 18th-century, 900 sqm building featuring 15 private offices, 2 open spaces, 4 meeting rooms, 3 kitchens, and a private gym.",
       ctaExplore: "Explore Spaces",
       ctaVisit: "Book a Visit",
-      urgentBadge: "30 open-space desks (from €199 excl. VAT/mo) & private offices"
+      urgentBadge: "30+ open-space desks (€250 excl. VAT/mo) & 15+ private offices"
     },
     manifesto: {
       tag: "Our Vision",
       heading: "A historic Bordeaux sanctuary built for work, focus, and daily wellbeing.",
       paragraph1: "Nestled in the heart of Bordeaux's prestigious Tourny district, Maison Tourny pairs a grand architectural façade and sculptural stone staircase with bright, thoughtfully designed workspaces.",
-      paragraph2: "Choose tailored private offices on request, 30 ergonomic open-space desks, or 3 fully equipped meeting rooms—all with complimentary access to our shared kitchens, sunlit chill-out lounges, and private on-site gym.",
+      paragraph2: "Choose from 15 bespoke private offices on request, 2 open spaces with 30+ desks, or 4 equipped meeting rooms—all with complimentary access to 3 shared kitchens, sunlit chill-out lounges, and a private on-site gym.",
       quote: "Heritage architecture meets flexible modern workspace and shared lifestyle amenities.",
       quoteAuthor: "Maison Tourny Team",
       values: [
@@ -394,7 +394,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
     spacesSection: {
       tag: "Curated Workspaces",
       title: "Distinctive workspaces tailored to your rhythm",
-      subtitle: "Custom private offices, 30 open-space desks, 3 meeting rooms, plus shared kitchens, chill-out lounges, and a private gym for everyone.",
+      subtitle: "15 custom private offices, 30+ open-space desks, 4 meeting rooms, plus 3 shared kitchens, chill-out lounges, and a private gym for everyone.",
       filterAll: "All Spaces",
       filterOffices: "Private Offices",
       filterOpenSpace: "Open Space (30 desks)",
@@ -461,8 +461,8 @@ export const CONTENT: Record<Language, LocaleContent> = {
     locationSection: {
       tag: "Prime Bordeaux Location",
       title: "At the heart of Bordeaux Tourny",
-      address: "Tourny Quarter · Central Bordeaux, 33000 Bordeaux",
-      neighborhood: "Place Tourny · Cours de l'Intendance · Golden Triangle",
+      address: "30 Allées de Tourny, 33000 Bordeaux",
+      neighborhood: "Allées de Tourny · Place Tourny · Golden Triangle",
       description: "An iconic stone building right in the center of Bordeaux, steps away from Place Tourny, Grand Théâtre, and Cours de l'Intendance. Directly served by Tram lines B, C, and D.",
       accessTitle: "How to reach Maison Tourny:",
       accessItems: [
@@ -513,15 +513,15 @@ export const CONTENT: Record<Language, LocaleContent> = {
     faq: {
       tag: "Frequently Asked Questions",
       title: "Everything you need to know about Maison Tourny",
-      subtitle: "Private offices on request, 30 open-space desks, 3 meeting rooms, and shared facilities—find answers below.",
+      subtitle: "Private offices on request, 30+ open-space desks, 4 meeting rooms, and shared facilities—find answers below.",
       items: [
         {
-          q: "How is the 30-desk Open Space priced and booked?",
-          a: "We have 30 desks in total: €199 excl. VAT/month for the first 10 desks, and €250 excl. VAT/month for the remaining 20 desks (requested directly via our website form). Flexible half-day (€10 excl. VAT) and full-day (€20 excl. VAT) passes are booked via Tydeck."
+          q: "How is the 30+ desk Open Space priced and booked?",
+          a: "We offer 2 open spaces with 30+ desks in total: €250 excl. VAT/month for a dedicated desk (requested directly via our website form). Flexible half-day (€10 excl. VAT), full-day (€20 excl. VAT), and 10-day packs (€180 excl. VAT) are booked via Tydeck."
         },
         {
-          q: "What are the rates for the Meeting Rooms?",
-          a: "Our 2 smaller meeting rooms are €120 excl. VAT for half a day and €200 excl. VAT for a full day. Our large wooden-table boardroom is €150 excl. VAT for half a day and €220 excl. VAT for a full day, bookable via Tydeck."
+          q: "What are the rates for the 4 Meeting Rooms?",
+          a: "Meeting rooms start from €35 excl. VAT/hour: Le Lauréat (€120 half-day / €200 full day / €45/hr), Conquête (€120 / €200 / €35/hr), Colère (€150 / €220 / €50/hr), and Diamants (€220 / €380 / €70/hr), all bookable directly via Tydeck."
         },
         {
           q: "How does Private Office pricing work?",
@@ -534,8 +534,8 @@ export const CONTENT: Record<Language, LocaleContent> = {
       ]
     },
     footer: {
-      brandTagline: "Private offices, 30 open-space desks, meeting rooms, chill-out lounges & private gym in central Bordeaux.",
-      address: "Tourny Quarter · 33000 Bordeaux, France",
+      brandTagline: "15 private offices, 2 open spaces (30+ desks), 4 meeting rooms, 3 kitchens, chill-out lounges & private gym at 30 Allées de Tourny.",
+      address: "30 Allées de Tourny, 33000 Bordeaux, France",
       contactHours: "Private building tours by appointment · Reservations via Tydeck",
       hoursDetail: "24/7 member access · Shared kitchens, chill lounge & gym included.",
       rights: "All rights reserved. Maison Tourny Bordeaux.",
@@ -561,11 +561,11 @@ export const CONTENT: Record<Language, LocaleContent> = {
       badge: "Oficinas Privadas & Coworking · Burdeos Tourny",
       title: "Maison Tourny",
       subtitle: "",
-      district: "Quartier Tourny · Burdeos Centro",
-      description: "Oficinas privadas a medida bajo consulta, 30 puestos en open space, salas de reuniones, cocinas, salones chill y gimnasio.",
+      district: "30 Allées de Tourny, 33000 Bordeaux",
+      description: "Un magnífico edificio del siglo XVIII de 900 m² compuesto por 15 oficinas privadas, 2 open spaces, 4 salas de reuniones, 3 cocinas y un gimnasio.",
       ctaExplore: "Explorar los espacios",
       ctaVisit: "Reservar una visita",
-      urgentBadge: "Oficinas privadas bajo consulta · Open space desde 199€"
+      urgentBadge: "Oficinas privadas bajo consulta · Open space 250€ HT/mes"
     },
     manifesto: {
       tag: "Nuestra Filosofía",
@@ -659,7 +659,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
     locationSection: {
       tag: "Ubicación Privilegiada",
       title: "En el corazón de Burdeos Tourny",
-      address: "Quartier Tourny, 33000 Burdeos, Francia",
+      address: "30 Allées de Tourny, 33000 Burdeos, Francia",
       neighborhood: "Barrio Tourny / Quinconces",
       description: "Una dirección prestigiosa y céntrica en el corazón del barrio Tourny de Burdeos, a pocos pasos de los tranvías y comercios del Triángulo de Oro. Un edificio de piedra bordelesa restaurado con escalera monumental y todas las comodidades.",
       accessTitle: "Cómo llegar a Maison Tourny:",
@@ -718,16 +718,16 @@ export const CONTENT: Record<Language, LocaleContent> = {
           a: "Cada oficina privada en Maison Tourny ofrece precios a medida bajo solicitud según sus necesidades y tamaño de equipo. Solicite una visita para recibir una propuesta personalizada."
         },
         {
-          q: "¿Cuál es la tarifa del Open Space de 30 puestos?",
-          a: "Los 10 primeros puestos cuestan 199€ + IVA/mes y los 20 siguientes 250€ + IVA/mes (solicitud directa en nuestra web). Los pases flexibles de media jornada (10€ + IVA) y jornada completa (20€ + IVA) se reservan vía Tydeck."
+          q: "¿Cuál es la tarifa del Open Space de 30+ puestos?",
+          a: "Contamos con 2 open spaces de más de 30 puestos: 250€ + IVA/mes para un puesto fijo (solicitud en nuestra web). Los pases flexibles de media jornada (10€), jornada completa (20€) y bono de 10 días (180€) se reservan vía Tydeck."
         },
         {
           q: "¿Cómo se reservan el Open Space y las Salas de Reuniones?",
-          a: "Todas las reservas del open space y de las salas de reuniones se gestionan directamente a través de Tydeck. También puede programar una visita previa."
+          a: "Todas las reservas del open space y de las 4 salas de reuniones se gestionan directamente a través de Tydeck. También puede programar una visita previa."
         },
         {
-          q: "¿Qué tarifas tienen las salas de reuniones?",
-          a: "Nuestras 2 salas medianas cuestan 120€ + IVA media jornada y 200€ + IVA día completo. La gran sala con mesa de madera cuesta 150€ + IVA media jornada y 220€ + IVA día completo."
+          q: "¿Qué tarifas tienen las 4 salas de reuniones?",
+          a: "Desde 35€ + IVA/hora: Le Lauréat (120€/200€ o 45€/h), Conquête (120€/200€ o 35€/h), Colère (150€/220€ o 50€/h) y Diamants (220€/380€ o 70€/h)."
         },
         {
           q: "¿Quién puede acceder a las cocinas, el chill-out y el gimnasio?",
@@ -741,7 +741,7 @@ export const CONTENT: Record<Language, LocaleContent> = {
     },
     footer: {
       brandTagline: "Oficinas privadas a medida, open space, salas de reuniones y bienestar en el corazón de Burdeos Tourny.",
-      address: "Quartier Tourny, 33000 Burdeos, Francia",
+      address: "30 Allées de Tourny, 33000 Burdeos, Francia",
       contactHours: "Visitas solo con cita previa",
       hoursDetail: "Cocinas, salones chill y gimnasio accesibles para todo el edificio.",
       rights: "Todos los derechos reservados. Maison Tourny Burdeos.",

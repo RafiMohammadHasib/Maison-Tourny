@@ -20,32 +20,33 @@ export default function Footer({
   const t = CONTENT[language].footer;
 
   return (
-    <footer className="relative bg-calve-charcoal text-white pt-20 pb-12 border-t border-calve-slate-deep overflow-hidden">
+    <footer className="relative bg-calve-slate text-calve-charcoal pt-20 pb-12 border-t border-calve-slate-dark/30 overflow-hidden">
       {/* Subtle Ambient Background Watermark */}
       <div
         aria-hidden="true"
-        className="absolute right-0 top-[40%] sm:top-1/3 -translate-y-1/2 select-none pointer-events-none text-right opacity-[0.05] sm:opacity-[0.035] leading-[0.76] font-black tracking-tighter lowercase text-white block overflow-hidden max-w-full"
+        className="absolute right-0 top-[40%] sm:top-1/3 -translate-y-1/2 select-none pointer-events-none text-right opacity-[0.14] leading-[0.76] font-black tracking-tighter lowercase text-white block overflow-hidden max-w-full"
+        style={{ fontFamily: '"Meizola Black Semi Condensed", "Meizola", var(--font-sans), sans-serif' }}
       >
         <span className="text-[6rem] sm:text-[9rem] md:text-[11rem] xl:text-[14rem] block">maison</span>
         <span className="text-[6rem] sm:text-[9rem] md:text-[11rem] xl:text-[14rem] block -mt-5 sm:-mt-8 xl:-mt-12">tourny</span>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div data-reveal="fade-up" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-16 border-b border-white/10">
+        <div data-reveal="fade-up" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-16 border-b border-calve-slate-deep/15">
           {/* Brand & Address */}
           <div className="lg:col-span-5 space-y-4">
             <MaisonLogo size="lg" light withTagline />
-            <p className="text-sm text-stone-400 max-w-sm leading-relaxed">
+            <p className="text-sm text-calve-charcoal/85 max-w-sm leading-relaxed font-medium">
               {t.brandTagline}
             </p>
 
-            <div className="space-y-2 pt-2 text-xs text-stone-300">
+            <div className="space-y-2 pt-2 text-xs text-calve-charcoal/90 font-medium">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-calve-slate-light shrink-0" />
+                <MapPin className="w-4 h-4 text-white shrink-0" />
                 <span>{t.address}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-calve-slate-light shrink-0" />
+                <Clock className="w-4 h-4 text-white shrink-0" />
                 <span>{t.hoursDetail}</span>
               </div>
             </div>
@@ -55,7 +56,7 @@ export default function Footer({
               <button
                 type="button"
                 onClick={() => onOpenEnquiry("office")}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 hover:bg-white text-calve-charcoal font-bold text-xs transition-colors cursor-pointer shadow-2xs"
               >
                 <span>{language === "fr" ? "Planifier une visite" : "Book a Private Building Tour"}</span>
               </button>
@@ -64,10 +65,10 @@ export default function Footer({
 
           {/* Quick Links */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-calve-slate-light">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               Navigation
             </h4>
-            <ul className="space-y-2 text-xs text-stone-300">
+            <ul className="space-y-2 text-xs text-calve-charcoal/90 font-medium">
               <li>
                 <a href="#architecture" className="hover:text-white transition-colors">
                   {language === "en"
@@ -80,37 +81,37 @@ export default function Footer({
               <li>
                 <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Private offices (Price on request)"
+                    ? "15+ Private offices (Price on request)"
                     : language === "es"
-                    ? "Despachos privados (A consultar)"
-                    : "Bureaux privatifs (Sur devis)"}
+                    ? "15+ Despachos privados (A consultar)"
+                    : "15+ Bureaux privatifs (Sur devis)"}
                 </a>
               </li>
               <li>
                 <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Open space — 30 desks (€199 / €250)"
+                    ? "Open space — 30+ desks (€250/mo)"
                     : language === "es"
-                    ? "Open space — 30 puestos (199€ / 250€)"
-                    : "Open space — 30 postes (199€ / 250€)"}
+                    ? "Open space — 30+ puestos (250€/mes)"
+                    : "Open space — 30+ postes (250€ HT/mois)"}
                 </a>
               </li>
               <li>
                 <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Day & half-day pass (€10 / €20)"
+                    ? "Passes: €10 ½-day / €20 day / €180 (10d)"
                     : language === "es"
-                    ? "Pase día / media jornada (10€ / 20€)"
-                    : "Pass ½ journée / journée (10€ / 20€ HT)"}
+                    ? "Pases: 10€ ½d / 20€ día / 180€ (10d)"
+                    : "Pass 10€ ½j / 20€ jour / 180€ les 10j"}
                 </a>
               </li>
               <li>
                 <a href="#espaces" className="hover:text-white transition-colors">
                   {language === "en"
-                    ? "Meeting rooms (3 suites)"
+                    ? "Meeting rooms (4 suites from €35/hr)"
                     : language === "es"
-                    ? "Salas de reuniones (3 salas)"
-                    : "Salles de réunion (3 salles)"}
+                    ? "Salas de reuniones (4 salas desde 35€/h)"
+                    : "Salles de réunion (4 salles dès 35€ HT/h)"}
                 </a>
               </li>
               <li>
@@ -136,24 +137,24 @@ export default function Footer({
 
           {/* CTA & Visit */}
           <div className="lg:col-span-4 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-calve-slate-light">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               {language === "en"
                 ? "Tours & Inquiries"
                 : language === "es"
                 ? "Visitas & Consultas"
                 : "Visites & Renseignements"}
             </h4>
-            <p className="text-xs text-stone-400 leading-relaxed">
+            <p className="text-xs text-calve-charcoal/85 font-medium leading-relaxed">
               {language === "en"
-                ? "Come discover our private offices, monumental staircase, 30 open-space desks, kitchens, chill-out lounge, and private gym."
+                ? "Come discover our 15 private offices, monumental staircase, 30+ open-space desks, 3 kitchens, chill-out lounge, and private gym."
                 : language === "es"
-                ? "Venga a descubrir nuestros despachos privados, escalera señorial, open space, cocinas, zona chill y gimnasio privado."
-                : "Venez découvrir nos bureaux privatifs, notre escalier d'époque, nos 30 postes open space, nos cuisines, salons chill et salle de sport."}
+                ? "Venga a descubrir nuestras 15 oficinas privadas, escalera señorial, 30+ puestos open space, 3 cocinas, zona chill y gimnasio privado."
+                : "Venez découvrir nos 15 bureaux privatifs, notre escalier d'époque, nos 30+ postes open space, nos 3 cuisines, salons chill et salle de sport."}
             </p>
             <div>
               <button
                 onClick={() => onOpenEnquiry("office")}
-                className="w-full py-3.5 px-6 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl bg-white hover:bg-calve-cream text-calve-charcoal text-xs font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer"
               >
                 {language === "en"
                   ? "Book a Visit at Maison Tourny"
@@ -166,8 +167,8 @@ export default function Footer({
         </div>
 
         {/* SEO Keyword Anchor Matrix (Natural, non-spammy) */}
-        <div className="py-8 border-b border-white/10 text-[11px] text-stone-400 leading-relaxed">
-          <span className="font-semibold text-stone-300 block mb-1">
+        <div className="py-8 border-b border-calve-slate-deep/15 text-[11px] text-calve-charcoal/80 leading-relaxed">
+          <span className="font-bold text-white block mb-1">
             {language === "en"
               ? "Related searches in Bordeaux Tourny:"
               : language === "es"
@@ -178,22 +179,22 @@ export default function Footer({
         </div>
 
         {/* Bottom Bar: Copyright, Credits & Language Selector */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 relative z-10">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-calve-charcoal/80 relative z-10">
           <div className="flex items-center gap-2 flex-wrap">
             <span>© {new Date().getFullYear()} Maison Tourny Bordeaux. {t.rights}</span>
-            <span className="text-stone-600">·</span>
+            <span className="text-white/60">·</span>
             <span>
               {language === "en" ? "Created by" : language === "es" ? "Creado por" : "Créé par"}{" "}
               <a
                 href="https://euroitechnology.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-stone-400 hover:text-white font-medium transition-colors underline decoration-stone-700 hover:decoration-white underline-offset-4"
+                className="text-white hover:text-calve-charcoal font-bold transition-colors underline decoration-white/60 underline-offset-4"
               >
                 EURO IT
               </a>
             </span>
-            <span className="text-stone-600">·</span>
+            <span className="text-white/60">·</span>
             <Link
               href="/admin/login"
               onClick={() => {
@@ -202,24 +203,24 @@ export default function Footer({
                   sessionStorage.setItem("mc_login_return_scroll", String(window.scrollY));
                 }
               }}
-              className="text-stone-500 hover:text-stone-300 transition-colors underline decoration-stone-700 underline-offset-4"
+              className="text-calve-charcoal/85 hover:text-white font-semibold transition-colors underline decoration-calve-charcoal/30 underline-offset-4"
             >
               {language === "en" ? "Admin Portal" : language === "es" ? "Portal Admin" : "Portail Admin"}
             </Link>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-stone-400">
+            <span className="text-calve-charcoal/80 font-medium">
               {language === "en" ? "Language:" : language === "es" ? "Idioma:" : "Langue :"}
             </span>
             {(["fr", "en"] as Language[]).map((lang) => (
               <button
                 key={lang}
                 onClick={() => onLanguageChange(lang)}
-                className={`uppercase px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
+                className={`uppercase px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                   language === lang
-                    ? "bg-calve-slate text-white"
-                    : "text-stone-400 hover:text-white"
+                    ? "bg-white text-calve-charcoal shadow-2xs"
+                    : "text-calve-charcoal/80 hover:text-white"
                 }`}
               >
                 {lang}

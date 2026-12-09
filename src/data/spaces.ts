@@ -9,6 +9,7 @@ export interface SpaceItem {
     es: string;
   };
   category: "private-office" | "open-space" | "meeting-room" | "common-areas";
+  hiddenOnWebsite?: boolean;
   area?: {
     fr: string;
     en: string;
@@ -32,6 +33,11 @@ export interface SpaceItem {
       es: string;
     };
     period: {
+      fr: string;
+      en: string;
+      es: string;
+    };
+    hourlyRate?: {
       fr: string;
       en: string;
       es: string;
@@ -79,11 +85,11 @@ export const SPACES: SpaceItem[] = [
   // =========================================================================
   {
     id: "private-office-1",
-    slug: "bureau-privatif-atelier-bleu",
+    slug: "bureau-privatif-riviere-sans-retour",
     name: {
-      fr: "Bureau Privatif — Suite Bleu Nuit",
-      en: "Private Office — Deep Navy Suite",
-      es: "Despacho Privado — Suite Azul Noche"
+      fr: "Bureau Privatif - Rivière Sans Retour",
+      en: "Private Office - Rivière Sans Retour",
+      es: "Despacho Privado - Rivière Sans Retour"
     },
     category: "private-office",
     area: {
@@ -92,9 +98,9 @@ export const SPACES: SpaceItem[] = [
       es: "A medida"
     },
     capacity: {
-      fr: "Équipe dédiée (visite sur demande)",
-      en: "Dedicated team (tour on request)",
-      es: "Equipo dedicado (visita bajo petición)"
+      fr: "4 postes",
+      en: "4 workstations",
+      es: "4 puestos"
     },
     pricing: {
       onRequest: true,
@@ -160,11 +166,11 @@ export const SPACES: SpaceItem[] = [
   },
   {
     id: "private-office-2",
-    slug: "bureau-privatif-lumiere",
+    slug: "bureau-privatif-el-dorado",
     name: {
-      fr: "Bureau Privatif — Suite Tourny Lumière",
-      en: "Private Office — Tourny Daylight Suite",
-      es: "Despacho Privado — Suite Tourny Luz"
+      fr: "Bureau Privatif - El Dorado",
+      en: "Private Office - El Dorado",
+      es: "Despacho Privado - El Dorado"
     },
     category: "private-office",
     area: {
@@ -173,9 +179,9 @@ export const SPACES: SpaceItem[] = [
       es: "A medida"
     },
     capacity: {
-      fr: "4 à 5 postes équipés",
-      en: "4 to 5 equipped workstations",
-      es: "4 a 5 puestos equipados"
+      fr: "4 postes",
+      en: "4 workstations",
+      es: "4 puestos"
     },
     pricing: {
       onRequest: true,
@@ -241,11 +247,11 @@ export const SPACES: SpaceItem[] = [
   },
   {
     id: "private-office-3",
-    slug: "bureau-privatif-acoustique",
+    slug: "bureau-privatif-citizen-kane",
     name: {
-      fr: "Bureau Privatif — Grande Suite Acoustique",
-      en: "Private Office — Large Acoustic Suite",
-      es: "Despacho Privado — Gran Suite Acústica"
+      fr: "Bureau Privatif - Citizen Kane",
+      en: "Private Office - Citizen Kane",
+      es: "Despacho Privado - Citizen Kane"
     },
     category: "private-office",
     area: {
@@ -254,9 +260,9 @@ export const SPACES: SpaceItem[] = [
       es: "Gran volumen"
     },
     capacity: {
-      fr: "6 à 8 collaborateurs",
-      en: "6 to 8 team members",
-      es: "6 a 8 personas"
+      fr: "8 postes",
+      en: "8 workstations",
+      es: "8 puestos"
     },
     pricing: {
       onRequest: true,
@@ -323,6 +329,7 @@ export const SPACES: SpaceItem[] = [
   {
     id: "private-office-4",
     slug: "bureau-privatif-cheminee",
+    hiddenOnWebsite: true,
     name: {
       fr: "Bureau Privatif — Suite Cheminée Marbre",
       en: "Private Office — Marble Fireplace Suite",
@@ -361,13 +368,13 @@ export const SPACES: SpaceItem[] = [
     bookingMode: "tour-only",
     availability: {
       total: 1,
-      available: 1,
+      available: 0,
       status: {
-        fr: "Disponible à la visite",
-        en: "Available for tour",
-        es: "Disponible para visitar"
+        fr: "Occupé (clients en place)",
+        en: "Occupied (clients moved in)",
+        es: "Ocupado"
       },
-      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
+      badgeClass: "bg-slate-100 text-slate-700 border-slate-300"
     },
     image: "/images/tourny/private-offices/office-4.png",
     features: {
@@ -403,11 +410,11 @@ export const SPACES: SpaceItem[] = [
   },
   {
     id: "private-office-5",
-    slug: "bureau-privatif-atelier-mansarde",
+    slug: "bureau-privatif-la-panthere-rose",
     name: {
-      fr: "Bureau Privatif — Suite Mansardée & Salon",
-      en: "Private Office — Top-Floor Lounge Suite",
-      es: "Despacho Privado — Suite Ático & Lounge"
+      fr: "Bureau Privatif - La Panthère Rose",
+      en: "Private Office - La Panthère Rose",
+      es: "Despacho Privado - La Panthère Rose"
     },
     category: "private-office",
     area: {
@@ -416,9 +423,9 @@ export const SPACES: SpaceItem[] = [
       es: "Última planta"
     },
     capacity: {
-      fr: "4 à 6 postes + coin salon",
-      en: "4 to 6 desks + lounge corner",
-      es: "4 a 6 puestos + zona lounge"
+      fr: "6 postes",
+      en: "6 workstations",
+      es: "6 puestos"
     },
     pricing: {
       onRequest: true,
@@ -477,9 +484,333 @@ export const SPACES: SpaceItem[] = [
       es: "Acogedora suite en la planta superior con luz cenital y sofá privado."
     },
     description: {
-      fr: "D'autres bureaux privatifs seront bientôt ajoutés. Planifiez une visite globale pour découvrir l'ensemble des suites disponibles.",
-      en: "More private offices coming soon — book a private building tour to explore all available suites firsthand.",
-      es: "Más oficinas privadas disponibles próximamente. Solicite una visita para conocer todo el edificio."
+      fr: "Bureau privatif lumineux de 6 postes au dernier étage avec coin salon intégré et accès complet aux espaces partagés.",
+      en: "Bright 6-desk private top-floor suite featuring a lounge corner and full access to all Maison Tourny amenities.",
+      es: "Luminosa suite privada de 6 puestos en la última planta con rincón lounge y acceso a todas las zonas comunes."
+    }
+  },
+  {
+    id: "private-office-6",
+    slug: "bureau-privatif-casablanca",
+    name: {
+      fr: "Bureau Privatif - Casablanca",
+      en: "Private Office - Casablanca",
+      es: "Despacho Privado - Casablanca"
+    },
+    category: "private-office",
+    area: {
+      fr: "Grand volume",
+      en: "Large suite",
+      es: "Gran volumen"
+    },
+    capacity: {
+      fr: "10 postes",
+      en: "10 workstations",
+      es: "10 puestos"
+    },
+    pricing: {
+      onRequest: true,
+      amount: {
+        fr: "Sur devis",
+        en: "On Request",
+        es: "A consultar"
+      },
+      tax: { fr: "", en: "", es: "" },
+      period: {
+        fr: "Tarif personnalisé selon vos besoins",
+        en: "Tailored pricing upon request",
+        es: "Tarifa personalizada bajo consulta"
+      },
+      note: {
+        fr: "Visite privée sur rendez-vous",
+        en: "Private viewing by appointment",
+        es: "Visita privada con cita previa"
+      }
+    },
+    bookingMode: "tour-only",
+    availability: {
+      total: 1,
+      available: 1,
+      status: {
+        fr: "Disponible à la visite",
+        en: "Available for tour",
+        es: "Disponible para visitar"
+      },
+      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
+    },
+    image: "/images/tourny/private-offices/office-casablanca.jpg",
+    features: {
+      fr: [
+        "10 postes spacieux sur parquet massif bordelais",
+        "Doubles portes-fenêtres & balcons fer forgé très lumineux",
+        "Accès libre cuisines, espace chill & salle de sport",
+        "Fibre optique dédiée & accès sécurisé 24h/24 et 7j/7"
+      ],
+      en: [
+        "10 spacious workstations on solid Bordeaux hardwood floors",
+        "Twin full-height balcony windows with abundant daylight",
+        "Full access to 3 kitchens, chill-out lounge & gym",
+        "Dedicated high-speed fiber & 24/7 secure entry"
+      ],
+      es: [
+        "10 amplios puestos sobre parqué de madera auténtica",
+        "Grandes ventanales con balcón y excelente luminosidad",
+        "Acceso total a cocinas, salón chill y gimnasio",
+        "Fibra dedicada y acceso seguro 24/7"
+      ]
+    },
+    highlight: {
+      fr: "Grande suite de 10 postes avec caractère bordelais, boiseries bordeaux et lumière traversante.",
+      en: "Spacious 10-desk suite blending heritage woodwork, bold art accents, and sunlit French balconies.",
+      es: "Amplia suite para 10 puestos con madera noble y balcones llenos de luz."
+    },
+    description: {
+      fr: "Un plateau privatif généreux de 10 postes pensé pour les équipes ambitieuses recherchant prestige, volume et luminosité au cœur de Tourny.",
+      en: "A generous 10-desk private suite crafted for growing teams seeking architectural prestige and sunlit focus at 30 Allées de Tourny.",
+      es: "Generosa suite privada de 10 puestos ideal para equipos que buscan amplitud y luz natural."
+    }
+  },
+  {
+    id: "private-office-7",
+    slug: "bureau-privatif-fenetre-sur-cour",
+    name: {
+      fr: "Bureau Privatif - Fenêtre sur Cour",
+      en: "Private Office - Fenêtre sur Cour",
+      es: "Despacho Privado - Fenêtre sur Cour"
+    },
+    category: "private-office",
+    area: {
+      fr: "Sur cour calme",
+      en: "Quiet courtyard",
+      es: "Patio tranquilo"
+    },
+    capacity: {
+      fr: "4 postes",
+      en: "4 workstations",
+      es: "4 puestos"
+    },
+    pricing: {
+      onRequest: true,
+      amount: {
+        fr: "Sur devis",
+        en: "On Request",
+        es: "A consultar"
+      },
+      tax: { fr: "", en: "", es: "" },
+      period: {
+        fr: "Tarif personnalisé selon vos besoins",
+        en: "Tailored pricing upon request",
+        es: "Tarifa personalizada bajo consulta"
+      },
+      note: {
+        fr: "Visite privée sur rendez-vous",
+        en: "Private viewing by appointment",
+        es: "Visita privada con cita previa"
+      }
+    },
+    bookingMode: "tour-only",
+    availability: {
+      total: 1,
+      available: 1,
+      status: {
+        fr: "Disponible à la visite",
+        en: "Available for tour",
+        es: "Disponible para visitar"
+      },
+      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
+    },
+    image: "/images/tourny/private-offices/office-fenetre-sur-cour.png",
+    features: {
+      fr: [
+        "4 postes équipés avec caissons privatifs & lampes laiton",
+        "Haute fenêtre donnant sur le calme de la cour intérieure",
+        "Accès libre aux 3 cuisines, espaces chill & salle de sport",
+        "Moulures d'époque, coin fauteuil & fibre très haut débit"
+      ],
+      en: [
+        "4 turnkey desks with lockable pedestals & brass lamps",
+        "Tall window overlooking the tranquil inner courtyard",
+        "Full access to 3 kitchens, chill lounge & on-site gym",
+        "Classic crown mouldings, reading chair & dedicated fiber"
+      ],
+      es: [
+        "4 puestos equipados con cajoneras y lámparas de latón",
+        "Gran ventanal hacia el tranquilo patio interior",
+        "Acceso total a las 3 cocinas, zona chill y gimnasio",
+        "Molduras clásicas, rincón de lectura y fibra óptica"
+      ]
+    },
+    highlight: {
+      fr: "Suite intimiste et calme donnant sur la cour, alliant soubassements carmin et finitions en laiton.",
+      en: "Serene courtyard-facing 4-desk suite pairing warm terracotta wainscoting with brass lighting.",
+      es: "Tranquila suite de 4 puestos orientada al patio interior con acabados elegantes."
+    },
+    description: {
+      fr: "Bureau privatif de 4 postes au calme absolu, décoré avec soin et donnant sur les façades en pierre de la cour.",
+      en: "Peaceful 4-workstation private office overlooking historic courtyard stone architecture with full building amenities included.",
+      es: "Despacho privado de 4 puestos tranquilo y elegante con acceso a todos los servicios del edificio."
+    }
+  },
+  {
+    id: "private-office-8",
+    slug: "bureau-privatif-le-guepard",
+    name: {
+      fr: "Bureau Privatif - Le Guépard",
+      en: "Private Office - Le Guépard",
+      es: "Despacho Privado - Le Guépard"
+    },
+    category: "private-office",
+    area: {
+      fr: "Suite de charme",
+      en: "Heritage suite",
+      es: "Suite con encanto"
+    },
+    capacity: {
+      fr: "4 postes",
+      en: "4 workstations",
+      es: "4 puestos"
+    },
+    pricing: {
+      onRequest: true,
+      amount: {
+        fr: "Sur devis",
+        en: "On Request",
+        es: "A consultar"
+      },
+      tax: { fr: "", en: "", es: "" },
+      period: {
+        fr: "Tarif personnalisé selon vos besoins",
+        en: "Tailored pricing upon request",
+        es: "Tarifa personalizada bajo consulta"
+      },
+      note: {
+        fr: "Visite privée sur rendez-vous",
+        en: "Private viewing by appointment",
+        es: "Visita privada con cita previa"
+      }
+    },
+    bookingMode: "tour-only",
+    availability: {
+      total: 1,
+      available: 1,
+      status: {
+        fr: "Disponible à la visite",
+        en: "Available for tour",
+        es: "Disponible para visitar"
+      },
+      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
+    },
+    image: "/images/tourny/private-offices/office-le-guepard.png",
+    features: {
+      fr: [
+        "4 postes ergonomiques avec rangements individuels",
+        "Palette chaleureuse XVIIIe, boiseries bordeaux & luminaires laiton",
+        "Accès libre aux 3 cuisines, espaces chill & salle de sport",
+        "Grande porte-fenêtre vitrée, fibre dédiée & accès 24/7"
+      ],
+      en: [
+        "4 ergonomic workstations with private drawer storage",
+        "Warm 18th-century tones, heritage trim & brass pendant",
+        "Full access to 3 kitchens, chill lounge & gym",
+        "Full-height French window, fiber internet & 24/7 entry"
+      ],
+      es: [
+        "4 puestos ergonómicos con cajoneras individuales",
+        "Tonos cálidos históricos, carpintería y luminaria de latón",
+        "Acceso total a las 3 cocinas, salón chill y gimnasio",
+        "Gran ventanal, fibra óptica dedicada y acceso 24/7"
+      ]
+    },
+    highlight: {
+      fr: "Bureau privatif raffiné de 4 postes aux teintes chaudes, idéal pour recevoir et travailler au calme.",
+      en: "Warm-toned 4-desk heritage suite offering timeless Bordeaux proportions and refined finishes.",
+      es: "Elegante despacho de 4 puestos con decoración cálida y proporciones señoriales."
+    },
+    description: {
+      fr: "Une suite privative clé en main pour 4 collaborateurs, baignée de lumière et connectée à tous les services de Maison Tourny.",
+      en: "A turnkey 4-desk private suite combining architectural warmth, acoustic comfort, and full access to shared spaces.",
+      es: "Suite privada llave en mano para 4 personas con todos los servicios de Maison Tourny incluidos."
+    }
+  },
+  {
+    id: "private-office-9",
+    slug: "bureau-privatif-un-singe-en-hiver",
+    name: {
+      fr: "Bureau Privatif - Un singe en hiver",
+      en: "Private Office - Un singe en hiver",
+      es: "Despacho Privado - Un singe en hiver"
+    },
+    category: "private-office",
+    area: {
+      fr: "Suite lumineuse",
+      en: "Bright suite",
+      es: "Suite luminosa"
+    },
+    capacity: {
+      fr: "4 postes",
+      en: "4 workstations",
+      es: "4 puestos"
+    },
+    pricing: {
+      onRequest: true,
+      amount: {
+        fr: "Sur devis",
+        en: "On Request",
+        es: "A consultar"
+      },
+      tax: { fr: "", en: "", es: "" },
+      period: {
+        fr: "Tarif personnalisé selon vos besoins",
+        en: "Tailored pricing upon request",
+        es: "Tarifa personalizada bajo consulta"
+      },
+      note: {
+        fr: "Visite privée sur rendez-vous",
+        en: "Private viewing by appointment",
+        es: "Visita privada con cita previa"
+      }
+    },
+    bookingMode: "tour-only",
+    availability: {
+      total: 1,
+      available: 1,
+      status: {
+        fr: "Disponible à la visite",
+        en: "Available for tour",
+        es: "Disponible para visitar"
+      },
+      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
+    },
+    image: "/images/tourny/private-offices/office-un-singe-en-hiver.png",
+    features: {
+      fr: [
+        "4 postes spacieux en face-à-face avec fauteuils vert sauge",
+        "Ambiance apaisante, grande fenêtre sur rue & rangements",
+        "Accès libre aux 3 cuisines, espaces chill & salle de sport",
+        "Fibre optique ultra-rapide & accès sécurisé 24h/24 et 7j/7"
+      ],
+      en: [
+        "4 spacious desks with velvet olive chairs & task lamps",
+        "Calming natural light through tall heritage windows",
+        "Full access to 3 kitchens, chill-out lounge & gym",
+        "High-speed dedicated fiber & 24/7 badge entry"
+      ],
+      es: [
+        "4 amplios escritorios con sillas ergonómicas en verde oliva",
+        "Luminosidad natural a través de grandes ventanales",
+        "Acceso total a las 3 cocinas, zona chill y gimnasio",
+        "Fibra óptica de alta velocidad y acceso 24/7"
+      ]
+    },
+    highlight: {
+      fr: "Suite contemporaine de 4 postes aux tons vert olive, alliant confort acoustique et lumière naturelle.",
+      en: "Serene 4-desk private suite styled in olive tones with generous individual desk space and natural light.",
+      es: "Suite contemporánea de 4 puestos en tonos verde oliva con gran amplitud y luz natural."
+    },
+    description: {
+      fr: "Bureau privatif fermé pour 4 personnes, prêt à accueillir votre équipe avec tout le confort de Maison Tourny.",
+      en: "Enclosed 4-person private suite ready for immediate move-in, including full access to kitchens, lounges, and gym.",
+      es: "Despacho privado cerrado para 4 personas listo para entrar a trabajar con todos los servicios."
     }
   },
 
@@ -490,27 +821,27 @@ export const SPACES: SpaceItem[] = [
     id: "open-space-monthly",
     slug: "open-space-abonnement-mensuel",
     name: {
-      fr: "Open Space — Abonnement à l'Année / Mensuel",
-      en: "Open Space — Year-Round / Monthly Desk",
-      es: "Open Space — Suscripción Anual / Mensual"
+      fr: "Open Space — Abonnement Mensuel",
+      en: "Open Space — Monthly Desk",
+      es: "Open Space — Suscripción Mensual"
     },
     category: "open-space",
     area: {
-      fr: "30 postes au total",
-      en: "30 desks total",
-      es: "30 puestos totales"
+      fr: "2 open spaces · 30+ postes",
+      en: "2 open spaces · 30+ desks",
+      es: "2 open spaces · 30+ puestos"
     },
     capacity: {
-      fr: "10 postes à 199€ HT · 20 postes à 250€ HT",
-      en: "First 10 desks €199 · Remaining 20 at €250",
-      es: "10 primeros a 199€ · 20 restantes a 250€"
+      fr: "250€ HT / mois",
+      en: "€250 excl. VAT / mo",
+      es: "250€ + IVA / mes"
     },
     pricing: {
       onRequest: false,
       amount: {
-        fr: "199€ / 250€",
-        en: "€199 / €250",
-        es: "199€ / 250€"
+        fr: "250€",
+        en: "€250",
+        es: "250€"
       },
       tax: { fr: "HT", en: "excl. VAT", es: "+ IVA" },
       period: {
@@ -529,51 +860,51 @@ export const SPACES: SpaceItem[] = [
       total: 30,
       available: 30,
       status: {
-        fr: "30 postes · Offre 199€ HT ouverte",
-        en: "30 desks · €199 launch tier open",
-        es: "30 puestos · Tarifa 199€ disponible"
+        fr: "30+ postes · 250€ HT/mois",
+        en: "30+ desks · €250/mo",
+        es: "30+ puestos · 250€/mes"
       },
       badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300"
     },
     image: "/images/tourny/open-spaces/open-space-1.png",
     features: {
       fr: [
-        "199€ HT / mois pour les 10 premiers postes réservés",
-        "250€ HT / mois pour les 20 postes suivants",
+        "250€ HT par mois pour un poste permanent en open space",
+        "2 espaces de travail ouverts totalisant plus de 30 postes",
         "Postes spacieux avec cloisonnettes, caissons & fauteuils ergonomiques",
-        "Accès complet cuisines, espace chill & salle de sport"
+        "Accès complet aux 3 cuisines, espaces chill & salle de sport"
       ],
       en: [
-        "€199 excl. VAT / month for the first 10 desks",
-        "€250 excl. VAT / month for the remaining 20 desks",
+        "€250 excl. VAT / month for a dedicated open-space desk",
+        "2 sunlit open-space studios with 30+ desks total",
         "Spacious desks with privacy dividers, drawers & ergonomic seating",
-        "Full access to kitchens, chill-out lounge & gym"
+        "Full access to 3 kitchens, chill-out lounge & gym"
       ],
       es: [
-        "199€ + IVA / mes para los primeros 10 puestos",
-        "250€ + IVA / mes para los 20 puestos restantes",
+        "250€ + IVA / mes por un puesto permanente",
+        "2 zonas open space con más de 30 puestos en total",
         "Amplios escritorios ergonómicos con almacenaje",
-        "Acceso total a cocinas, zona chill y gimnasio"
+        "Acceso total a las 3 cocinas, zona chill y gimnasio"
       ]
     },
     highlight: {
-      fr: "Profitez du tarif préférentiel de 199€ HT/mois sur les 10 premiers postes (30 postes au total).",
-      en: "Lock in the €199 excl. VAT/month rate across our first 10 desks within a 30-desk skylit coworking studio.",
-      es: "Aproveche la tarifa de 199€ + IVA/mes para los 10 primeros puestos (30 puestos en total)."
+      fr: "250€ HT par mois : travaillez au sein de nos 2 open spaces lumineux totalisant plus de 30 postes.",
+      en: "€250 excl. VAT/month for a dedicated desk across our 2 bright open spaces (30+ desks total).",
+      es: "250€ + IVA/mes en nuestros 2 espacios open space luminosos con más de 30 puestos."
     },
     description: {
-      fr: "Un espace coworking lumineux et inspirant sous verrière avec 30 postes ergonomiques, coins lounge et accès à toutes les commodités Maison Tourny.",
-      en: "Bright skylit coworking studio featuring 30 ergonomic desks, acoustic serenity, and full access to all shared building facilities.",
-      es: "Espacio coworking luminoso con 30 puestos ergonómicos y acceso completo a todas las zonas comunes."
+      fr: "Deux espaces coworking lumineux et inspirants avec plus de 30 postes ergonomiques, à 250€ HT/mois, avec accès complet aux 3 cuisines, chill et sport.",
+      en: "Two bright open-space studios featuring 30+ ergonomic desks at €250 excl. VAT/month, including kitchens, chill lounges, and private gym.",
+      es: "Dos luminosos espacios coworking con más de 30 puestos ergonómicos a 250€ + IVA/mes y todas las zonas comunes incluidas."
     }
   },
   {
     id: "open-space-flexible",
     slug: "open-space-journee-demi-journee",
     name: {
-      fr: "Open Space — Pass Journée & Demi-Journée",
-      en: "Open Space — Day & Half-Day Pass",
-      es: "Open Space — Pase Diario y Media Jornada"
+      fr: "Open Space — Pass Journée, ½ Journée & 10 Journées",
+      en: "Open Space — Day, Half-Day & 10-Day Pass",
+      es: "Open Space — Pase Diario, Media Jornada y 10 Días"
     },
     category: "open-space",
     area: {
@@ -582,22 +913,22 @@ export const SPACES: SpaceItem[] = [
       es: "Pase flexible"
     },
     capacity: {
-      fr: "À la demi-journée ou journée",
-      en: "Half-day or full-day flexibility",
-      es: "Media jornada o día completo"
+      fr: "10€ ½j · 20€ jour · 180€ les 10j",
+      en: "€10 ½d · €20 day · €180 / 10 days",
+      es: "10€ ½d · 20€ día · 180€ / 10 días"
     },
     pricing: {
       onRequest: false,
       amount: {
-        fr: "10€ / 20€",
-        en: "€10 / €20",
-        es: "10€ / 20€"
+        fr: "10€ / 20€ / 180€",
+        en: "€10 / €20 / €180",
+        es: "10€ / 20€ / 180€"
       },
       tax: { fr: "HT", en: "excl. VAT", es: "+ IVA" },
       period: {
-        fr: "½j / journée",
-        en: "½-day / full day",
-        es: "½ día / día"
+        fr: "½j / journée / pack 10 journées",
+        en: "½-day / full day / 10-day pack",
+        es: "½ día / día / bono 10 días"
       },
       note: {
         fr: "Réservation instantanée sur Tydeck",
@@ -611,55 +942,55 @@ export const SPACES: SpaceItem[] = [
       total: 30,
       available: 30,
       status: {
-        fr: "10€ HT ½j · 20€ HT journée",
-        en: "€10 ½-day · €20 full day",
-        es: "10€ ½ día · 20€ día"
+        fr: "10€ ½j · 20€ jour · 180€ / 10j",
+        en: "€10 ½d · €20 day · €180 / 10d",
+        es: "10€ ½d · 20€ día · 180€ / 10d"
       },
       badgeClass: "bg-blue-100 text-blue-800 border-blue-300"
     },
     image: "/images/tourny/open-spaces/open-space-2.png",
     features: {
       fr: [
-        "10€ HT la demi-journée / 20€ HT la journée complète",
+        "10€ HT la demi-journée · 20€ HT la journée",
+        "180€ HT le pack de 10 journées",
         "Fibre optique haut débit & lampes de bureau individuelles",
-        "Accès libre aux cuisines équipées, salon chill & salle de sport",
-        "Réservation directe via Tydeck sans engagement"
+        "Accès libre aux 3 cuisines, salon chill & salle de sport"
       ],
       en: [
-        "€10 excl. VAT for half a day / €20 excl. VAT for a full day",
+        "€10 excl. VAT half-day · €20 excl. VAT full day",
+        "€180 excl. VAT for a 10-day flexible pass",
         "Ultra-fast Wi-Fi & dedicated individual task lighting",
-        "Complimentary access to kitchens, chill-out lounge & gym",
-        "Simple zero-commitment reservation on Tydeck"
+        "Complimentary access to 3 kitchens, chill lounge & gym"
       ],
       es: [
-        "10€ + IVA media jornada / 20€ + IVA jornada completa",
+        "10€ + IVA media jornada · 20€ + IVA jornada completa",
+        "180€ + IVA el bono de 10 días",
         "Wi-Fi de alta velocidad e iluminación individual",
-        "Acceso incluido a cocinas, zona chill y gimnasio",
-        "Reserva flexible en Tydeck sin permanencia"
+        "Acceso incluido a cocinas, zona chill y gimnasio"
       ]
     },
     highlight: {
-      fr: "Travaillez à la carte dès 10€ HT la demi-journée ou 20€ HT la journée au cœur de Bordeaux.",
-      en: "Drop in seamlessly from €10 excl. VAT half-day or €20 excl. VAT full day in central Bordeaux.",
-      es: "Trabaje con total flexibilidad desde 10€ + IVA media jornada o 20€ + IVA el día entero."
+      fr: "Travaillez à la carte : 10€ HT la demi-journée, 20€ HT la journée ou 180€ HT les 10 journées.",
+      en: "Flexible drop-in passes: €10 half-day, €20 full day, or €180 for 10 days excl. VAT.",
+      es: "Pase flexible desde 10€ + IVA media jornada, 20€ + IVA el día o 180€ + IVA 10 días."
     },
     description: {
-      fr: "Idéal pour les télétravailleurs, consultants et professionnels de passage recherchant un poste confortable à la journée ou demi-journée.",
-      en: "Perfect for visiting professionals, freelancers, and hybrid workers needing a premium desk by the day or half-day.",
-      es: "Ideal para profesionales en movilidad que necesitan un puesto cómodo por horas o días."
+      fr: "Idéal pour les télétravailleurs et professionnels de passage : réservez à la demi-journée (10€ HT), à la journée (20€ HT) ou en carnet de 10 journées (180€ HT).",
+      en: "Flexible coworking passes for visiting professionals and hybrid workers: €10 half-day, €20 full day, or €180 for 10 days excl. VAT via Tydeck.",
+      es: "Ideal para profesionales en movilidad: pase de media jornada (10€), día completo (20€) o bono de 10 días (180€)."
     }
   },
 
   // =========================================================================
-  // MEETING ROOMS (2 small rooms €120/€200 + 1 large wooden-table room €150/€220)
+  // MEETING ROOMS (Le Lauréat, Conquête, Colère, Diamants)
   // =========================================================================
   {
     id: "meeting-room-small-1",
-    slug: "petite-salle-reunion-intendance",
+    slug: "salle-reunion-le-laureat",
     name: {
-      fr: "Salle de Réunion 1 — Salon Intendance",
-      en: "Meeting Room 1 — Intendance Suite",
-      es: "Sala de Reuniones 1 — Salón Intendance"
+      fr: "Salle de réunion - Le Lauréat",
+      en: "Meeting Room - Le Lauréat",
+      es: "Sala de reuniones - Le Lauréat"
     },
     category: "meeting-room",
     area: {
@@ -681,44 +1012,49 @@ export const SPACES: SpaceItem[] = [
       },
       tax: { fr: "HT", en: "excl. VAT", es: "+ IVA" },
       period: {
-        fr: "½j / journée",
-        en: "½-day / full day",
-        es: "½ día / día"
+        fr: "la demi-journée / la journée",
+        en: "half-day / full day",
+        es: "media jornada / día"
+      },
+      hourlyRate: {
+        fr: "ou 45€ HT par heure",
+        en: "or €45 excl. VAT / hour",
+        es: "o 45€ + IVA por hora"
       },
       note: {
-        fr: "Réservation via Tydeck · Visite possible",
-        en: "Book via Tydeck · Tour available",
-        es: "Reserva en Tydeck · Visita disponible"
+        fr: "Réservation via Tydeck",
+        en: "Book via Tydeck",
+        es: "Reserva en Tydeck"
       }
     },
     bookingMode: "tydeck-and-visit",
     tydeckUrl: TYDECK_URLS.meetingRoom1,
     availability: {
-      total: 2,
-      available: 2,
+      total: 1,
+      available: 1,
       status: {
-        fr: "120€ HT ½j · 200€ HT journée",
-        en: "€120 ½-day · €200 full day",
-        es: "120€ ½ día · 200€ día"
+        fr: "45€ HT/h · 120€ ½j · 200€ jour",
+        en: "€45/hr · €120 ½d · €200 day",
+        es: "45€/h · 120€ ½d · 200€ día"
       },
       badgeClass: "bg-purple-100 text-purple-800 border-purple-300"
     },
     image: "/images/tourny/meeting-rooms/meeting-room-small-1.png",
     features: {
       fr: [
-        "120€ HT la demi-journée / 200€ HT la journée complète",
+        "120€ HT ½j / 200€ HT journée · ou 45€ HT par heure",
         "Grand écran TV de présentation & connexion sans fil",
         "Fibre dédiée, moulures & lumière naturelle",
-        "Accès aux cuisines équipées & boissons pour vos invités"
+        "Accès aux 3 cuisines équipées & boissons pour vos invités"
       ],
       en: [
-        "€120 excl. VAT half-day / €200 excl. VAT full day",
+        "€120 excl. VAT ½-day / €200 full day · or €45 excl. VAT/hr",
         "Large presentation TV display & wireless screen sharing",
         "High-speed fiber, classic mouldings & street view window",
         "Equipped kitchen & hospitality access for all attendees"
       ],
       es: [
-        "120€ + IVA media jornada / 200€ + IVA día entero",
+        "120€ ½ día / 200€ día entero · o 45€ + IVA por hora",
         "Gran pantalla TV de presentación",
         "Fibra dedicada y luz natural con balcón",
         "Acceso a cocina equipada y bebidas para invitados"
@@ -730,18 +1066,18 @@ export const SPACES: SpaceItem[] = [
       es: "Elegante sala de reuniones privada con pantalla de presentación y luz natural."
     },
     description: {
-      fr: "L'une de nos 2 salles de réunion format comité, idéale pour vos réunions d'équipe, entretiens ou présentations clients.",
-      en: "One of two smaller boutique meeting rooms designed for client presentations, interviews, and focused workshops.",
-      es: "Una de nuestras 2 salas de reuniones medianas, ideal para presentaciones y comités."
+      fr: "Salle de réunion format comité idéale pour vos réunions d'équipe, entretiens ou présentations clients (dès 45€ HT/h).",
+      en: "Boutique meeting room designed for client presentations, interviews, and focused workshops (from €45 excl. VAT/hr).",
+      es: "Sala de reuniones ideal para presentaciones y comités (desde 45€ + IVA/h)."
     }
   },
   {
     id: "meeting-room-small-2",
-    slug: "petite-salle-reunion-tourny",
+    slug: "salle-reunion-conquete",
     name: {
-      fr: "Salle de Réunion 2 — Salon Atelier",
-      en: "Meeting Room 2 — Atelier Suite",
-      es: "Sala de Reuniones 2 — Salón Atelier"
+      fr: "Salle de réunion - Conquête",
+      en: "Meeting Room - Conquête",
+      es: "Sala de reuniones - Conquête"
     },
     category: "meeting-room",
     area: {
@@ -763,44 +1099,49 @@ export const SPACES: SpaceItem[] = [
       },
       tax: { fr: "HT", en: "excl. VAT", es: "+ IVA" },
       period: {
-        fr: "½j / journée",
-        en: "½-day / full day",
-        es: "½ día / día"
+        fr: "la demi-journée / la journée",
+        en: "half-day / full day",
+        es: "media jornada / día"
+      },
+      hourlyRate: {
+        fr: "ou 35€ HT par heure",
+        en: "or €35 excl. VAT / hour",
+        es: "o 35€ + IVA por hora"
       },
       note: {
-        fr: "Réservation via Tydeck · Visite possible",
-        en: "Book via Tydeck · Tour available",
-        es: "Reserva en Tydeck · Visita disponible"
+        fr: "Réservation via Tydeck",
+        en: "Book via Tydeck",
+        es: "Reserva en Tydeck"
       }
     },
     bookingMode: "tydeck-and-visit",
     tydeckUrl: TYDECK_URLS.meetingRoom2,
     availability: {
-      total: 2,
-      available: 2,
+      total: 1,
+      available: 1,
       status: {
-        fr: "120€ HT ½j · 200€ HT journée",
-        en: "€120 ½-day · €200 full day",
-        es: "120€ ½ día · 200€ día"
+        fr: "35€ HT/h · 120€ ½j · 200€ jour",
+        en: "€35/hr · €120 ½d · €200 day",
+        es: "35€/h · 120€ ½d · 200€ día"
       },
       badgeClass: "bg-purple-100 text-purple-800 border-purple-300"
     },
     image: "/images/tourny/meeting-rooms/meeting-room-small-2.png",
     features: {
       fr: [
-        "120€ HT la demi-journée / 200€ HT la journée complète",
+        "120€ HT ½j / 200€ HT journée · ou 35€ HT par heure",
         "Grand tableau blanc magnétique & climatisation réversible",
         "Table en bois chaleureuse pour 6 à 8 personnes",
         "Réservation directe via Tydeck ou visite préalable"
       ],
       en: [
-        "€120 excl. VAT half-day / €200 excl. VAT full day",
+        "€120 excl. VAT ½-day / €200 full day · or €35 excl. VAT/hr",
         "Full-width whiteboard & reversible air conditioning",
         "Warm wooden table seating up to 8 attendees",
         "Instant Tydeck booking or building tour available"
       ],
       es: [
-        "120€ + IVA media jornada / 200€ + IVA día entero",
+        "120€ ½ día / 200€ día entero · o 35€ + IVA por hora",
         "Pizarra blanca de gran formato y climatización",
         "Mesa de madera con capacidad para 6 a 8 personas",
         "Reserva vía Tydeck o visita previa disponible"
@@ -812,18 +1153,18 @@ export const SPACES: SpaceItem[] = [
       es: "Sala climatizada con gran pizarra para sesiones creativas y talleres."
     },
     description: {
-      fr: "Notre seconde salle de réunion intime, climatisée et parfaitement équipée pour vos séances de brainstorming et formations.",
-      en: "Our second intimate meeting room, air-conditioned and designed for productive team sessions and workshops.",
-      es: "Nuestra segunda sala mediana, climatizada y equipada para reuniones y formación."
+      fr: "Notre seconde salle de réunion intime, climatisée et parfaitement équipée pour vos séances de brainstorming et formations (dès 35€ HT/h).",
+      en: "Our second intimate meeting room, air-conditioned and designed for productive team sessions and workshops (from €35 excl. VAT/hr).",
+      es: "Nuestra segunda sala mediana, climatizada y equipada para reuniones y formación (desde 35€ + IVA/h)."
     }
   },
   {
     id: "meeting-room-large",
-    slug: "grande-salle-reunion-table-bois",
+    slug: "salle-reunion-colere",
     name: {
-      fr: "Salle de Réunion 3 — Grande Salle (Table en Bois Massif)",
-      en: "Meeting Room 3 — Large Boardroom (Solid Wood Table)",
-      es: "Sala de Reuniones 3 — Gran Sala (Mesa de Madera)"
+      fr: "Salle de réunion - Colère",
+      en: "Meeting Room - Colère",
+      es: "Sala de reuniones - Colère"
     },
     category: "meeting-room",
     area: {
@@ -845,14 +1186,19 @@ export const SPACES: SpaceItem[] = [
       },
       tax: { fr: "HT", en: "excl. VAT", es: "+ IVA" },
       period: {
-        fr: "½j / journée",
-        en: "½-day / full day",
-        es: "½ día / día"
+        fr: "la demi-journée / la journée",
+        en: "half-day / full day",
+        es: "media jornada / día"
+      },
+      hourlyRate: {
+        fr: "ou 50€ HT par heure",
+        en: "or €50 excl. VAT / hour",
+        es: "o 50€ + IVA por hora"
       },
       note: {
-        fr: "Réservation via Tydeck · Visite possible",
-        en: "Book via Tydeck · Tour available",
-        es: "Reserva en Tydeck · Visita disponible"
+        fr: "Réservation via Tydeck",
+        en: "Book via Tydeck",
+        es: "Reserva en Tydeck"
       }
     },
     bookingMode: "tydeck-and-visit",
@@ -861,28 +1207,28 @@ export const SPACES: SpaceItem[] = [
       total: 1,
       available: 1,
       status: {
-        fr: "150€ HT ½j · 220€ HT journée",
-        en: "€150 ½-day · €220 full day",
-        es: "150€ ½ día · 220€ día"
+        fr: "50€ HT/h · 150€ ½j · 220€ jour",
+        en: "€50/hr · €150 ½d · €220 day",
+        es: "50€/h · 150€ ½d · 220€ día"
       },
       badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-300"
     },
     image: "/images/tourny/meeting-rooms/meeting-room-large.png",
     features: {
       fr: [
-        "150€ HT la demi-journée / 220€ HT la journée complète",
+        "150€ HT ½j / 220€ HT journée · ou 50€ HT par heure",
         "Majestueuse table en bois massif, cheminée & murs bleu profond",
         "Grand écran mobile, paperboard & fibre très haut débit",
-        "Accès complet aux cuisines équipées & pauses café"
+        "Accès complet aux 3 cuisines équipées & pauses café"
       ],
       en: [
-        "€150 excl. VAT half-day / €220 excl. VAT full day",
+        "€150 excl. VAT ½-day / €220 full day · or €50 excl. VAT/hr",
         "Bespoke live-edge wooden boardroom table & historic fireplace",
         "Large rolling presentation screen, flipchart & fast fiber",
         "Complimentary access to equipped kitchens & lounges"
       ],
       es: [
-        "150€ + IVA media jornada / 220€ + IVA día entero",
+        "150€ ½ día / 220€ día entero · o 50€ + IVA por hora",
         "Espectacular mesa de madera maciza y chimenea original",
         "Gran pantalla móvil, rotafolios y fibra dedicada",
         "Acceso a cocinas equipadas para pausas de café"
@@ -894,18 +1240,18 @@ export const SPACES: SpaceItem[] = [
       es: "Nuestra sala insignia con su imponente mesa de madera maciza y chimenea histórica."
     },
     description: {
-      fr: "Le lieu d'exception pour vos comités de direction, séminaires ou signatures stratégiques au cœur de Bordeaux.",
-      en: "Ideal for executive boards, strategy offsites, and client workshops in a dramatic heritage setting.",
-      es: "El escenario perfecto para consejos de dirección, seminarios y reuniones clave."
+      fr: "Le lieu d'exception pour vos comités de direction, séminaires ou signatures stratégiques au cœur de Bordeaux (dès 50€ HT/h).",
+      en: "Ideal for executive boards, strategy offsites, and client workshops in a dramatic heritage setting (from €50 excl. VAT/hr).",
+      es: "El escenario perfecto para consejos de dirección, seminarios y reuniones clave (desde 50€ + IVA/h)."
     }
   },
   {
     id: "meeting-room-4",
-    slug: "salle-reunion-4-salon-lounge",
+    slug: "salle-reunion-diamants",
     name: {
-      fr: "Salle de Réunion 4 — Salon Lounge",
-      en: "Meeting Room 4 — Chill Lounge Suite",
-      es: "Sala de Reuniones 4 — Salón Lounge"
+      fr: "Salle de réunion - Diamants",
+      en: "Meeting Room - Diamants",
+      es: "Sala de reuniones - Diamants"
     },
     category: "meeting-room",
     area: {
@@ -921,20 +1267,25 @@ export const SPACES: SpaceItem[] = [
     pricing: {
       onRequest: false,
       amount: {
-        fr: "Sur Tydeck",
-        en: "Live Rates",
-        es: "Ver Tydeck"
+        fr: "220€ / 380€",
+        en: "€220 / €380",
+        es: "220€ / 380€"
       },
-      tax: { fr: "", en: "", es: "" },
+      tax: { fr: "HT", en: "excl. VAT", es: "+ IVA" },
       period: {
-        fr: "tarifs en direct",
-        en: "on Tydeck",
-        es: "en Tydeck"
+        fr: "220€ HT la demi-journée / 380€ HT la journée",
+        en: "€220 excl. VAT half-day / €380 excl. VAT full day",
+        es: "220€ + IVA media jornada / 380€ + IVA día"
+      },
+      hourlyRate: {
+        fr: "ou 70€ HT par heure",
+        en: "or €70 excl. VAT / hour",
+        es: "o 70€ + IVA por hora"
       },
       note: {
-        fr: "Réservation via Tydeck · Visite possible",
-        en: "Book via Tydeck · Tour available",
-        es: "Reserva en Tydeck · Visita disponible"
+        fr: "Réservation via Tydeck",
+        en: "Book via Tydeck",
+        es: "Reserva en Tydeck"
       }
     },
     bookingMode: "tydeck-and-visit",
@@ -943,42 +1294,42 @@ export const SPACES: SpaceItem[] = [
       total: 1,
       available: 1,
       status: {
-        fr: "Jusqu'à 10 pers. · Sur Tydeck",
-        en: "Up to 10 guests · On Tydeck",
-        es: "Hasta 10 pers. · En Tydeck"
+        fr: "70€ HT/h · 220€ ½j · 380€ jour",
+        en: "€70/hr · €220 ½d · €380 day",
+        es: "70€/h · 220€ ½d · 380€ día"
       },
       badgeClass: "bg-teal-100 text-teal-800 border-teal-300"
     },
     image: "/images/tourny/shared/chill-lounge-1.png",
     features: {
       fr: [
+        "220€ HT la demi-journée / 380€ HT la journée · ou 70€ HT par heure",
         "Capacité jusqu'à 10 participants en format créatif",
         "Grand écran de présentation & paperboard sur roulettes",
-        "Canapés cuir, lumière naturelle & ambiance feutrée",
-        "Réservation directe via Tydeck ou visite préalable"
+        "Canapés cuir, lumière naturelle & ambiance feutrée"
       ],
       en: [
+        "€220 excl. VAT ½-day / €380 full day · or €70 excl. VAT/hr",
         "Seats up to 10 people in a warm, creative lounge setup",
         "Large mobile presentation screen & flipchart included",
-        "Leather seating, natural light & acoustic comfort",
-        "Instant Tydeck booking or pre-visit tour available"
+        "Leather seating, natural light & acoustic comfort"
       ],
       es: [
+        "220€ ½ día / 380€ día entero · o 70€ + IVA por hora",
         "Capacidad para 10 personas en formato creativo",
         "Gran pantalla móvil y pizarra para talleres",
-        "Sofás de cuero y abundante luz natural",
-        "Reserva directa en Tydeck o visita previa"
+        "Sofás de cuero y abundante luz natural"
       ]
     },
     highlight: {
-      fr: "Un format salon chaleureux pour vos ateliers créatifs, comités ou réunions informelles jusqu'à 10 personnes.",
-      en: "A relaxed lounge boardroom setting for creative workshops, offsites, and client discussions up to 10 guests.",
+      fr: "Un format salon prestige pour vos ateliers créatifs, comités ou réunions informelles jusqu'à 10 personnes.",
+      en: "A prestigious lounge boardroom setting for creative workshops, offsites, and client discussions up to 10 guests.",
       es: "Un salón acogedor ideal para talleres creativos y reuniones hasta 10 personas."
     },
     description: {
-      fr: "Espace modulable équipé d'un écran sur roulettes et d'assises lounge, réservable à la carte sur Tydeck.",
-      en: "Versatile lounge-style meeting room equipped with mobile presentation display and leather seating, bookable via Tydeck.",
-      es: "Sala tipo lounge equipada con pantalla móvil y sofás confortables, disponible en Tydeck."
+      fr: "Espace modulable d'exception équipé d'un écran sur roulettes et d'assises lounge, réservable à l'heure (70€ HT/h), demi-journée (220€ HT) ou journée (380€ HT).",
+      en: "Versatile lounge-style meeting suite with mobile display and leather seating: €70/hr, €220 half-day, or €380 full day excl. VAT via Tydeck.",
+      es: "Sala tipo lounge equipada con pantalla móvil y sofás confortables: 70€/h, 220€ media jornada o 380€ día completo en Tydeck."
     }
   },
 
@@ -1245,46 +1596,95 @@ export interface BuildingStat {
   unit?: string;
   label: { fr: string; en: string; es: string };
   detail: { fr: string; en: string; es: string };
+  details?: { fr: string[]; en: string[]; es: string[] };
 }
 
 export const BUILDING_STATS: BuildingStat[] = [
   {
-    number: "30",
+    number: "30+",
     label: {
       fr: "Postes en open space",
       en: "Open-space desks",
       es: "Puestos en open space"
     },
     detail: {
-      fr: "Dès 199€ HT/mois · Pass 10€ / 20€",
-      en: "From €199/mo · €10 / €20 pass",
-      es: "Desde 199€/mes · Pase 10€ / 20€"
+      fr: "250€ HT/mois · 10€ ½j · 20€ jour · 180€ (10j)",
+      en: "€250/mo · €10 ½d · €20 day · €180 (10d)",
+      es: "250€/mes · 10€ ½d · 20€ día · 180€ (10d)"
+    },
+    details: {
+      fr: [
+        "250€ HT par mois",
+        "10€ HT la demi-journée",
+        "20€ HT la journée",
+        "180€ HT les 10 journées"
+      ],
+      en: [
+        "€250 excl. VAT per month",
+        "€10 excl. VAT half-day",
+        "€20 excl. VAT full day",
+        "€180 excl. VAT for 10 days"
+      ],
+      es: [
+        "250€ + IVA al mes",
+        "10€ + IVA media jornada",
+        "20€ + IVA jornada completa",
+        "180€ + IVA por 10 días"
+      ]
     }
   },
   {
-    number: "3",
+    number: "4",
     label: {
       fr: "Salles de réunion",
       en: "Meeting rooms",
       es: "Salas de reuniones"
     },
     detail: {
-      fr: "2 petites (120€/200€) · 1 grande (150€/220€)",
-      en: "2 small (€120/€200) · 1 large (€150/€220)",
-      es: "2 medianas (120€/200€) · 1 grande (150€/220€)"
+      fr: "À partir de 35€ HT/h · 120€ ½j · 200€ journée",
+      en: "From €35/hr · €120 ½d · €200 full day",
+      es: "Desde 35€/h · 120€ ½d · 200€ día"
+    },
+    details: {
+      fr: [
+        "À partir de 35€ HT de l'heure",
+        "120€ la demi-journée",
+        "200€ la journée complète"
+      ],
+      en: [
+        "From €35 excl. VAT per hour",
+        "€120 excl. VAT half-day",
+        "€200 excl. VAT full day"
+      ],
+      es: [
+        "Desde 35€ + IVA por hora",
+        "120€ + IVA media jornada",
+        "200€ + IVA jornada completa"
+      ]
     }
   },
   {
-    number: "5+",
+    number: "15+",
     label: {
       fr: "Bureaux privatifs",
       en: "Private offices",
       es: "Oficinas privadas"
     },
     detail: {
-      fr: "Sur devis · Visite sur rendez-vous",
-      en: "Pricing on request · Private tour",
-      es: "Precio a consultar · Visita privada"
+      fr: "Sur devis, visites sur rendez-vous",
+      en: "Pricing on request, tours by appointment",
+      es: "Bajo presupuesto, visitas con cita previa"
+    },
+    details: {
+      fr: [
+        "Sur devis, visites sur rendez-vous"
+      ],
+      en: [
+        "On request, visits by appointment"
+      ],
+      es: [
+        "Bajo consulta, visitas con cita"
+      ]
     }
   },
   {
@@ -1295,9 +1695,20 @@ export const BUILDING_STATS: BuildingStat[] = [
       es: "Zonas comunes incluidas"
     },
     detail: {
-      fr: "Cuisines, salon chill & salle de sport",
-      en: "Kitchens, chill lounge & gym",
-      es: "Cocinas, zona chill y gimnasio"
+      fr: "3 cuisines, salon chill & salle de sport",
+      en: "3 kitchens, chill lounge & gym",
+      es: "3 cocinas, zona chill y gimnasio"
+    },
+    details: {
+      fr: [
+        "3 cuisines, salon chill & salle de sport"
+      ],
+      en: [
+        "3 kitchens, chill lounge & gym"
+      ],
+      es: [
+        "3 cocinas, zona chill y gimnasio"
+      ]
     }
   }
 ];

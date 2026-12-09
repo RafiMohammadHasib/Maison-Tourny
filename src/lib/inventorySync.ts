@@ -31,6 +31,7 @@ export interface SpaceInventoryRecord {
   name_en?: string;
   name_es?: string;
   category: AdminSpaceCategory;
+  hiddenOnWebsite?: boolean;
   area: string;
   area_fr?: string;
   area_en?: string;
@@ -51,6 +52,9 @@ export interface SpaceInventoryRecord {
   period_fr?: string;
   period_en?: string;
   period_es?: string;
+  hourlyRate_fr?: string;
+  hourlyRate_en?: string;
+  hourlyRate_es?: string;
   note?: string;
   note_fr?: string;
   note_en?: string;
@@ -211,6 +215,7 @@ function spaceItemToInventoryRecord(space: SpaceItem): SpaceInventoryRecord {
     name_en: space.name.en,
     name_es: space.name.es,
     category: cat,
+    hiddenOnWebsite: Boolean(space.hiddenOnWebsite),
     area: space.area?.fr || "",
     area_fr: space.area?.fr || "",
     area_en: space.area?.en || "",
@@ -231,6 +236,9 @@ function spaceItemToInventoryRecord(space: SpaceItem): SpaceInventoryRecord {
     period_fr: space.pricing.period.fr,
     period_en: space.pricing.period.en,
     period_es: space.pricing.period.es,
+    hourlyRate_fr: space.pricing.hourlyRate?.fr,
+    hourlyRate_en: space.pricing.hourlyRate?.en,
+    hourlyRate_es: space.pricing.hourlyRate?.es,
     note: space.pricing.note?.fr,
     note_fr: space.pricing.note?.fr,
     note_en: space.pricing.note?.en,
@@ -291,6 +299,7 @@ export function toWebsiteSpaceItem(rec: SpaceInventoryRecord): SpaceItem {
       es: rec.name_es || rec.name_en || rec.name
     },
     category,
+    ...(rec.hiddenOnWebsite ? { hiddenOnWebsite: true } : {}),
     area: {
       fr: rec.area_fr || rec.area || "",
       en: rec.area_en || rec.area || "",
@@ -314,6 +323,15 @@ export function toWebsiteSpaceItem(rec: SpaceInventoryRecord): SpaceItem {
         en: rec.period_en || rec.period || "",
         es: rec.period_es || rec.period || ""
       },
+      ...(rec.hourlyRate_fr || rec.hourlyRate_en || rec.hourlyRate_es
+        ? {
+            hourlyRate: {
+              fr: rec.hourlyRate_fr || rec.hourlyRate_en || "",
+              en: rec.hourlyRate_en || rec.hourlyRate_fr || "",
+              es: rec.hourlyRate_es || rec.hourlyRate_en || rec.hourlyRate_fr || ""
+            }
+          }
+        : {}),
       ...(rec.note || rec.note_fr || rec.note_en
         ? {
             note: {
@@ -376,7 +394,7 @@ export function getUnifiedTenants(providedLeads?: Lead[]): TenantRecord[] {
     } else if (lead.type === "open-space") {
       workstations = lead.workstationCount || 1;
       spaceName = `Open Space — Poste Résident (${workstations} poste${workstations > 1 ? "s" : ""})`;
-      rentStr = `${workstations * 199} € HT / mois`;
+      rentStr = `${workstations * 250} € HT / mois`;
     } else if (lead.type === "meeting-room") {
       spaceName = `Salle de Réunion (${lead.date ? "Réservée le " + lead.date : "Session Confirmée"})`;
       rentStr = lead.timeSlot === "full-day" ? "200 € HT (Journée)" : "120 € HT (Demi-journée)";
@@ -592,7 +610,9 @@ export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[]
 }
 
 export function getPublicWebsiteSpaces(providedLeads?: Lead[]): SpaceItem[] {
-  return getUnifiedSpaces(providedLeads).map(toWebsiteSpaceItem);
+  return getUnifiedSpaces(providedLeads)
+    .filter((s) => !s.hiddenOnWebsite)
+    .map(toWebsiteSpaceItem);
 }
 
 export function getInventoryMetrics(providedLeads?: Lead[]) {
@@ -601,8 +621,8 @@ export function getInventoryMetrics(providedLeads?: Lead[]) {
   const tenants = getUnifiedTenants(leads);
 
   const privateOffices = spaces.filter((s) => s.category === "private");
-  const availableSuitesCount = privateOffices.filter((s) => s.status === "available").length;
-  const totalSuitesCount = privateOffices.length;
+  const availableSuitesCount = privateOffices.filter((s) => s.status === "available" && !s.hiddenOnWebsite).length;
+  const totalSuitesCount = privateOffices.filter((s) => !s.hiddenOnWebsite).length;
 
   const meetingRooms = spaces.filter((s) => s.category === "meeting");
   const availableMeetingRooms = meetingRooms.filter((s) => s.status === "available").length;

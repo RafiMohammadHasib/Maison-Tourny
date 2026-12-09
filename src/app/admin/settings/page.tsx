@@ -123,7 +123,7 @@ export default function SettingsPage() {
   const [paulPhone, setPaulPhone] = useState("+33 5 56 00 22 10");
   const [edgarPhone, setEdgarPhone] = useState("+33 7 81 96 83 95");
   const [agencyEmail, setAgencyEmail] = useState("contact@maisontourny.fr");
-  const [officeAddress, setOfficeAddress] = useState("Quartier Tourny, 33000 Bordeaux");
+  const [officeAddress, setOfficeAddress] = useState("30 Allées de Tourny, 33000 Bordeaux");
   const [officeHours, setOfficeHours] = useState("Monday - Friday: 08:30 AM - 07:00 PM | Saturday: By Appointment (Residents 24/7)");
 
   // Form State: 2. Legal Notice
@@ -134,9 +134,9 @@ export default function SettingsPage() {
   // Form State: 3. Rental Rules & Rates
   const [office17Rate, setOffice17Rate] = useState("On Request (tailored pricing)");
   const [office25Rate, setOffice25Rate] = useState("On Request (tailored pricing)");
-  const [openSpaceRate, setOpenSpaceRate] = useState("€199 excl. VAT/mo (first 10 desks) · €250 excl. VAT/mo (remaining 20)");
-  const [nomadRate, setNomadRate] = useState("€20 excl. VAT full day / €10 excl. VAT half-day");
-  const [meetingRate, setMeetingRate] = useState("Small rooms: €120/€200 excl. VAT · Large wooden table: €150/€220 excl. VAT");
+  const [openSpaceRate, setOpenSpaceRate] = useState("€250 excl. VAT/mo · €10 half-day · €20 full day · €180 for 10 days");
+  const [nomadRate, setNomadRate] = useState("€20 excl. VAT full day / €10 excl. VAT half-day / €180 pack of 10 days");
+  const [meetingRate, setMeetingRate] = useState("From €35 excl. VAT/hr · Half-day €120–€220 · Full day €200–€380");
   const [vatRate, setVatRate] = useState("20%");
   const [depositRule, setDepositRule] = useState("2 months rent excl. VAT");
   const [noticePeriod, setNoticePeriod] = useState("Flexible terms for open space · Tailored for private offices");
@@ -151,7 +151,7 @@ export default function SettingsPage() {
   );
   const [metaTitle, setMetaTitle] = useState("Maison Tourny — Bureaux Privatifs, Open Space & Salles de Réunion à Bordeaux");
   const [metaDescription, setMetaDescription] = useState(
-    "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space (dès 199€ HT/mois), salles de réunion, cuisines, espaces chill et salle de sport au cœur de Bordeaux Tourny."
+    "Maison Tourny : 15 bureaux privatifs sur mesure, 2 open spaces (30+ postes à 250€ HT/mois), 4 salles de réunion (dès 35€ HT/h), 3 cuisines, espaces chill et salle de sport au 30 Allées de Tourny à Bordeaux."
   );
   const [metaKeywords, setMetaKeywords] = useState(
     "coworking bordeaux tourny, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux"

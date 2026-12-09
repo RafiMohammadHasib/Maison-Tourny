@@ -42,7 +42,7 @@ export default function SeoPage() {
   );
   const [metaTitle, setMetaTitle] = useState("Maison Tourny — Bureaux Privatifs, Open Space & Salles de Réunion à Bordeaux");
   const [metaDescription, setMetaDescription] = useState(
-    "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space (dès 199€ HT/mois), salles de réunion, cuisines, espaces chill et salle de sport au cœur de Bordeaux Tourny."
+    "Maison Tourny : 15 bureaux privatifs sur mesure, 2 open spaces (30+ postes à 250€ HT/mois), 4 salles de réunion (dès 35€ HT/h), 3 cuisines, espaces chill et salle de sport au 30 Allées de Tourny à Bordeaux."
   );
   const [metaKeywords, setMetaKeywords] = useState(
     "coworking bordeaux tourny, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux"
@@ -565,7 +565,7 @@ export default function SeoPage() {
             <p className="text-xs sm:text-sm text-[#4d5156] mt-1 leading-relaxed line-clamp-3">
               {metaDescription ||
                 (isEnglish
-                  ? "Maison Tourny: tailored private offices, 30 open-space desks (from €199 excl. VAT/mo), meeting rooms, kitchens, chill lounges & gym in Bordeaux Tourny."
+                  ? "Maison Tourny: tailored private offices, 2 open spaces (30+ desks at €250 excl. VAT/mo), 4 meeting rooms (from €35/hr), 3 kitchens, chill lounges & gym at 30 Allées de Tourny, Bordeaux."
                   : "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space, salles de réunion, cuisines, espaces chill et salle de sport à Bordeaux Tourny.")}
             </p>
 

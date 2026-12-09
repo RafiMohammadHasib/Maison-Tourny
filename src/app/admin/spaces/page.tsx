@@ -37,58 +37,73 @@ import {
 const PHOTO_LIBRARY = [
   {
     url: "/images/tourny/private-offices/office-1.png",
-    label: "Bureau Privatif — Suite Bleu Nuit",
-    enLabel: "Private Office — Deep Navy Suite"
+    label: "Bureau Privatif - Rivière Sans Retour",
+    enLabel: "Private Office - Rivière Sans Retour"
   },
   {
     url: "/images/tourny/private-offices/office-2.png",
-    label: "Bureau Privatif — Suite Tourny Lumière",
-    enLabel: "Private Office — Tourny Daylight Suite"
+    label: "Bureau Privatif - El Dorado",
+    enLabel: "Private Office - El Dorado"
   },
   {
     url: "/images/tourny/private-offices/office-3.png",
-    label: "Bureau Privatif — Grande Suite Acoustique",
-    enLabel: "Private Office — Large Acoustic Suite"
-  },
-  {
-    url: "/images/tourny/private-offices/office-4.png",
-    label: "Bureau Privatif — Suite Cheminée Marbre",
-    enLabel: "Private Office — Marble Fireplace Suite"
+    label: "Bureau Privatif - Citizen Kane",
+    enLabel: "Private Office - Citizen Kane"
   },
   {
     url: "/images/tourny/private-offices/office-5.png",
-    label: "Bureau Privatif — Suite Mansardée & Salon",
-    enLabel: "Private Office — Top-Floor Lounge Suite"
+    label: "Bureau Privatif - La Panthère Rose",
+    enLabel: "Private Office - La Panthère Rose"
+  },
+  {
+    url: "/images/tourny/private-offices/office-casablanca.jpg",
+    label: "Bureau Privatif - Casablanca (10 postes)",
+    enLabel: "Private Office - Casablanca (10 desks)"
+  },
+  {
+    url: "/images/tourny/private-offices/office-fenetre-sur-cour.png",
+    label: "Bureau Privatif - Fenêtre sur Cour (4 postes)",
+    enLabel: "Private Office - Fenêtre sur Cour (4 desks)"
+  },
+  {
+    url: "/images/tourny/private-offices/office-le-guepard.png",
+    label: "Bureau Privatif - Le Guépard (4 postes)",
+    enLabel: "Private Office - Le Guépard (4 desks)"
+  },
+  {
+    url: "/images/tourny/private-offices/office-un-singe-en-hiver.png",
+    label: "Bureau Privatif - Un singe en hiver (4 postes)",
+    enLabel: "Private Office - Un singe en hiver (4 desks)"
   },
   {
     url: "/images/tourny/open-spaces/open-space-1.png",
-    label: "Open Space — Abonnement (30 postes)",
-    enLabel: "Open Space — Monthly Desk (30 desks)"
+    label: "Open Space — Abonnement (250€ HT/mois)",
+    enLabel: "Open Space — Monthly Desk (€250/mo)"
   },
   {
     url: "/images/tourny/open-spaces/open-space-2.png",
-    label: "Open Space — Pass Journée / ½ Journée",
-    enLabel: "Open Space — Day & Half-Day Pass"
+    label: "Open Space — Pass 10€ / 20€ / 180€",
+    enLabel: "Open Space — €10 / €20 / €180 Pass"
   },
   {
     url: "/images/tourny/meeting-rooms/meeting-room-small-1.png",
-    label: "Salle de Réunion 1 — Salon Intendance",
-    enLabel: "Meeting Room 1 — Intendance Suite"
+    label: "Salle de réunion - Le Lauréat (45€/h)",
+    enLabel: "Meeting Room - Le Lauréat (€45/hr)"
   },
   {
     url: "/images/tourny/meeting-rooms/meeting-room-small-2.png",
-    label: "Salle de Réunion 2 — Salon Atelier",
-    enLabel: "Meeting Room 2 — Atelier Suite"
+    label: "Salle de réunion - Conquête (35€/h)",
+    enLabel: "Meeting Room - Conquête (€35/hr)"
   },
   {
     url: "/images/tourny/meeting-rooms/meeting-room-large.png",
-    label: "Salle de Réunion 3 — Table en Bois Massif",
-    enLabel: "Meeting Room 3 — Large Boardroom"
+    label: "Salle de réunion - Colère (50€/h)",
+    enLabel: "Meeting Room - Colère (€50/hr)"
   },
   {
     url: "/images/tourny/shared/chill-lounge-1.png",
-    label: "Salle 4 / Salon Lounge",
-    enLabel: "Room 4 / Chill Lounge Suite"
+    label: "Salle de réunion - Diamants (70€/h)",
+    enLabel: "Meeting Room - Diamants (€70/hr)"
   },
   {
     url: "/images/tourny/shared/kitchen-1.png",
@@ -654,8 +669,8 @@ export default function SpacesInventoryPage() {
           </div>
           <p className="text-[11px] text-emerald-700 font-medium mt-1 truncate">
             {isEnglish
-              ? "10 desks €199/mo · 20 at €250 · €10/€20 pass"
-              : "10 postes à 199€ · 20 à 250€ · Pass 10€/20€"}
+              ? "€250/mo · €10 ½d · €20 day · €180 (10d)"
+              : "250€/mois · 10€ ½j · 20€ jour · 180€ (10j)"}
           </p>
         </div>
 
@@ -677,8 +692,8 @@ export default function SpacesInventoryPage() {
           </div>
           <p className="text-[11px] text-calve-muted mt-1 truncate">
             {isEnglish
-              ? "2 small (€120/€200) · Large (€150/€220) · Lounge"
-              : "2 petites (120€/200€) · Grande (150€/220€) · Salon"}
+              ? "From €35/hr · €120–€220 ½d · €200–€380 day"
+              : "Dès 35€/h · 120€–220€ ½j · 200€–380€ jour"}
           </p>
         </div>
       </div>
@@ -700,7 +715,7 @@ export default function SpacesInventoryPage() {
               onClick={() => setCategoryFilter(tab.id as any)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 active
-                  ? "bg-calve-charcoal text-white shadow-xs"
+                  ? "bg-calve-slate text-white shadow-xs"
                   : "bg-white hover:bg-calve-stone/60 text-calve-charcoal/80 border border-calve-border/80"
               }`}
             >
@@ -772,6 +787,13 @@ export default function SpacesInventoryPage() {
                         </span>
                       </div>
                     )}
+                    {space.hiddenOnWebsite && (
+                      <div className="absolute top-3 left-3">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-calve-slate/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-md shadow-xs">
+                          <span>{isEnglish ? "Hidden on Website" : "Masqué sur le site"}</span>
+                        </span>
+                      </div>
+                    )}
                     <div className="absolute top-3 right-3">
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md shadow-xs ${
@@ -839,10 +861,15 @@ export default function SpacesInventoryPage() {
 
                     {/* Price Block */}
                     <div className="pt-2 border-t border-slate-100">
-                      <div className="flex items-baseline justify-between gap-2">
+                      <div className="flex items-baseline justify-between gap-2 flex-wrap">
                         <span className="text-xl font-extrabold text-calve-charcoal whitespace-nowrap tabular-nums">
                           {displayPrice}
                         </span>
+                        {(isEnglish ? space.hourlyRate_en : space.hourlyRate_fr) && (
+                          <span className="text-[11px] font-bold text-calve-charcoal bg-calve-slate/25 border border-calve-slate/50 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                            {isEnglish ? space.hourlyRate_en : space.hourlyRate_fr}
+                          </span>
+                        )}
                       </div>
                       {displayPeriod && (
                         <span className="text-xs text-calve-muted block mt-0.5">

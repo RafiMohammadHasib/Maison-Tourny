@@ -3,16 +3,17 @@
 /* Tailwind CSS v4 Design Tokens */
 @theme {
   --font-sans: var(--font-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-calve-slate: #58639c;
-  --color-calve-slate-light: #a5aed7;
-  --color-calve-slate-dark: #3e4675;
+  --font-display: "Meizola Black Semi Condensed", "Meizola", var(--font-sans), sans-serif;
+  --color-calve-slate: #a5aed6;
+  --color-calve-slate-light: #c7cde9;
+  --color-calve-slate-dark: #8b95c6;
   --color-calve-slate-deep: #222745;
   --color-calve-cream: #fcf8ed;
   --color-calve-stone: #eef0f8;
   --color-calve-sand: #dfe3f2;
   --color-calve-charcoal: #181b2e;
   --color-calve-muted: #5c6382;
-  --color-calve-accent: #737cc2;
+  --color-calve-accent: #a5aed6;
   --color-calve-border: #d8ddf0;
 }
 
@@ -37,7 +38,7 @@ body {
 }
 
 ::selection {
-  background-color: #58639c;
+  background-color: #a5aed6;
   color: #fcf8ed;
 }
 
@@ -49,11 +50,11 @@ body {
   background: #eef0f8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #a5aed7;
+  background: #a5aed6;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #58639c;
+  background: #8b95c6;
 }
 
 /* Lenis smooth scrolling rules */

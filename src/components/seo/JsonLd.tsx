@@ -28,10 +28,11 @@ export default function JsonLd() {
           "https://www.maisontourny.fr/images/tourny/meeting-rooms/meeting-room-large.png"
         ],
         "description":
-          "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space (dès 199€ HT/mois), 3 salles de réunion, cuisines équipées, salons chill-out et salle de sport au cœur de Bordeaux Tourny.",
+          "Un sublime bâtiment du XVIIIe siècle de 900 m² composé de 15 bureaux privatifs sur devis, 2 open spaces (30+ postes), 4 salles de réunion (dès 35€ HT/h), 3 cuisines, salons chill-out et salle de sport au 30 Allées de Tourny à Bordeaux.",
         "email": "contact@maisontourny.fr",
         "address": {
           "@type": "PostalAddress",
+          "streetAddress": "30 Allées de Tourny",
           "addressLocality": "Bordeaux",
           "postalCode": "33000",
           "addressRegion": "Gironde, Nouvelle-Aquitaine",
@@ -39,10 +40,10 @@ export default function JsonLd() {
         },
         "geo": {
           "@type": "GeoCoordinates",
-          "latitude": 44.8442,
-          "longitude": -0.5778
+          "latitude": 44.8438889,
+          "longitude": -0.5766667
         },
-        "hasMap": "https://maps.google.com/?q=Place+Tourny+33000+Bordeaux",
+        "hasMap": "https://maps.app.goo.gl/cu9M6MCnkcL1XZqQA",
         "openingHoursSpecification": [
           {
             "@type": "OpeningHoursSpecification",
@@ -57,22 +58,22 @@ export default function JsonLd() {
         "amenityFeature": [
           {
             "@type": "LocationFeatureSpecification",
-            "name": "Bureaux privatifs sur mesure (sur demande)",
+            "name": "15 Bureaux privatifs sur mesure (sur demande)",
             "value": true
           },
           {
             "@type": "LocationFeatureSpecification",
-            "name": "Open space 30 postes (199€/250€ HT mois · 10€/20€ HT pass)",
+            "name": "2 Open spaces 30+ postes (250€ HT mois · 10€/20€ HT pass · 180€ HT 10j)",
             "value": true
           },
           {
             "@type": "LocationFeatureSpecification",
-            "name": "3 Salles de réunion équipées (2 petites & 1 grande table en bois)",
+            "name": "4 Salles de réunion équipées (à partir de 35€ HT/h)",
             "value": true
           },
           {
             "@type": "LocationFeatureSpecification",
-            "name": "Cuisines équipées, salons chill-out & salle de sport sur place",
+            "name": "3 Cuisines équipées, salons chill-out & salle de sport sur place",
             "value": true
           }
         ]
@@ -86,7 +87,7 @@ export default function JsonLd() {
             "name": "Quels sont les tarifs des postes en open space chez Maison Tourny ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Maison Tourny propose 30 postes en open space : 199€ HT/mois pour les 10 premiers postes, 250€ HT/mois pour les suivants, ainsi que des pass à 10€ HT la demi-journée et 20€ HT la journée complète."
+              "text": "Maison Tourny propose 2 open spaces de 30+ postes : 250€ HT/mois en abonnement, 10€ HT la demi-journée, 20€ HT la journée complète et 180€ HT le pack de 10 journées."
             }
           },
           {
@@ -94,7 +95,7 @@ export default function JsonLd() {
             "name": "Quels sont les tarifs des salles de réunion chez Maison Tourny ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "2 petites salles de réunion sont proposées à 120€ HT la demi-journée / 200€ HT la journée, et la grande salle avec table en bois à 150€ HT la demi-journée / 220€ HT la journée."
+              "text": "Nos 4 salles de réunion démarrent à 35€ HT de l'heure : Le Lauréat (120€/200€ HT ou 45€/h), Conquête (120€/200€ HT ou 35€/h), Colère (150€/220€ HT ou 50€/h) et Diamants (220€/380€ HT ou 70€/h)."
             }
           },
           {

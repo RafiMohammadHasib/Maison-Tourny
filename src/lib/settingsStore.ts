@@ -41,14 +41,14 @@ export const DEFAULT_SEO_SETTINGS: SeoSettings = {
   googleSearchConsole: "x6PyptfUZpTT1LWFaEJEzgoTPkTt3_4s9j48E-ZJmdI",
   metaTitle: "Maison Tourny — Bureaux Privatifs, Open Space & Salles de Réunion à Bordeaux",
   metaDescription:
-    "Maison Tourny : bureaux privatifs sur mesure, 30 postes en open space (dès 199€ HT/mois), 3 salles de réunion, cuisines, espaces chill et salle de sport au cœur de Bordeaux Tourny.",
+    "Maison Tourny : 15 bureaux privatifs sur mesure, 2 open spaces (30+ postes à 250€ HT/mois), 4 salles de réunion (dès 35€ HT/h), 3 cuisines, espaces chill et salle de sport au 30 Allées de Tourny à Bordeaux.",
   metaKeywords:
     "coworking bordeaux tourny, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux",
   canonicalUrl: "https://maisontourny.fr",
   allowIndexing: true,
   ogTitle: "Maison Tourny — Bureaux Privatifs & Coworking Bordeaux Tourny",
   ogDescription:
-    "Escalier monumental, façade historique, bureaux privatifs sur devis, 30 postes open space, 3 salles de réunion, cuisines, chill-out & salle de sport.",
+    "Un sublime bâtiment du XVIIIe siècle de 900 m² composé de 15 bureaux privatifs, 2 open spaces, 4 salles de réunion, 3 cuisines et salle de sport au 30 Allées de Tourny.",
   ogImage: "/images/tourny/building/facade-front.png",
   customHeadCode: "",
   customBodyCode: ""
@@ -76,12 +76,12 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     heroBadge: "Coworking & Bureaux Privatifs · Bordeaux Tourny",
     heroBadge_en: "High-end Coworking & Private Offices · Bordeaux Tourny",
     heroDesc:
-      "Un hôtel particulier d'exception alliant bureaux privatifs sur mesure, 30 postes open space, 3 salles de réunion et espaces de vie partagés avec salle de sport.",
+      "Un sublime bâtiment du XVIIIe siècle de 900 m² composé de 15 bureaux privatifs, 2 open spaces, 4 salles de réunion, 3 cuisines et salle de sport.",
     heroDesc_en:
-      "An iconic Bordeaux building combining bespoke private offices, 30 open-space desks, 3 meeting rooms, and shared kitchens, chill-out lounges & a private gym.",
+      "A magnificent 18th-century, 900 sqm building featuring 15 private offices, 2 open spaces, 4 meeting rooms, 3 kitchens, and a private gym.",
     office17Price: "Sur devis",
-    office25Price: "Sur devis",
-    openSpacePrice: "199€ / 250€ HT"
+    office25Price: "À partir de 35€ HT/h · 120€–380€",
+    openSpacePrice: "250€ HT/mois · Pass 10€ / 20€ / 180€"
   },
   settings_identity: {
     agencyName: "MAISON TOURNY",
@@ -89,7 +89,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     paulPhone: "+33 5 56 00 22 10",
     edgarPhone: "+33 7 81 96 83 95",
     agencyEmail: "contact@maisontourny.fr",
-    officeAddress: "Quartier Tourny, 33000 Bordeaux",
+    officeAddress: "30 Allées de Tourny, 33000 Bordeaux",
     officeHours:
       "Monday - Friday: 08:30 AM - 07:00 PM | Saturday: By Appointment (Residents 24/7)",
     siret: "944 393 487 00011",
@@ -99,9 +99,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   settings_rental: {
     office17Rate: "On Request (tailored pricing)",
     office25Rate: "On Request (tailored pricing)",
-    openSpaceRate: "€199 excl. VAT/mo (first 10 desks) · €250 excl. VAT/mo (remaining 20)",
-    nomadRate: "€20 excl. VAT full day / €10 excl. VAT half-day",
-    meetingRate: "Small rooms: €120/€200 excl. VAT · Large wooden table: €150/€220 excl. VAT",
+    openSpaceRate: "€250 excl. VAT/mo · €10 half-day · €20 full day · €180 for 10 days",
+    nomadRate: "€20 excl. VAT full day / €10 excl. VAT half-day / €180 pack of 10 days",
+    meetingRate: "From €35 excl. VAT/hr · Half-day €120–€220 · Full day €200–€380",
     vatRate: "20%",
     depositRule: "2 months rent excl. VAT (Tailored on private offices)",
     noticePeriod: "Flexible terms for open space · Tailored for private offices",
@@ -110,7 +110,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   settings_system: {
     metaTitle: "Maison Tourny — Private Offices & Coworking Bordeaux Tourny",
     instagramAccount: "@maisontourny",
-    gpsCoordinates: "44.8442° N, 0.5786° W (Place des Quinconces / Tourny)",
+    gpsCoordinates: "44.8439° N, 0.5767° W (30 Allées de Tourny, Bordeaux)",
     leadDispatcherEmail: "admin@maisontourny.fr"
   },
   settings_seo: DEFAULT_SEO_SETTINGS,

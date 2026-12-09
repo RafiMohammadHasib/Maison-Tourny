@@ -28,37 +28,37 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
           : "Open Space — Pase Flexible",
       tagline:
         language === "fr"
-          ? "Demi-journée ou journée complète (30 postes)"
+          ? "Demi-journée, journée ou pack 10 journées (30+ postes)"
           : language === "en"
-          ? "Half-day or full-day drop-in access (30 desks)"
-          : "Acceso por media jornada o día completo",
+          ? "Half-day, full-day, or 10-day drop-in access"
+          : "Media jornada, día completo o bono 10 días",
       price: language === "fr" || language === "es" ? "10€ / 20€" : "€10 / €20",
       tax: language === "fr" ? "HT" : language === "es" ? "+ IVA" : "excl. VAT",
       period:
         language === "fr"
-          ? "demi-journée (10€) / journée (20€)"
+          ? "½ journée (10€) / journée (20€) / 10 journées (180€ HT)"
           : language === "en"
-          ? "half-day (€10) / full day (€20)"
-          : "media jornada (10€) / día (20€)",
+          ? "half-day (€10) / full day (€20) / 10 days (€180)"
+          : "½ día (10€) / día (20€) / 10 días (180€)",
       popular: false,
       onRequest: false,
       features:
         language === "fr"
           ? [
               "10€ HT la demi-journée · 20€ HT la journée",
-              "Accès aux 30 postes lumineux en open space",
-              "Cuisines équipées & bar à café inclus",
+              "180€ HT le pack de 10 journées",
+              "Accès aux 2 open spaces lumineux (30+ postes)",
+              "3 cuisines équipées & bars à café inclus",
               "Espaces détente chill-out accessibles",
-              "Salle de sport privée sur place incluse",
-              "Fibre optique ultra-rapide"
+              "Salle de sport privée sur place incluse"
             ]
           : [
               "€10 excl. VAT half-day · €20 excl. VAT full day",
-              "Seat in our bright 30-desk coworking space",
-              "Full access to equipped kitchens & coffee bars",
+              "€180 excl. VAT for 10 flexible days",
+              "Seats across 2 bright open spaces (30+ desks)",
+              "3 equipped kitchens & coffee bars included",
               "Sunlit chill-out lounges included",
-              "Complimentary access to private on-site gym",
-              "High-speed dedicated fiber Wi-Fi"
+              "Complimentary access to private on-site gym"
             ]
     },
     {
@@ -68,42 +68,42 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
       directFormOnly: true,
       name:
         language === "fr"
-          ? "Open Space — À l'Année / Mensuel"
+          ? "Open Space — Mensuel"
           : language === "en"
-          ? "Open Space — Year-Round / Monthly"
-          : "Open Space — Anual / Mensual",
+          ? "Open Space — Monthly Desk"
+          : "Open Space — Mensual",
       tagline:
         language === "fr"
-          ? "30 postes au total · Offre 10 premiers postes"
+          ? "2 open spaces · 30+ postes permanents"
           : language === "en"
-          ? "30 desks total · Launch rate on first 10"
-          : "30 puestos totales · Tarifa especial",
-      price: language === "fr" || language === "es" ? "199€ / 250€" : "€199 / €250",
+          ? "2 open spaces · 30+ dedicated desks"
+          : "2 open spaces · 30+ puestos",
+      price: language === "fr" || language === "es" ? "250€" : "€250",
       tax: language === "fr" ? "HT" : language === "es" ? "+ IVA" : "excl. VAT",
       period:
         language === "fr"
-          ? "par mois (199€ 10 premiers postes, puis 250€)"
+          ? "par mois (demande directe sur le site)"
           : language === "en"
-          ? "per month (€199 first 10 desks · €250 after)"
-          : "al mes (199€ 10 primeros · luego 250€)",
+          ? "per month (direct website request)"
+          : "al mes (solicitud directa web)",
       popular: true,
       onRequest: false,
       features:
         language === "fr"
           ? [
-              "199€ HT/mois pour les 10 premiers postes",
-              "250€ HT/mois pour les 20 postes suivants",
+              "250€ HT par mois pour votre poste attitré",
+              "2 open spaces totalisant 30+ postes ergonomiques",
               "Accès sécurisé 24h/24 et 7j/7",
-              "Cuisines équipées, salons chill & salle de sport",
-              "Éclairage individuel & rangements",
+              "3 cuisines équipées, salons chill & salle de sport",
+              "Éclairage individuel & caisson de rangement",
               "Demande directe et visite via notre formulaire"
             ]
           : [
-              "€199 excl. VAT/mo for the first 10 desks",
-              "€250 excl. VAT/mo for the remaining 20 desks",
+              "€250 excl. VAT per month for your dedicated desk",
+              "2 open spaces totaling 30+ ergonomic desks",
               "24/7 secure member access",
-              "Kitchens, chill-out lounges & gym included",
-              "Ergonomic chairs & personal desk storage",
+              "3 kitchens, chill-out lounges & gym included",
+              "Personal desk lighting & lockable storage",
               "Direct request & tour via our website form"
             ]
     },
@@ -112,10 +112,10 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
       enquiryId: "meeting-room",
       tydeckUrl: meetingTydeck,
       roomLinks: [
-        { label: language === "fr" ? "Salle 1 (6p)" : "Room 1 (6p)", href: TYDECK_URLS.meetingRoom1 },
-        { label: language === "fr" ? "Salle 2 (6p)" : "Room 2 (6p)", href: TYDECK_URLS.meetingRoom2 },
-        { label: language === "fr" ? "Salle 3 (10p)" : "Room 3 (10p)", href: TYDECK_URLS.meetingRoom3 },
-        { label: language === "fr" ? "Salle 4 (10p)" : "Room 4 (10p)", href: TYDECK_URLS.meetingRoom4 },
+        { label: language === "fr" ? "Le Lauréat (6p)" : "Le Lauréat (6p)", href: TYDECK_URLS.meetingRoom1 },
+        { label: language === "fr" ? "Conquête (6p)" : "Conquête (6p)", href: TYDECK_URLS.meetingRoom2 },
+        { label: language === "fr" ? "Colère (10p)" : "Colère (10p)", href: TYDECK_URLS.meetingRoom3 },
+        { label: language === "fr" ? "Diamants (10p)" : "Diamants (10p)", href: TYDECK_URLS.meetingRoom4 },
       ],
       name:
         language === "fr"
@@ -125,37 +125,37 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
           : "Salas de Reuniones (4 salas)",
       tagline:
         language === "fr"
-          ? "2 petites salles, 1 grande table en bois & 1 salon"
+          ? "À l'heure (dès 35€ HT/h), ½ journée ou journée"
           : language === "en"
-          ? "2 smaller rooms, 1 large wooden-table & lounge room"
-          : "2 salas medianas, 1 gran sala de madera y salón",
-      price: language === "fr" || language === "es" ? "120€ – 220€" : "€120 – €220",
+          ? "Hourly (from €35/hr), half-day or full day"
+          : "Por horas (desde 35€/h), ½ día o día completo",
+      price: language === "fr" ? "Dès 35€ /h" : language === "es" ? "Desde 35€ /h" : "From €35 /hr",
       tax: language === "fr" ? "HT" : language === "es" ? "+ IVA" : "excl. VAT",
       period:
         language === "fr"
-          ? "Petites: 120€/200€ · Grande: 150€/220€ (½j / journée)"
+          ? "½j 120€–220€ HT · Journée 200€–380€ HT"
           : language === "en"
-          ? "Small: €120/€200 · Large: €150/€220 (½ day / full day)"
-          : "Mediana: 120€/200€ · Grande: 150€/220€",
+          ? "½-day €120–€220 · Full day €200–€380 excl. VAT"
+          : "½ día 120€–220€ · Día 200€–380€",
       popular: false,
       onRequest: false,
       features:
         language === "fr"
           ? [
-              "2 petites salles : 120€ HT ½j / 200€ HT journée",
-              "Grande salle (table bois) : 150€ HT ½j / 220€ HT journée",
-              "Écrans de présentation & tableaux blancs",
-              "Fibre haut débit & climatisation",
-              "Cuisines & espaces détente pour vos invités",
-              "Réservation directe via Tydeck ou visite"
+              "Le Lauréat (6p) : 120€ / 200€ HT · ou 45€ HT par heure",
+              "Conquête (6p) : 120€ / 200€ HT · ou 35€ HT par heure",
+              "Colère (10p) : 150€ / 220€ HT · ou 50€ HT par heure",
+              "Diamants (10p) : 220€ HT ½j / 380€ HT journée · ou 70€ HT/h",
+              "Écrans de présentation, tableaux blancs & fibre",
+              "3 cuisines & espaces détente pour vos invités"
             ]
           : [
-              "2 smaller rooms: €120 ½-day / €200 full day excl. VAT",
-              "Large wooden-table room: €150 ½-day / €220 full day",
-              "Presentation displays & whiteboards",
-              "High-speed fiber & air conditioning",
-              "Shared kitchen & coffee access for guests",
-              "Direct Tydeck reservation or pre-visit tour"
+              "Le Lauréat (6p): €120 / €200 excl. VAT · or €45 excl. VAT/hr",
+              "Conquête (6p): €120 / €200 excl. VAT · or €35 excl. VAT/hr",
+              "Colère (10p): €150 / €220 excl. VAT · or €50 excl. VAT/hr",
+              "Diamants (10p): €220 ½-day / €380 full day · or €70 excl. VAT/hr",
+              "Presentation displays, whiteboards & fast fiber",
+              "3 kitchens & coffee lounges for your guests"
             ]
     },
     {
@@ -187,17 +187,17 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
       features:
         language === "fr"
           ? [
-              "Bureaux privatifs fermés & meublés",
+              "15+ bureaux privatifs fermés & meublés",
               "Moulures d'époque, cheminées & lumière naturelle",
-              "Accès libre cuisines, salons chill & salle de sport",
+              "Accès libre aux 3 cuisines, salons chill & salle de sport",
               "Configuration adaptée à la taille de votre équipe",
               "Fibre optique dédiée & accès 24h/24",
               "Visite privée sur rendez-vous"
             ]
           : [
-              "Private enclosed furnished office suites",
+              "15+ private enclosed furnished office suites",
               "Historic architecture, daylight & oak floors",
-              "Full access to kitchens, chill lounge & gym",
+              "Full access to 3 kitchens, chill lounge & gym",
               "Tailored pricing based on your exact needs",
               "Dedicated fiber & 24/7 secure access",
               "Schedule a building or office tour"
@@ -234,7 +234,7 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
             >
               {plan.popular && (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-calve-slate text-white text-[11px] font-bold tracking-wider uppercase shadow-xs whitespace-nowrap">
-                  {language === "en" ? "10 Launch Desks at €199" : language === "es" ? "10 puestos a 199€" : "10 premiers postes à 199€"}
+                  {language === "en" ? "2 Open Spaces · 30+ Desks" : language === "es" ? "2 Open Spaces · 30+ Puestos" : "2 Open Spaces · 30+ Postes"}
                 </div>
               )}
 
@@ -288,7 +288,7 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
                           href={rl.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="py-2 px-2.5 rounded-lg bg-calve-charcoal text-white hover:bg-calve-slate text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
+                          className="py-2 px-2.5 rounded-lg bg-calve-slate text-white hover:bg-calve-slate-dark text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
                         >
                           <span>{rl.label}</span>
                           <ExternalLink className="w-3 h-3 opacity-80" />
@@ -304,7 +304,7 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
                     className={`w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs ${
                       plan.popular
                         ? "bg-calve-slate text-white hover:bg-calve-slate-dark"
-                        : "bg-calve-charcoal text-white hover:bg-calve-slate"
+                        : "bg-calve-slate text-white hover:bg-calve-slate-dark"
                     }`}
                   >
                     <span>{language === "fr" ? "Réserver sur Tydeck" : "Book via Tydeck"}</span>
@@ -317,7 +317,7 @@ export default function PricingSection({ language, onOpenEnquiry }: PricingSecti
                   onClick={() => onOpenEnquiry(plan.enquiryId, `Pricing Book a Visit: ${plan.name}`)}
                   className={`w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     plan.onRequest || ("directFormOnly" in plan && plan.directFormOnly)
-                      ? "bg-calve-charcoal text-white hover:bg-calve-slate shadow-xs"
+                      ? "bg-calve-slate text-white hover:bg-calve-slate-dark shadow-xs"
                       : "bg-calve-stone/60 hover:bg-calve-stone text-calve-charcoal border border-calve-border"
                   }`}
                 >
