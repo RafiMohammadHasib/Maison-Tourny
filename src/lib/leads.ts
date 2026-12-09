@@ -89,20 +89,41 @@ export function saveLeads(leads: Lead[]): boolean {
   }
 }
 
-export function addLead(newLeadData: Omit<Lead, "id" | "createdAt" | "updatedAt" | "notes"> & { notes?: LeadNote[] }): Lead {
+export function addLead(
+  newLeadData: Omit<Lead, "id" | "createdAt" | "updatedAt" | "notes"> & {
+    id?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    notes?: LeadNote[];
+  }
+): Lead {
   const leads = getLeads();
   const counter = leads.length + 1;
+  const now = new Date().toISOString();
+  const uniqueSuffix = `${Date.now().toString(36).slice(-4)}${Math.random().toString(36).slice(2, 4)}`.toUpperCase();
   const newLead: Lead = {
     ...newLeadData,
-    id: `MT-2026-${String(counter).padStart(3, "0")}`,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    id: newLeadData.id || `MT-2026-${String(counter).padStart(3, "0")}-${uniqueSuffix}`,
+    createdAt: newLeadData.createdAt || now,
+    updatedAt: newLeadData.updatedAt || now,
     notes: newLeadData.notes || []
   };
 
   leads.unshift(newLead);
   saveLeads(leads);
   return newLead;
+}
+
+export function upsertLead(lead: Lead): Lead {
+  const leads = getLeads();
+  const index = leads.findIndex((l) => l.id === lead.id);
+  if (index === -1) {
+    leads.unshift(lead);
+  } else {
+    leads[index] = lead;
+  }
+  saveLeads(leads);
+  return lead;
 }
 
 export function updateLead(id: string, updates: Partial<Omit<Lead, "id" | "createdAt">>): Lead | null {

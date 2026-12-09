@@ -2,7 +2,7 @@
 /**
  * Maison Tourny — OVH Database Bridge Visual Diagnostic Tool
  * Open this file in your browser after uploading to OVH:
- * e.g., https://uwenyoi.cluster131.hosting.ovh.net/maison-api/test.php
+ * e.g., https://uwenyoi.cluster131.hosting.ovh.net/tourny-api/test.php
  */
 
 require_once __DIR__ . '/config.php';

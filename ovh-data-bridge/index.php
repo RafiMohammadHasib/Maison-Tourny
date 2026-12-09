@@ -1,7 +1,7 @@
 <?php
 /**
  * Maison Tourny — OVH Database REST API Bridge
- * Connects the Next.js frontend / server with OVH MySQL database (uwenyoimaison)
+ * Connects the Next.js frontend / server with OVH MySQL database (uwenyoitourny)
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -68,7 +68,9 @@ function formatLeadRow($row) {
         'company'          => $row['company'] ?? '',
         'type'             => $row['type'],
         'officeSize'       => $row['office_size'] ?? '',
-        'workstationCount' => isset($row['workstation_count']) ? (int)$row['workstation_count'] : 1,
+        'budget'           => $row['budget'] ?? '',
+        'teamSize'         => $row['team_size'] ?? '',
+        'workstationCount' => isset($row['workstation_count']) && $row['workstation_count'] !== null ? (int)$row['workstation_count'] : null,
         'openSpacePlan'    => $row['open_space_plan'] ?? null,
         'date'             => $row['date'] ?? '',
         'timeSlot'         => $row['time_slot'] ?? '',
@@ -183,9 +185,9 @@ function computeCrmStats($pdo) {
         'visited'        => $visited,
         'won'            => $won,
         'conversionRate' => $conversionRate,
-        'activeOffices'  => '2 disponibles / 5 total',
-        'clientRating'   => '4.9 / 5',
-        'retentionRate'  => '98%'
+        'activeOffices'  => 'Bureaux sur devis · Open Space 30 postes',
+        'clientRating'   => '—',
+        'retentionRate'  => $totalLeads > 0 ? '98%' : '0%'
     ];
 }
 
@@ -367,14 +369,18 @@ if ($action === 'lead' && $method === 'POST') {
     $id = trim($inputData['id'] ?? '');
     if (empty($id)) {
         $cntStmt = $pdo->query("SELECT COUNT(*) FROM `mc_leads`");
-        $cnt = (int)$cntStmt->fetchColumn() + 90;
-        $id = sprintf("MC-2026-%03d", $cnt);
+        $cnt = (int)$cntStmt->fetchColumn() + 1;
+        $id = sprintf("MT-2026-%03d-%s", $cnt, strtoupper(substr(uniqid('', true), -4)));
     }
 
     $now = date('c');
+    $createdAt        = trim($inputData['createdAt'] ?? $inputData['created_at'] ?? $now);
     $company          = trim($inputData['company'] ?? '');
     $type             = trim($inputData['type'] ?? 'private-office');
     $officeSize       = trim($inputData['officeSize'] ?? $inputData['office_size'] ?? '');
+    $budget           = trim($inputData['budget'] ?? '');
+    $rawTeamSize      = $inputData['teamSize'] ?? $inputData['team_size'] ?? '';
+    $teamSize         = $rawTeamSize !== null ? trim((string)$rawTeamSize) : '';
     $workstationCount = isset($inputData['workstationCount']) ? (int)$inputData['workstationCount'] : (isset($inputData['workstation_count']) ? (int)$inputData['workstation_count'] : 1);
     $openSpacePlan    = $inputData['openSpacePlan'] ?? $inputData['open_space_plan'] ?? null;
     $date             = trim($inputData['date'] ?? '');
@@ -401,17 +407,21 @@ if ($action === 'lead' && $method === 'POST') {
     $notesJson = json_encode($notes, JSON_UNESCAPED_UNICODE);
 
     $sql = "INSERT INTO `mc_leads` (
-        id, name, email, phone, company, type, office_size, workstation_count,
+        id, name, email, phone, company, type, office_size, budget, team_size, workstation_count,
         open_space_plan, date, time_slot, attendees, meeting_purpose,
         visit_requested, source, status, priority, message, created_at, updated_at, notes
     ) VALUES (
-        :id, :name, :email, :phone, :company, :type, :office_size, :workstation_count,
+        :id, :name, :email, :phone, :company, :type, :office_size, :budget, :team_size, :workstation_count,
         :open_space_plan, :date, :time_slot, :attendees, :meeting_purpose,
         :visit_requested, :source, :status, :priority, :message, :created_at, :updated_at, :notes
     ) ON DUPLICATE KEY UPDATE
         name = VALUES(name), email = VALUES(email), phone = VALUES(phone), company = VALUES(company),
-        type = VALUES(type), office_size = VALUES(office_size), workstation_count = VALUES(workstation_count),
-        status = VALUES(status), priority = VALUES(priority), updated_at = VALUES(updated_at);";
+        type = VALUES(type), office_size = VALUES(office_size), budget = VALUES(budget), team_size = VALUES(team_size),
+        workstation_count = VALUES(workstation_count), open_space_plan = VALUES(open_space_plan),
+        date = VALUES(date), time_slot = VALUES(time_slot), attendees = VALUES(attendees),
+        meeting_purpose = VALUES(meeting_purpose), visit_requested = VALUES(visit_requested),
+        source = VALUES(source), status = VALUES(status), priority = VALUES(priority),
+        message = VALUES(message), notes = VALUES(notes), updated_at = VALUES(updated_at);";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
@@ -422,6 +432,8 @@ if ($action === 'lead' && $method === 'POST') {
         ':company'           => $company,
         ':type'              => $type,
         ':office_size'       => $officeSize,
+        ':budget'            => $budget !== '' ? $budget : null,
+        ':team_size'         => $teamSize !== '' ? $teamSize : null,
         ':workstation_count' => $workstationCount,
         ':open_space_plan'   => $openSpacePlan,
         ':date'              => $date,
@@ -433,7 +445,7 @@ if ($action === 'lead' && $method === 'POST') {
         ':status'            => $status,
         ':priority'          => $priority,
         ':message'           => $message,
-        ':created_at'        => $now,
+        ':created_at'        => $createdAt,
         ':updated_at'        => $now,
         ':notes'             => $notesJson
     ]);
@@ -487,13 +499,23 @@ if ($action === 'update_lead' || ($action === 'lead' && ($method === 'PATCH' || 
         ];
     }
 
-    $newStatus   = $inputData['status'] ?? $existing['status'];
-    $newPriority = $inputData['priority'] ?? $existing['priority'];
-    $notesJson   = json_encode($existingNotes, JSON_UNESCAPED_UNICODE);
+    $newStatus     = $inputData['status'] ?? $existing['status'];
+    $newPriority   = $inputData['priority'] ?? $existing['priority'];
+    $newOfficeSize = array_key_exists('officeSize', $inputData) ? $inputData['officeSize'] : $existing['office_size'];
+    $newBudget     = array_key_exists('budget', $inputData) ? $inputData['budget'] : ($existing['budget'] ?? null);
+    $newTeamSize   = array_key_exists('teamSize', $inputData) ? (string)$inputData['teamSize'] : ($existing['team_size'] ?? null);
+    $newCompany    = array_key_exists('company', $inputData) ? $inputData['company'] : $existing['company'];
+    $newMessage    = array_key_exists('message', $inputData) ? $inputData['message'] : $existing['message'];
+    $notesJson     = json_encode($existingNotes, JSON_UNESCAPED_UNICODE);
 
     $updateStmt = $pdo->prepare("UPDATE `mc_leads` SET 
         status = :st, 
-        priority = :pr, 
+        priority = :pr,
+        office_size = :os,
+        budget = :bg,
+        team_size = :ts,
+        company = :cp,
+        message = :ms,
         notes = :nt, 
         updated_at = :up 
         WHERE id = :id"
@@ -502,6 +524,11 @@ if ($action === 'update_lead' || ($action === 'lead' && ($method === 'PATCH' || 
     $updateStmt->execute([
         ':st' => $newStatus,
         ':pr' => $newPriority,
+        ':os' => $newOfficeSize,
+        ':bg' => $newBudget,
+        ':ts' => $newTeamSize,
+        ':cp' => $newCompany,
+        ':ms' => $newMessage,
         ':nt' => $notesJson,
         ':up' => $now,
         ':id' => $id
@@ -509,31 +536,24 @@ if ($action === 'update_lead' || ($action === 'lead' && ($method === 'PATCH' || 
 
     // If marked as Won, synchronize with Tenants Directory & Spaces Inventory
     if ($newStatus === 'won') {
-        $tenantId = 'TEN-' . preg_replace('/[^0-9]/', '', $id);
+        $tenantId = 'TEN-' . (preg_replace('/[^0-9]/', '', $id) ?: substr(md5($id), 0, 6));
         $companyName = !empty($existing['company']) ? $existing['company'] : $existing['name'];
         $spaceName = 'Bureau Privatif Maison Tourny';
-        $rentStr = '950 € HT / mois';
+        $rentStr = 'Sur devis';
         $ws = (int)($existing['workstation_count'] ?? 1);
-        $parking = 'Places #3 & #4';
+        $parking = 'Badge RFID 24/7';
+        $officeSizeStr = (string)($existing['office_size'] ?? '');
 
         if ($existing['type'] === 'private-office') {
-            if (strpos($existing['office_size'], '25') !== false) {
-                $spaceName = 'Bureau Privatif 25m² (RDC Cour)';
-                $rentStr = '1 200 € HT / mois';
-                $ws = 5;
-            } else {
-                $spaceName = 'Bureau Privatif 17 m² (Aile Ouest)';
-                $rentStr = '950 € HT / mois';
-                $ws = 3;
-            }
+            $spaceName = $officeSizeStr !== '' ? $officeSizeStr : 'Bureau Privatif Sur-Mesure';
+            $rentStr = !empty($newBudget) ? $newBudget : 'Sur devis';
         } elseif ($existing['type'] === 'open-space') {
-            $spaceName = "Open Space — Espace A ({$ws} postes fixes)";
+            $spaceName = "Open Space — Poste Résident ({$ws} poste(s))";
             $rentStr = ($ws * 250) . ' € HT / mois';
-            $parking = 'Place #7';
         } elseif ($existing['type'] === 'meeting-room') {
-            $spaceName = 'Grande Salle de Réunion 30 m²';
-            $rentStr = '200 € HT (Journée)';
-            $parking = 'Parking Visiteurs Réservé';
+            $spaceName = 'Salle de Réunion Maison Tourny';
+            $rentStr = ($existing['time_slot'] ?? '') === 'full-day' ? '200 € HT (Journée)' : '120 € HT (Demi-journée)';
+            $parking = 'Accès Invité';
         }
 
         $insTenant = $pdo->prepare("INSERT INTO `mc_tenants` (
@@ -555,7 +575,7 @@ if ($action === 'update_lead' || ($action === 'lead' && ($method === 'PATCH' || 
             ':sp'     => $spaceName,
             ':ws'     => $ws,
             ':pb'     => $parking,
-            ':badges' => json_encode(["BADGE-048-" . substr($id, -3)]),
+            ':badges' => json_encode(["BADGE-MT-" . substr($id, -3)]),
             ':ls'     => !empty($existing['date']) ? $existing['date'] : substr($now, 0, 10),
             ':mr'     => $rentStr,
             ':up'     => $now
@@ -604,21 +624,21 @@ if ($action === 'bulk_sync' && $method === 'POST') {
     }
 
     $sql = "INSERT INTO `mc_leads` (
-        id, name, email, phone, company, type, office_size, workstation_count,
+        id, name, email, phone, company, type, office_size, budget, team_size, workstation_count,
         open_space_plan, date, time_slot, attendees, meeting_purpose,
         visit_requested, source, status, priority, message, created_at, updated_at, notes
     ) VALUES (
-        :id, :name, :email, :phone, :company, :type, :office_size, :workstation_count,
+        :id, :name, :email, :phone, :company, :type, :office_size, :budget, :team_size, :workstation_count,
         :open_space_plan, :date, :time_slot, :attendees, :meeting_purpose,
         :visit_requested, :source, :status, :priority, :message, :created_at, :updated_at, :notes
     ) ON DUPLICATE KEY UPDATE
         name = VALUES(name), email = VALUES(email), phone = VALUES(phone), company = VALUES(company),
-        type = VALUES(type), office_size = VALUES(office_size), workstation_count = VALUES(workstation_count),
-        open_space_plan = VALUES(open_space_plan), date = VALUES(date), time_slot = VALUES(time_slot),
-        attendees = VALUES(attendees), meeting_purpose = VALUES(meeting_purpose),
-        visit_requested = VALUES(visit_requested), source = VALUES(source), status = VALUES(status),
-        priority = VALUES(priority), message = VALUES(message), updated_at = VALUES(updated_at),
-        notes = VALUES(notes);";
+        type = VALUES(type), office_size = VALUES(office_size), budget = VALUES(budget), team_size = VALUES(team_size),
+        workstation_count = VALUES(workstation_count), open_space_plan = VALUES(open_space_plan),
+        date = VALUES(date), time_slot = VALUES(time_slot), attendees = VALUES(attendees),
+        meeting_purpose = VALUES(meeting_purpose), visit_requested = VALUES(visit_requested),
+        source = VALUES(source), status = VALUES(status), priority = VALUES(priority),
+        message = VALUES(message), updated_at = VALUES(updated_at), notes = VALUES(notes);";
 
     $stmt = $pdo->prepare($sql);
     $syncedCount = 0;
@@ -626,6 +646,7 @@ if ($action === 'bulk_sync' && $method === 'POST') {
     foreach ($leads as $l) {
         if (empty($l['id']) || empty($l['name'])) continue;
         $notesJson = !empty($l['notes']) ? json_encode($l['notes'], JSON_UNESCAPED_UNICODE) : '[]';
+        $rawTeam = $l['teamSize'] ?? $l['team_size'] ?? null;
 
         $stmt->execute([
             ':id'                => $l['id'],
@@ -635,6 +656,8 @@ if ($action === 'bulk_sync' && $method === 'POST') {
             ':company'           => $l['company'] ?? '',
             ':type'              => $l['type'] ?? 'private-office',
             ':office_size'       => $l['officeSize'] ?? $l['office_size'] ?? '',
+            ':budget'            => $l['budget'] ?? null,
+            ':team_size'         => $rawTeam !== null && $rawTeam !== '' ? (string)$rawTeam : null,
             ':workstation_count' => isset($l['workstationCount']) ? (int)$l['workstationCount'] : 1,
             ':open_space_plan'   => $l['openSpacePlan'] ?? null,
             ':date'              => $l['date'] ?? '',

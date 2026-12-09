@@ -3,10 +3,10 @@
 ## 📁 OVH File Structure & Placement
 
 In OVH Web Cloud Hosting (`uwenyoi.cluster131.hosting.ovh.net`), your root directory is `www/`.
-Since you already have an API inside `www/`, place the Maison Tourny API bridge in a dedicated subfolder:
+Place the Maison Tourny API bridge in a dedicated subfolder `tourny-api/`:
 ```text
 www/
-└── maison-api/
+└── tourny-api/
     ├── config.php
     ├── db.php
     ├── index.php
@@ -31,41 +31,26 @@ www/
 
 ## 🚀 Setup Steps (Step-by-Step)
 
-### Step 1: Execute SQL Schema in phpMyAdmin
-1. Log in to your OVH Web Cloud dashboard:
-   `https://www.ovh.com/manager/`
-2. Go to **Web Cloud** > **Hosting plans** > **`uwenyoi.cluster131.hosting.ovh.net`** > **Databases**.
-3. Next to `uwenyoimaison`, click the `...` menu and select **Access phpMyAdmin**.
-4. Log in with:
-   - User: `uwenyoimaison`
-   - Password: `<configured in ovh-data-bridge/config.php>`
-5. Click on the database `uwenyoimaison` in the left sidebar.
-6. Click the **SQL** tab.
-7. Open `schema.sql` (from the `ovh-data-bridge/` folder), copy all SQL, paste it into the phpMyAdmin SQL box, and click **Go** (Exécuter).
-
-> **Done!** All tables are created and seeded with the 18 current leads, all workspace inventory, and all tenants.
-
----
-
-### Step 2: Upload the Bridge Files to OVH File Manager
-1. In OVH Manager, go to **FTP - SSH** > **FTP Explorer** (or connect via FileZilla).
-2. Inside the **`www`** folder, create a new folder named: **`maison-api`**.
-3. Upload all files from the `ovh-data-bridge/` folder into `/www/maison-api/`:
-   - `config.php`
+### Step 1: Upload the Bridge Files to OVH File Manager
+1. In OVH Manager (`https://www.ovh.com/manager/`), go to **Web Cloud** > **Hosting plans** > **`uwenyoi.cluster131.hosting.ovh.net`** > **FTP - SSH** > **FTP Explorer** (or connect via FileZilla).
+2. Inside the **`www`** folder, create a new folder named: **`tourny-api`**.
+3. Upload all files from the `ovh-data-bridge/` folder into `/www/tourny-api/`:
+   - `config.php` (already configured for `uwenyoitourny.mysql.db` / `uwenyoitourny`)
    - `db.php`
    - `index.php`
    - `test.php`
    - `.htaccess`
    - `schema.sql`
 
----
+### Step 2: Optional Manual Schema Import in phpMyAdmin
+`db.php` automatically creates all required tables (`mc_leads`, `mc_spaces`, `mc_tenants`, `mc_settings`, `mc_sync_logs`) on the first request. You can also run `schema.sql` manually in phpMyAdmin for database `uwenyoitourny` if preferred.
 
 ### Step 3: Verification
 Open in your browser:
-👉 **`https://uwenyoi.cluster131.hosting.ovh.net/maison-api/test.php`**
+👉 **`http://uwenyoi.cluster131.hosting.ovh.net/tourny-api/test.php`**
 
 You should see:
 - `● Connected & Operational` (Green badge)
-- `mc_leads`: 18 rows
-- `mc_spaces`: 6 rows
-- `mc_tenants`: 2 rows
+- Database Host: `uwenyoitourny.mysql.db`
+- Database Name: `uwenyoitourny`
+- All 5 tables marked `✓ Ready`
