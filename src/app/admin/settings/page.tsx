@@ -168,8 +168,8 @@ export default function SettingsPage() {
   const [copiedSnippet, setCopiedSnippet] = useState(false);
 
   // Form State: 5. System, Coordinates & Alerts
-  const [instagramAccount, setInstagramAccount] = useState("@maisontourny");
-  const [gpsCoordinates, setGpsCoordinates] = useState("44.8442° N, 0.5786° W (Place des Quinconces / Tourny)");
+  const [instagramAccount, setInstagramAccount] = useState("@maisontournybordeaux");
+  const [gpsCoordinates, setGpsCoordinates] = useState("44.8439° N, 0.5767° W (30 Allées de Tourny, Bordeaux)");
   const [leadDispatcherEmail, setLeadDispatcherEmail] = useState("admin@maisontourny.fr");
 
   // Form State: 6. Profile & Security

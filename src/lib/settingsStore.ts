@@ -109,7 +109,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
   settings_system: {
     metaTitle: "Maison Tourny — Private Offices & Coworking Bordeaux Tourny",
-    instagramAccount: "@maisontourny",
+    instagramAccount: "@maisontournybordeaux",
     gpsCoordinates: "44.8439° N, 0.5767° W (30 Allées de Tourny, Bordeaux)",
     leadDispatcherEmail: "admin@maisontourny.fr"
   },
