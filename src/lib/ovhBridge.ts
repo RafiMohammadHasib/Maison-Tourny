@@ -3,7 +3,7 @@ import { SpaceInventoryRecord, TenantRecord } from "./inventorySync";
 
 function getNormalizedBridgeUrl(): string {
   const envUrl = process.env.OVH_API_BRIDGE_URL?.trim();
-  const rawUrl = envUrl || "http://uwenyoi.cluster131.hosting.ovh.net/maison-api/index.php";
+  const rawUrl = envUrl || "http://uwenyoi.cluster131.hosting.ovh.net/tourny-api/index.php";
 
   // OVH cluster free domains (cluster*.hosting.ovh.net) have wildcard SSL mismatches for custom subdomains (uwenyoi.*)
   // Converting https -> http ensures serverless/Node.js fetch connects seamlessly without ERR_TLS_CERT_ALTNAME_INVALID
@@ -12,6 +12,16 @@ function getNormalizedBridgeUrl(): string {
   }
 
   return rawUrl;
+}
+
+async function safeParseBridgeJson(res: Response): Promise<{ data: any; isValidJson: boolean }> {
+  const text = await res.text();
+  try {
+    const data = JSON.parse(text);
+    return { data, isValidJson: Boolean(data && typeof data === "object") };
+  } catch {
+    return { data: null, isValidJson: false };
+  }
 }
 
 const OVH_API_BRIDGE_URL = getNormalizedBridgeUrl();
@@ -87,6 +97,7 @@ export async function fetchOvhLeads(params?: {
   leads: Lead[];
   stats?: any;
   error?: string;
+  unreachable?: boolean;
 }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
@@ -105,15 +116,24 @@ export async function fetchOvhLeads(params?: {
       cache: "no-store"
     });
 
-    if (!res.ok) {
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
       return {
         success: false,
         leads: [],
-        error: `HTTP ${res.status} from OVH Bridge`
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
       };
     }
 
-    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        leads: [],
+        error: data.message || data.error || `HTTP ${res.status} from OVH Bridge`
+      };
+    }
+
     return {
       success: true,
       leads: data.leads || [],
@@ -124,6 +144,7 @@ export async function fetchOvhLeads(params?: {
     return {
       success: false,
       leads: [],
+      unreachable: true,
       error: err.message || "Error fetching from OVH"
     };
   }
@@ -131,7 +152,7 @@ export async function fetchOvhLeads(params?: {
 
 export async function addOvhLead(
   leadData: any
-): Promise<{ success: boolean; lead?: Lead; stats?: any; error?: string }> {
+): Promise<{ success: boolean; lead?: Lead; stats?: any; error?: string; unreachable?: boolean }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "lead");
@@ -143,14 +164,23 @@ export async function addOvhLead(
         "X-API-KEY": OVH_API_SECRET_KEY,
         Accept: "application/json"
       },
-      body: JSON.stringify(leadData)
+      body: JSON.stringify(leadData),
+      cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
     if (!res.ok || !data.success) {
       return {
         success: false,
-        error: data.message || `HTTP ${res.status}`
+        error: data.message || data.error || `HTTP ${res.status}`
       };
     }
 
@@ -163,6 +193,7 @@ export async function addOvhLead(
     console.error("addOvhLead error:", err);
     return {
       success: false,
+      unreachable: true,
       error: err.message || "Error inserting lead to OVH"
     };
   }
@@ -174,8 +205,20 @@ export async function updateOvhLead(
     status?: string;
     priority?: string;
     newNote?: { author?: string; text: string };
+    officeSize?: string;
+    budget?: string;
+    teamSize?: string | number;
+    company?: string;
+    message?: string;
   }
-): Promise<{ success: boolean; lead?: Lead; stats?: any; error?: string }> {
+): Promise<{
+  success: boolean;
+  lead?: Lead;
+  stats?: any;
+  error?: string;
+  notFound?: boolean;
+  unreachable?: boolean;
+}> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "update_lead");
@@ -190,15 +233,44 @@ export async function updateOvhLead(
       body: JSON.stringify({
         id,
         ...updates
-      })
+      }),
+      cache: "no-store"
     });
 
-    const data = await res.json();
-    return data;
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (res.status === 404) {
+      return {
+        success: false,
+        notFound: true,
+        error: data.message || "Lead introuvable."
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
+    return {
+      success: true,
+      lead: data.lead,
+      stats: data.stats
+    };
   } catch (err: any) {
     console.error("updateOvhLead error:", err);
     return {
       success: false,
+      unreachable: true,
       error: err.message || "Error updating lead in OVH"
     };
   }
@@ -206,7 +278,7 @@ export async function updateOvhLead(
 
 export async function deleteOvhLead(
   id: string
-): Promise<{ success: boolean; stats?: any; error?: string }> {
+): Promise<{ success: boolean; stats?: any; error?: string; unreachable?: boolean }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "delete_lead");
@@ -219,15 +291,32 @@ export async function deleteOvhLead(
         "X-API-KEY": OVH_API_SECRET_KEY,
         Accept: "application/json"
       },
-      body: JSON.stringify({ id })
+      body: JSON.stringify({ id }),
+      cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
     return data;
   } catch (err: any) {
     console.error("deleteOvhLead error:", err);
     return {
       success: false,
+      unreachable: true,
       error: err.message || "Error deleting lead in OVH"
     };
   }

@@ -1228,7 +1228,7 @@ export default function SettingsPage() {
                     </h3>
                   </div>
                   <p className="text-xs text-calve-muted mt-0.5">
-                    Pont de données distant reliant Next.js à votre hébergement OVH Web Cloud (uwenyoimaison).
+                    Pont de données distant reliant Next.js à votre hébergement OVH Web Cloud (uwenyoitourny).
                   </p>
                 </div>
 
@@ -1298,7 +1298,7 @@ export default function SettingsPage() {
                 </button>
 
                 <a
-                  href="http://uwenyoi.cluster131.hosting.ovh.net/maison-api/index.php?action=health"
+                  href="http://uwenyoi.cluster131.hosting.ovh.net/tourny-api/index.php?action=health"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-calve-charcoal text-xs font-semibold transition-all border border-slate-200/80"

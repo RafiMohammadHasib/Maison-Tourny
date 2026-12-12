@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { addLead } from "@/lib/leads";
+import { addLead, upsertLead } from "@/lib/leads";
 import { isOvhBridgeConfigured, addOvhLead } from "@/lib/ovhBridge";
 
 const enquirySchema = z.object({
@@ -93,12 +93,16 @@ export async function POST(request: Request) {
 
     // 2. Synchronize to OVH MySQL Database Bridge
     let ovhSynced = false;
+    let finalLead = savedLead;
     if (isOvhBridgeConfigured()) {
       try {
         const ovhRes = await addOvhLead(savedLead);
         ovhSynced = Boolean(ovhRes.success);
+        if (ovhSynced && ovhRes.lead) {
+          finalLead = upsertLead(ovhRes.lead);
+        }
         if (ovhSynced) {
-          console.log(`✅ [OVH DATABASE] Lead synced to uwenyoimaison.mysql.db: ${savedLead.id}`);
+          console.log(`✅ [OVH DATABASE] Lead synced to uwenyoitourny.mysql.db: ${finalLead.id}`);
         }
       } catch (ovhErr) {
         console.warn("⚠️ [OVH DATABASE] Could not sync lead to OVH bridge:", ovhErr);
@@ -106,21 +110,21 @@ export async function POST(request: Request) {
     }
 
     console.log("=========================================");
-    console.log(`🔔 [MAISON TOURNY CRM] NOUVEAU LEAD ENREGISTRÉ: ${savedLead.id}`);
-    console.log(`Source: ${savedLead.source}`);
-    console.log(`Contact: ${savedLead.name} (${savedLead.email} | ${savedLead.phone})`);
-    console.log(`Entreprise: ${savedLead.company || "Non renseignée"}`);
-    console.log(`Espace: ${savedLead.type} ${savedLead.officeSize || ""}`);
+    console.log(`🔔 [MAISON TOURNY CRM] NOUVEAU LEAD ENREGISTRÉ: ${finalLead.id}`);
+    console.log(`Source: ${finalLead.source}`);
+    console.log(`Contact: ${finalLead.name} (${finalLead.email} | ${finalLead.phone})`);
+    console.log(`Entreprise: ${finalLead.company || "Non renseignée"}`);
+    console.log(`Espace: ${finalLead.type} ${finalLead.officeSize || ""}`);
     console.log(`OVH MySQL Sync: ${ovhSynced ? "SUCCESS" : "LOCAL BACKUP ONLY"}`);
     console.log("=========================================");
 
     return NextResponse.json({
       success: true,
       message: "Demande enregistrée avec succès. L'équipe Maison Tourny prendra contact très prochainement.",
-      lead: savedLead,
-      leadId: savedLead.id,
+      lead: finalLead,
+      leadId: finalLead.id,
       ovhSynced,
-      receivedAt: savedLead.createdAt
+      receivedAt: finalLead.createdAt
     });
   } catch (error) {
     console.error("Erreur traitement demande Maison Tourny:", error);

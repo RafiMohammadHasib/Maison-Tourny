@@ -188,12 +188,13 @@ export default function PipelinePage() {
 
   // Quick manual lead creation modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [createForm, setCreateForm] = useState({
     name: "",
     email: "",
     phone: "",
     company: "",
-    type: "private-office" as "private-office" | "open-space" | "meeting-room",
+    type: "private-office" as "private-office" | "open-space" | "meeting-room" | "entire-building",
     officeSize: "Suite sur mesure",
     date: "",
     timeSlot: "morning",
@@ -218,7 +219,9 @@ export default function PipelinePage() {
   const fetchLeads = async () => {
     try {
       setRefreshing(true);
-      const res = await fetch("/api/admin/leads");
+      const res = await fetch(`/api/admin/leads?t=${Date.now()}`, {
+        cache: "no-store"
+      });
       const data = await res.json();
       if (data.success && data.leads) {
         setLeads(data.leads);
@@ -256,9 +259,16 @@ export default function PipelinePage() {
         body: JSON.stringify({ id: leadId, status: newStatus })
       });
       const data = await res.json();
-      if (!data.success) {
+      if (!res.ok || !data.success) {
         throw new Error(data.message || "Failed to update lead status");
       }
+
+      if (data.lead) {
+        setLeads((prev) => prev.map((l) => (l.id === leadId ? data.lead : l)));
+        setSelectedLead((prev) => (prev && prev.id === leadId ? data.lead : prev));
+      }
+
+      const stageLabel = stages.find((s) => s.key === newStatus)?.label || newStatus;
 
       if (newStatus === "won") {
         const companyOrName = lead?.company || lead?.name || "Client";
@@ -272,22 +282,28 @@ export default function PipelinePage() {
         setTimeout(() => setToastMessage(null), 7000);
       } else {
         setToastMessage({
-          title: language === "fr" ? "Étape du pipeline mise à jour" : "Pipeline stage updated",
+          title: lead?.name || (language === "fr" ? "Étape du pipeline mise à jour" : "Pipeline stage updated"),
           subtitle:
             language === "fr"
-              ? `Le dossier a été transféré vers "${newStatus}".`
-              : `Moved lead to "${newStatus}".`
+              ? `Enregistré dans "${stageLabel}".`
+              : `Saved in "${stageLabel}".`
         });
         setTimeout(() => setToastMessage(null), 3000);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error updating status:", err);
       // Revert if error
       if (prevStatus) {
         setLeads((prev) =>
           prev.map((l) => (l.id === leadId ? { ...l, status: prevStatus } : l))
         );
+        setSelectedLead((prev) => (prev && prev.id === leadId ? { ...prev, status: prevStatus } : prev));
       }
+      setToastMessage({
+        title: language === "fr" ? "Erreur de sauvegarde" : "Save failed",
+        subtitle: err?.message || (language === "fr" ? "Impossible de mettre à jour la base de données." : "Could not update database.")
+      });
+      setTimeout(() => setToastMessage(null), 4500);
       fetchLeads();
     }
   };
@@ -348,6 +364,8 @@ export default function PipelinePage() {
   // Manual lead creation
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creating) return;
+    setCreating(true);
     try {
       const res = await fetch("/api/admin/leads", {
         method: "POST",
@@ -359,7 +377,7 @@ export default function PipelinePage() {
         })
       });
       const data = await res.json();
-      if (data.success && data.lead) {
+      if (res.ok && data.success && data.lead) {
         setIsCreateModalOpen(false);
         setLeads((prev) => [data.lead, ...prev]);
         setCreateForm({
@@ -379,9 +397,19 @@ export default function PipelinePage() {
           language === "fr" ? "Nouveau prospect créé" : "New lead created",
           `${data.lead.name} (${t("pipeline.stage.new")})`
         );
+      } else {
+        showToast(
+          language === "fr" ? "Erreur création prospect" : "Failed to create lead",
+          data?.message || ""
+        );
       }
     } catch (err) {
       console.error("Error creating lead:", err);
+      showToast(
+        language === "fr" ? "Erreur création prospect" : "Failed to create lead"
+      );
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -433,12 +461,6 @@ export default function PipelinePage() {
       setDraggedLeadId(null);
       return;
     }
-
-    const targetStageLabel = stages.find((s) => s.key === targetStage)?.label || targetStage;
-    showToast(
-      `${lead.name}`,
-      language === "fr" ? `Déplacé vers "${targetStageLabel}"` : `Moved to "${targetStageLabel}"`
-    );
 
     setDraggedLeadId(null);
     await handleStatusChange(leadId, targetStage);
@@ -1381,9 +1403,12 @@ export default function PipelinePage() {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white font-bold shadow-xs cursor-pointer active:scale-95 transition-all"
+                disabled={creating}
+                className="px-5 py-2 rounded-xl bg-calve-slate hover:bg-calve-slate-dark text-white font-bold shadow-xs cursor-pointer active:scale-95 transition-all disabled:opacity-50"
               >
-                {language === "fr" ? "Créer dans 'New Leads'" : "Create in 'New Leads'"}
+                {creating
+                  ? (language === "fr" ? "Création..." : "Creating...")
+                  : (language === "fr" ? "Créer dans 'New Leads'" : "Create in 'New Leads'")}
               </button>
             </div>
           </form>
