@@ -1,58 +1,73 @@
 import { NextResponse } from "next/server";
 import {
-  getUnifiedSpaces,
-  getInventoryMetrics,
+  getLiveMergedSpacesContext,
+  getCustomSpaceOverrides,
   SpaceInventoryRecord,
   saveCustomSpaceOverride,
   removeCustomSpace
 } from "@/lib/inventorySync";
-import { getLeads } from "@/lib/leads";
+import { SPACES } from "@/data/spaces";
 import {
   isOvhBridgeConfigured,
-  fetchOvhSpaces,
-  updateOvhSpace,
   addOvhSpace,
-  deleteOvhSpace
+  deleteOvhSpace,
+  fetchOvhSetting,
+  saveOvhSetting
 } from "@/lib/ovhBridge";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 // In-memory / file cache for space state overrides
 let customSpacesCache: SpaceInventoryRecord[] | null = null;
 
-export async function GET() {
+async function syncSpaceMapToOvh(id: string, mode: "upsert" | "delete", patch?: Partial<SpaceInventoryRecord>) {
+  if (!isOvhBridgeConfigured()) return false;
   try {
-    // 1. Try fetching from OVH MySQL Database
-    if (isOvhBridgeConfigured()) {
-      try {
-        const ovhRes = await fetchOvhSpaces();
-        if (ovhRes.success && Array.isArray(ovhRes.spaces) && ovhRes.spaces.length > 0) {
-          return NextResponse.json({
-            success: true,
-            source: "ovh_mysql",
-            spaces: ovhRes.spaces,
-            metrics: ovhRes.metrics || getInventoryMetrics(getLeads()),
-            timestamp: new Date().toISOString()
-          });
-        }
-      } catch (ovhErr) {
-        console.warn("OVH spaces unreachable, using local fallback:", ovhErr);
+    const existingRes = await fetchOvhSetting("spaces_custom_map");
+    const remoteMap =
+      existingRes.success && existingRes.value && typeof existingRes.value === "object"
+        ? { ...existingRes.value }
+        : {};
+    const mergedMap: Record<string, any> = { ...remoteMap, ...getCustomSpaceOverrides() };
+
+    if (mode === "delete") {
+      if (SPACES.some((s) => s.id === id)) {
+        mergedMap[id] = { ...(mergedMap[id] || {}), id, deleted: true };
+      } else {
+        delete mergedMap[id];
       }
+    } else if (patch) {
+      mergedMap[id] = { ...(mergedMap[id] || {}), ...patch, id, deleted: false };
     }
 
-    // 2. Fallback to local computation
-    const leads = getLeads();
-    const spaces = getUnifiedSpaces(leads);
-    customSpacesCache = spaces;
-    const metrics = getInventoryMetrics(leads);
+    const saveRes = await saveOvhSetting("spaces_custom_map", mergedMap);
+    return Boolean(saveRes.success);
+  } catch (err) {
+    console.warn("Could not sync spaces_custom_map to OVH:", err);
+    return false;
+  }
+}
 
-    return NextResponse.json({
-      success: true,
-      source: "local_cache",
-      spaces,
-      metrics,
-      timestamp: new Date().toISOString()
-    });
+export async function GET() {
+  try {
+    const ctx = await getLiveMergedSpacesContext();
+    customSpacesCache = ctx.spaces;
+
+    return NextResponse.json(
+      {
+        success: true,
+        source: ctx.source,
+        spaces: ctx.spaces,
+        metrics: ctx.metrics,
+        timestamp: new Date().toISOString()
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"
+        }
+      }
+    );
   } catch (err) {
     console.error("Error fetching spaces inventory:", err);
     return NextResponse.json(
@@ -72,19 +87,22 @@ export async function PATCH(request: Request) {
     }
 
     // Persist to disk
-    saveCustomSpaceOverride(id, body);
+    const savedOverride = saveCustomSpaceOverride(id, body);
 
-    // Refresh local cache with updated overrides
-    const leads = getLeads();
-    customSpacesCache = getUnifiedSpaces(leads);
+    // Refresh merged inventory with live leads/overrides
+    const ctx = await getLiveMergedSpacesContext();
+    customSpacesCache = ctx.spaces;
     const updatedSpace = customSpacesCache.find((s) => s.id === id) || null;
 
-    // Sync to OVH MySQL Database if configured
+    // Sync to OVH MySQL Database (mc_spaces upsert + rich multilingual map in mc_settings)
     let ovhSuccess = false;
     if (isOvhBridgeConfigured()) {
       try {
-        const ovhRes = await updateOvhSpace(id, body);
-        ovhSuccess = Boolean(ovhRes.success);
+        const [spaceSync, mapSync] = await Promise.all([
+          updatedSpace ? addOvhSpace(updatedSpace) : Promise.resolve({ success: false }),
+          syncSpaceMapToOvh(id, "upsert", savedOverride)
+        ]);
+        ovhSuccess = Boolean(spaceSync.success || mapSync);
       } catch (e) {
         console.warn("Could not sync space to OVH:", e);
       }
@@ -110,18 +128,21 @@ export async function POST(request: Request) {
     }
 
     // Persist to disk
-    saveCustomSpaceOverride(body.id, body);
+    const savedOverride = saveCustomSpaceOverride(body.id, body);
 
-    // Refresh cache
-    const leads = getLeads();
-    customSpacesCache = getUnifiedSpaces(leads);
+    // Refresh cache with live leads & OVH context
+    const ctx = await getLiveMergedSpacesContext();
+    customSpacesCache = ctx.spaces;
     const createdSpace = customSpacesCache.find((s) => s.id === body.id) || body;
 
     let ovhSuccess = false;
     if (isOvhBridgeConfigured()) {
       try {
-        const ovhRes = await addOvhSpace(body);
-        ovhSuccess = Boolean(ovhRes.success);
+        const [spaceSync, mapSync] = await Promise.all([
+          addOvhSpace(createdSpace),
+          syncSpaceMapToOvh(body.id, "upsert", savedOverride)
+        ]);
+        ovhSuccess = Boolean(spaceSync.success && mapSync);
       } catch (e) {
         console.warn("Could not add space to OVH:", e);
       }
@@ -146,18 +167,21 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ success: false, message: "ID requis" }, { status: 400 });
     }
 
-    // Mark deleted on disk
+    // Remove or mark deleted on disk
     removeCustomSpace(id);
 
     // Refresh cache
-    const leads = getLeads();
-    customSpacesCache = getUnifiedSpaces(leads);
+    const ctx = await getLiveMergedSpacesContext();
+    customSpacesCache = ctx.spaces;
 
     let ovhSuccess = false;
     if (isOvhBridgeConfigured()) {
       try {
-        const ovhRes = await deleteOvhSpace(id);
-        ovhSuccess = Boolean(ovhRes.success);
+        const [delRes, mapSync] = await Promise.all([
+          deleteOvhSpace(id),
+          syncSpaceMapToOvh(id, "delete")
+        ]);
+        ovhSuccess = Boolean(delRes.success || mapSync);
       } catch (e) {
         console.warn("Could not delete space in OVH:", e);
       }

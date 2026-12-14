@@ -1,7 +1,13 @@
 import fs from "fs";
 import path from "path";
-import { Lead, getLeads } from "@/lib/leads";
+import { Lead, getLeads, saveLeads } from "@/lib/leads";
 import { SPACES, SpaceItem } from "@/data/spaces";
+import {
+  fetchOvhLeads,
+  fetchOvhSetting,
+  fetchOvhSpaces,
+  isOvhBridgeConfigured
+} from "@/lib/ovhBridge";
 
 export interface TenantRecord {
   id: string;
@@ -133,7 +139,11 @@ export function saveCustomSpaceOverride(
 export function removeCustomSpace(id: string): boolean {
   try {
     const all = getCustomSpaceOverrides();
-    all[id] = { ...(all[id] || {}), id, deleted: true };
+    if (SPACES.some((s) => s.id === id)) {
+      all[id] = { ...(all[id] || {}), id, deleted: true };
+    } else {
+      delete all[id];
+    }
     fs.writeFileSync(SPACES_CUSTOM_PATH, JSON.stringify(all, null, 2), "utf-8");
     return true;
   } catch (err) {
@@ -431,117 +441,79 @@ export function getUnifiedTenants(providedLeads?: Lead[]): TenantRecord[] {
   return [...BASE_TENANTS, ...crmTenants];
 }
 
-export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[] {
+export interface SpaceMergeOptions {
+  customOverrides?: Record<string, Partial<SpaceInventoryRecord>> | null;
+  ovhSpaces?: SpaceInventoryRecord[] | null;
+}
+
+function cleanNonEmptySpacePatch(sp: Partial<SpaceInventoryRecord>): Partial<SpaceInventoryRecord> {
+  const patch: Partial<SpaceInventoryRecord> = {};
+  for (const [key, value] of Object.entries(sp)) {
+    if (value === undefined || value === null || value === "") continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    (patch as Record<string, unknown>)[key] = value;
+  }
+  return patch;
+}
+
+function mergeAllSpaceOverrides(
+  mergeOptions?: SpaceMergeOptions
+): Record<string, Partial<SpaceInventoryRecord>> {
+  const merged: Record<string, Partial<SpaceInventoryRecord>> = { ...getCustomSpaceOverrides() };
+
+  if (mergeOptions?.ovhSpaces && Array.isArray(mergeOptions.ovhSpaces)) {
+    for (const ovhSp of mergeOptions.ovhSpaces) {
+      if (!ovhSp?.id) continue;
+      if (merged[ovhSp.id]?.deleted || mergeOptions.customOverrides?.[ovhSp.id]?.deleted) {
+        continue;
+      }
+      merged[ovhSp.id] = {
+        ...(merged[ovhSp.id] || {}),
+        ...cleanNonEmptySpacePatch(ovhSp),
+        deleted: false
+      };
+    }
+  }
+
+  if (mergeOptions?.customOverrides && typeof mergeOptions.customOverrides === "object") {
+    for (const [id, ov] of Object.entries(mergeOptions.customOverrides)) {
+      if (!ov || typeof ov !== "object") continue;
+      merged[id] = {
+        ...(merged[id] || {}),
+        ...cleanNonEmptySpacePatch(ov),
+        ...(ov.deleted !== undefined ? { deleted: ov.deleted } : {})
+      };
+    }
+  }
+
+  return merged;
+}
+
+function leadMatchesSpaceNames(l: Lead, id: string, nameFr: string, nameEn: string): boolean {
+  const target = `${l.officeSize || ""} ${l.source || ""}`.toLowerCase();
+  return Boolean(
+    (id && target.includes(id.toLowerCase())) ||
+      (nameFr && target.includes(nameFr.toLowerCase())) ||
+      (nameEn && target.includes(nameEn.toLowerCase()))
+  );
+}
+
+export function getUnifiedSpaces(
+  providedLeads?: Lead[],
+  mergeOptions?: SpaceMergeOptions
+): SpaceInventoryRecord[] {
   const leads = providedLeads || getLeads();
   const wonLeads = leads.filter((l) => l.status === "won");
+  const customOverrides = mergeAllSpaceOverrides(mergeOptions);
 
   const wonPrivateLeads = wonLeads.filter((l) => l.type === "private-office");
   const wonOpenSpaceLeads = wonLeads.filter((l) => l.type === "open-space");
   const wonDesksCount = wonOpenSpaceLeads.reduce((acc, l) => acc + (l.workstationCount || 1), 0);
   const wonMeetingLeads = wonLeads.filter((l) => l.type === "meeting-room");
 
-  const baseSpaces: SpaceInventoryRecord[] = SPACES.map((space, index) => {
-    const rec = spaceItemToInventoryRecord(space);
+  const baseSpaces: SpaceInventoryRecord[] = SPACES.map((space) => spaceItemToInventoryRecord(space));
 
-    // Apply live CRM occupancy overlays for Private Offices
-    if (space.category === "private-office") {
-      const matchedLead = wonPrivateLeads.find((l) => {
-        const target = `${l.officeSize || ""} ${l.source || ""}`.toLowerCase();
-        return (
-          target.includes(space.id.toLowerCase()) ||
-          target.includes(space.name.fr.toLowerCase()) ||
-          target.includes(space.name.en.toLowerCase())
-        );
-      }) || (index === 0 ? wonPrivateLeads[0] : undefined);
-
-      if (matchedLead) {
-        const company = matchedLead.company || matchedLead.name;
-        rec.status = "occupied";
-        rec.statusText = `Réservé & Occupé par ${company}`;
-        rec.statusText_fr = `Réservé & Occupé par ${company}`;
-        rec.statusText_en = `Booked & Occupied by ${company}`;
-        rec.statusText_es = `Reservado y ocupado por ${company}`;
-        rec.currentTenant = {
-          name: matchedLead.name,
-          company,
-          email: matchedLead.email,
-          phone: matchedLead.phone,
-          leaseStart: matchedLead.date || matchedLead.createdAt.split("T")[0],
-          leadId: matchedLead.id
-        };
-      }
-    }
-
-    // Apply live CRM occupancy overlays for Open Space Monthly (30 desks total)
-    if (space.id === "open-space-monthly" && wonDesksCount > 0) {
-      const occupiedDesks = Math.min(30, wonDesksCount);
-      const freeDesks = Math.max(0, 30 - occupiedDesks);
-
-      rec.capacity = `30 postes au total (${occupiedDesks} occupés / ${freeDesks} libres)`;
-      rec.capacity_fr = `30 postes au total (${occupiedDesks} occupés / ${freeDesks} libres)`;
-      rec.capacity_en = `30 desks total (${occupiedDesks} occupied / ${freeDesks} free)`;
-      rec.capacity_es = `30 puestos totales (${occupiedDesks} ocupados / ${freeDesks} libres)`;
-
-      rec.status = freeDesks === 0 ? "occupied" : freeDesks <= 5 ? "limited" : "available";
-      rec.statusText = freeDesks === 0 ? "Complet (30/30 postes occupés)" : `${freeDesks} postes disponibles`;
-      rec.statusText_fr = freeDesks === 0 ? "Complet (30/30 postes occupés)" : `${freeDesks} postes disponibles`;
-      rec.statusText_en = freeDesks === 0 ? "Fully booked (30/30 occupied)" : `${freeDesks} desks available`;
-      rec.statusText_es = freeDesks === 0 ? "Completo (30/30 ocupados)" : `${freeDesks} puestos disponibles`;
-
-      const primaryOpen = wonOpenSpaceLeads[0];
-      if (primaryOpen) {
-        rec.currentTenant = {
-          name: primaryOpen.name,
-          company: primaryOpen.company || primaryOpen.name,
-          email: primaryOpen.email,
-          phone: primaryOpen.phone,
-          leaseStart: primaryOpen.date || primaryOpen.createdAt.split("T")[0],
-          leadId: primaryOpen.id
-        };
-      }
-    }
-
-    // Apply live CRM booking overlays for Meeting Rooms
-    if (space.category === "meeting-room" && wonMeetingLeads.length > 0) {
-      const roomMatches = wonMeetingLeads.filter((l) => {
-        const target = `${l.officeSize || ""} ${l.source || ""}`.toLowerCase();
-        return (
-          target.includes(space.id.toLowerCase()) ||
-          target.includes(space.name.fr.toLowerCase()) ||
-          target.includes(space.name.en.toLowerCase())
-        );
-      });
-      const assigned = roomMatches.length > 0 ? roomMatches : (space.id === "meeting-room-small-1" ? wonMeetingLeads : []);
-      if (assigned.length > 0) {
-        const primary = assigned[0];
-        rec.status = "occupied";
-        rec.statusText = `Réservée (${assigned.length} réservation${assigned.length > 1 ? "s" : ""})`;
-        rec.statusText_fr = rec.statusText;
-        rec.statusText_en = `Booked (${assigned.length} reservation${assigned.length > 1 ? "s" : ""})`;
-        rec.statusText_es = `Reservada (${assigned.length} reserva${assigned.length > 1 ? "s" : ""})`;
-        rec.currentTenant = {
-          name: primary.name,
-          company: primary.company || primary.name,
-          email: primary.email,
-          phone: primary.phone,
-          leaseStart: primary.date || primary.createdAt.split("T")[0],
-          leadId: primary.id
-        };
-        rec.activeBookings = assigned.map((m) => ({
-          leadId: m.id,
-          name: m.name,
-          company: m.company || m.name,
-          date: m.date || m.createdAt.split("T")[0],
-          slot: m.timeSlot === "full-day" ? "Journée entière" : "Demi-journée"
-        }));
-      }
-    }
-
-    return rec;
-  });
-
-  // Merge custom overrides from persistent disk storage (will be replaced or backed by hosting DB)
-  const customOverrides = getCustomSpaceOverrides();
+  // 1. Merge custom overrides from persistent disk & OVH MySQL storage
   const spaces: SpaceInventoryRecord[] = [];
 
   for (const base of baseSpaces) {
@@ -559,7 +531,7 @@ export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[]
   // Append newly created spaces from Admin
   for (const [id, customSpace] of Object.entries(customOverrides)) {
     if (!baseSpaces.some((b) => b.id === id) && !customSpace.deleted) {
-      spaces.push({
+      const rec: SpaceInventoryRecord = {
         id,
         slug: customSpace.slug || id,
         name: customSpace.name || "Nouvel Espace",
@@ -567,6 +539,7 @@ export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[]
         name_en: customSpace.name_en || customSpace.name || "New Space",
         name_es: customSpace.name_es || customSpace.name || "Nuevo Espacio",
         category: customSpace.category || "private",
+        hiddenOnWebsite: customSpace.hiddenOnWebsite,
         area: customSpace.area || "Sur mesure",
         area_fr: customSpace.area_fr || customSpace.area || "Sur mesure",
         area_en: customSpace.area_en || customSpace.area || "Tailored suite",
@@ -594,6 +567,7 @@ export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[]
         statusText_es: customSpace.statusText_es || "Disponible para visitar",
         image: customSpace.image || "/images/tourny/private-offices/office-1.png",
         parkingIncluded: Boolean(customSpace.parkingIncluded),
+        currentTenant: customSpace.currentTenant,
         features: customSpace.features || [
           "Cuisines, salon chill & salle de sport inclus",
           "Fibre optique dédiée",
@@ -601,23 +575,137 @@ export function getUnifiedSpaces(providedLeads?: Lead[]): SpaceInventoryRecord[]
         ],
         features_fr: customSpace.features_fr || customSpace.features,
         features_en: customSpace.features_en,
-        features_es: customSpace.features_es
-      });
+        features_es: customSpace.features_es,
+        activeBookings: customSpace.activeBookings
+      };
+
+      spaces.push(rec);
     }
   }
 
-  return spaces;
+  // 2. Apply real-time CRM won-lead occupancy & booking overlays AFTER catalog/OVH merge
+  const leadMatchesRec = (l: Lead, rec: SpaceInventoryRecord) =>
+    leadMatchesSpaceNames(l, rec.id, rec.name_fr || rec.name, rec.name_en || rec.name);
+
+  const privateCatalog = spaces.filter((s) => s.category === "private");
+  const unmatchedWonPrivateLeads = wonPrivateLeads.filter(
+    (l) => !privateCatalog.some((rec) => leadMatchesRec(l, rec))
+  );
+
+  const meetingCatalog = spaces.filter((s) => s.category === "meeting");
+  const unmatchedWonMeetingLeads = wonMeetingLeads.filter(
+    (l) => !meetingCatalog.some((rec) => leadMatchesRec(l, rec))
+  );
+
+  let privateSlotIndex = 0;
+
+  return spaces.map((rec) => {
+    const updated: SpaceInventoryRecord = { ...rec };
+
+    if (updated.category === "private") {
+      const currentPrivateIdx = privateSlotIndex++;
+      const matchedLead =
+        wonPrivateLeads.find((l) => leadMatchesRec(l, updated)) ||
+        (currentPrivateIdx === 0 ? unmatchedWonPrivateLeads[0] : undefined);
+
+      if (matchedLead) {
+        const company = matchedLead.company || matchedLead.name;
+        updated.status = "occupied";
+        updated.statusText = `Réservé & Occupé par ${company}`;
+        updated.statusText_fr = `Réservé & Occupé par ${company}`;
+        updated.statusText_en = `Booked & Occupied by ${company}`;
+        updated.statusText_es = `Reservado y ocupado por ${company}`;
+        updated.currentTenant = {
+          name: matchedLead.name,
+          company,
+          email: matchedLead.email,
+          phone: matchedLead.phone,
+          leaseStart: matchedLead.date || matchedLead.createdAt.split("T")[0],
+          leadId: matchedLead.id
+        };
+      }
+    }
+
+    if (updated.id === "open-space-monthly" && wonDesksCount > 0) {
+      const occupiedDesks = Math.min(30, wonDesksCount);
+      const freeDesks = Math.max(0, 30 - occupiedDesks);
+
+      updated.capacity = `30 postes au total (${occupiedDesks} occupés / ${freeDesks} libres)`;
+      updated.capacity_fr = `30 postes au total (${occupiedDesks} occupés / ${freeDesks} libres)`;
+      updated.capacity_en = `30 desks total (${occupiedDesks} occupied / ${freeDesks} free)`;
+      updated.capacity_es = `30 puestos totales (${occupiedDesks} ocupados / ${freeDesks} libres)`;
+
+      updated.status = freeDesks === 0 ? "occupied" : freeDesks <= 5 ? "limited" : "available";
+      updated.statusText = freeDesks === 0 ? "Complet (30/30 postes occupés)" : `${freeDesks} postes disponibles`;
+      updated.statusText_fr = freeDesks === 0 ? "Complet (30/30 postes occupés)" : `${freeDesks} postes disponibles`;
+      updated.statusText_en = freeDesks === 0 ? "Fully booked (30/30 occupied)" : `${freeDesks} desks available`;
+      updated.statusText_es = freeDesks === 0 ? "Completo (30/30 ocupados)" : `${freeDesks} puestos disponibles`;
+
+      const primaryOpen = wonOpenSpaceLeads[0];
+      if (primaryOpen) {
+        updated.currentTenant = {
+          name: primaryOpen.name,
+          company: primaryOpen.company || primaryOpen.name,
+          email: primaryOpen.email,
+          phone: primaryOpen.phone,
+          leaseStart: primaryOpen.date || primaryOpen.createdAt.split("T")[0],
+          leadId: primaryOpen.id
+        };
+      }
+    }
+
+    if (updated.category === "meeting" && wonMeetingLeads.length > 0) {
+      const roomMatches = wonMeetingLeads.filter((l) => leadMatchesRec(l, updated));
+      const assigned =
+        roomMatches.length > 0
+          ? roomMatches
+          : updated.id === "meeting-room-small-1"
+          ? unmatchedWonMeetingLeads
+          : [];
+      if (assigned.length > 0) {
+        const primary = assigned[0];
+        updated.status = "occupied";
+        updated.statusText = `Réservée (${assigned.length} réservation${assigned.length > 1 ? "s" : ""})`;
+        updated.statusText_fr = updated.statusText;
+        updated.statusText_en = `Booked (${assigned.length} reservation${assigned.length > 1 ? "s" : ""})`;
+        updated.statusText_es = `Reservada (${assigned.length} reserva${assigned.length > 1 ? "s" : ""})`;
+        updated.currentTenant = {
+          name: primary.name,
+          company: primary.company || primary.name,
+          email: primary.email,
+          phone: primary.phone,
+          leaseStart: primary.date || primary.createdAt.split("T")[0],
+          leadId: primary.id
+        };
+        updated.activeBookings = assigned.map((m) => ({
+          leadId: m.id,
+          name: m.name,
+          company: m.company || m.name,
+          date: m.date || m.createdAt.split("T")[0],
+          slot: m.timeSlot === "full-day" ? "Journée entière" : "Demi-journée"
+        }));
+      }
+    }
+
+    return updated;
+  });
 }
 
-export function getPublicWebsiteSpaces(providedLeads?: Lead[]): SpaceItem[] {
-  return getUnifiedSpaces(providedLeads)
+export function getPublicWebsiteSpaces(
+  providedLeads?: Lead[],
+  mergeOptions?: SpaceMergeOptions
+): SpaceItem[] {
+  return getUnifiedSpaces(providedLeads, mergeOptions)
     .filter((s) => !s.hiddenOnWebsite)
     .map(toWebsiteSpaceItem);
 }
 
-export function getInventoryMetrics(providedLeads?: Lead[]) {
+export function getInventoryMetrics(
+  providedLeads?: Lead[],
+  mergeOptions?: SpaceMergeOptions
+) {
   const leads = providedLeads || getLeads();
-  const spaces = getUnifiedSpaces(leads);
+  const spaces = getUnifiedSpaces(leads, mergeOptions);
   const tenants = getUnifiedTenants(leads);
 
   const privateOffices = spaces.filter((s) => s.category === "private");
@@ -657,5 +745,67 @@ export function getInventoryMetrics(providedLeads?: Lead[]) {
     totalParkingBays: 0,
     totalCourtyardBays: 0,
     assignedCourtyardBays: 0
+  };
+}
+
+/**
+ * Load live unified spaces inventory & CRM metrics by merging OVH MySQL
+ * (`mc_leads`, `mc_spaces`, `mc_settings.spaces_custom_map`) with local catalog & overrides.
+ */
+export async function getLiveMergedSpacesContext() {
+  let leads = getLeads();
+  let ovhSpaces: SpaceInventoryRecord[] | null = null;
+  let customOverrides: Record<string, Partial<SpaceInventoryRecord>> | null = null;
+  let source: "ovh_mysql" | "local_cache" = "local_cache";
+
+  if (isOvhBridgeConfigured()) {
+    const [leadsRes, spacesRes, mapRes] = await Promise.allSettled([
+      fetchOvhLeads(),
+      fetchOvhSpaces(),
+      fetchOvhSetting("spaces_custom_map")
+    ]);
+
+    if (
+      leadsRes.status === "fulfilled" &&
+      leadsRes.value.success &&
+      Array.isArray(leadsRes.value.leads)
+    ) {
+      leads = leadsRes.value.leads;
+      saveLeads(leads);
+      source = "ovh_mysql";
+    }
+
+    if (
+      spacesRes.status === "fulfilled" &&
+      spacesRes.value.success &&
+      Array.isArray(spacesRes.value.spaces)
+    ) {
+      ovhSpaces = spacesRes.value.spaces;
+      source = "ovh_mysql";
+    }
+
+    if (
+      mapRes.status === "fulfilled" &&
+      mapRes.value.success &&
+      mapRes.value.value &&
+      typeof mapRes.value.value === "object"
+    ) {
+      customOverrides = mapRes.value.value;
+      source = "ovh_mysql";
+    }
+  }
+
+  const mergeOptions: SpaceMergeOptions = { customOverrides, ovhSpaces };
+  const spaces = getUnifiedSpaces(leads, mergeOptions);
+  const publicSpaces = spaces.filter((s) => !s.hiddenOnWebsite).map(toWebsiteSpaceItem);
+  const metrics = getInventoryMetrics(leads, mergeOptions);
+
+  return {
+    leads,
+    spaces,
+    publicSpaces,
+    metrics,
+    customOverrides,
+    source
   };
 }

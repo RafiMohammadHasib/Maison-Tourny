@@ -36,9 +36,20 @@ export async function GET(request: Request) {
       }
     }
 
-    // 2. Fallback to local computation
+    // 2. Fallback to local computation (always reflect live won leads + any manual entries)
     const leads = getLeads();
-    let tenants = customTenantsCache || getUnifiedTenants(leads);
+    const wonLeadIds = new Set(leads.filter((l) => l.status === "won").map((l) => l.id));
+    const unified = getUnifiedTenants(leads);
+    let tenants = customTenantsCache
+      ? [
+          ...unified,
+          ...customTenantsCache.filter(
+            (t) =>
+              (!t.isFromWonLead || (t.leadId && wonLeadIds.has(t.leadId))) &&
+              !unified.some((u) => u.id === t.id || (t.leadId && u.leadId === t.leadId))
+          )
+        ]
+      : unified;
 
     if (search) {
       tenants = tenants.filter(

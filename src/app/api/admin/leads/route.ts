@@ -15,7 +15,9 @@ import {
   fetchOvhLeads,
   addOvhLead,
   updateOvhLead,
-  deleteOvhLead
+  deleteOvhLead,
+  fetchOvhTenants,
+  deleteOvhTenant
 } from "@/lib/ovhBridge";
 
 export const dynamic = "force-dynamic";
@@ -343,6 +345,18 @@ export async function DELETE(request: Request) {
       if (ovhRes.success) {
         ovhSuccess = true;
         ovhStats = ovhRes.stats;
+        // Also cascade-delete any auto-generated OVH tenant linked to this lead
+        try {
+          const ovhTenants = await fetchOvhTenants();
+          if (ovhTenants.success && Array.isArray(ovhTenants.tenants)) {
+            const linked = ovhTenants.tenants.filter((t) => t.leadId === id);
+            for (const t of linked) {
+              await deleteOvhTenant(t.id);
+            }
+          }
+        } catch {
+          // Non-fatal tenant cleanup failure
+        }
       } else if (!ovhRes.unreachable) {
         return NextResponse.json(
           { success: false, message: ovhRes.error || "Erreur suppression OVH" },
