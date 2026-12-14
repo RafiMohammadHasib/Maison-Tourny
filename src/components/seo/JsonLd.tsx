@@ -20,6 +20,9 @@ export default function JsonLd() {
           "Maison Tourny Coworking & Bureaux Privatifs"
         ],
         "url": "https://www.maisontourny.fr",
+        "sameAs": [
+          "https://www.instagram.com/maisontournybordeaux/"
+        ],
         "logo": "https://www.maisontourny.fr/images/brand/maison-tourny-logo.png",
         "image": [
           "https://www.maisontourny.fr/images/tourny/building/facade-front.png",
