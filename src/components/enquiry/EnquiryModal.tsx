@@ -203,6 +203,16 @@ export default function EnquiryModal({
 
     const trimmedTeam = teamSize.trim();
     const parsedTeamNum = parseInt(trimmedTeam, 10);
+    const hasSpecificSpaceId = Boolean(
+      initialSpaceId &&
+        !["office", "private-office", "open-space", "meeting-room", "entire-building", "shared", "shared-spaces"].includes(
+          initialSpaceId
+        )
+    );
+    const extractedSpaceName =
+      hasSpecificSpaceId && source?.startsWith("Spaces:")
+        ? source.replace(/^Spaces:\s*/i, "").trim()
+        : undefined;
     const payload = {
       type: tourTarget,
       name,
@@ -213,15 +223,17 @@ export default function EnquiryModal({
       teamSize: trimmedTeam || undefined,
       workstationCount: !isNaN(parsedTeamNum) && parsedTeamNum > 0 ? parsedTeamNum : undefined,
       officeSize:
-        tourTarget === "private-office"
-          ? language === "fr"
-            ? "Bureaux privatifs (Sur devis)"
-            : "Private Offices (On request)"
-          : tourTarget === "entire-building"
+        extractedSpaceName
+          ? `${extractedSpaceName}${hasSpecificSpaceId ? ` (${initialSpaceId})` : ""}`
+          : tourTarget === "private-office"
             ? language === "fr"
-              ? "Visite complète de l'immeuble"
-              : "Entire Building Tour"
-            : undefined,
+              ? "Bureaux privatifs (Sur devis)"
+              : "Private Offices (On request)"
+            : tourTarget === "entire-building"
+              ? language === "fr"
+                ? "Visite complète de l'immeuble"
+                : "Entire Building Tour"
+              : undefined,
       date: preferredDate || undefined,
       visitRequested: true,
       message,

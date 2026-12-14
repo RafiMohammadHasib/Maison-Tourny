@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPublicSpacesFromDatabase } from "@/lib/spacesDb";
+import { getLiveMergedSpacesContext } from "@/lib/inventorySync";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,14 +12,14 @@ const NO_CACHE_HEADERS = {
 
 export async function GET() {
   try {
-    const result = await getPublicSpacesFromDatabase();
+    const ctx = await getLiveMergedSpacesContext();
 
     return NextResponse.json(
       {
         success: true,
-        source: result.source,
-        spaces: result.spaces,
-        metrics: result.metrics,
+        source: ctx.source,
+        spaces: ctx.publicSpaces,
+        metrics: ctx.metrics,
         timestamp: new Date().toISOString()
       },
       { headers: NO_CACHE_HEADERS }

@@ -57,5 +57,7 @@
     "adminName": "Maison Tourny Team",
     "adminEmail": "admin@maisontourny.fr"
   },
-  "updatedAt": "2026-12-08T10:15:00.000Z"
+  "updatedAt": "2026-12-08T10:15:00.000Z",
+  "spaces_custom_map": [],
+  "spaces_seeded": true
 }
