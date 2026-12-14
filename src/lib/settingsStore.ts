@@ -208,8 +208,19 @@ export async function getSiteSettingsAsync(): Promise<{
     try {
       const ovhRes = await fetchOvhSettings();
       if (ovhRes.success && ovhRes.settings && typeof ovhRes.settings === "object") {
+        // Auto-seed settings_seo into OVH MySQL if missing on a fresh database
+        let remoteSeo = ovhRes.settings.settings_seo;
+        if (!remoteSeo) {
+          const initialSeo = parseSeoObject(local.settings_seo);
+          const seedSeo: SeoSettings = { ...DEFAULT_SEO_SETTINGS, ...initialSeo };
+          const seedRes = await saveOvhSetting("settings_seo", seedSeo);
+          if (seedRes.success) {
+            remoteSeo = seedSeo;
+          }
+        }
+
         const safeLocalSeo = parseSeoObject(local.settings_seo);
-        const safeRemoteSeo = parseSeoObject(ovhRes.settings.settings_seo);
+        const safeRemoteSeo = parseSeoObject(remoteSeo);
 
         const merged: SiteSettings = {
           ...local,

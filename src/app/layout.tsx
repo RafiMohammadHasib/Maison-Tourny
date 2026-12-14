@@ -3,12 +3,14 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import { LanguageProvider } from "@/lib/languageContext";
 import {
-  getLocalSettings,
+  getSiteSettingsAsync,
   DEFAULT_SEO_SETTINGS
 } from "@/lib/settingsStore";
 import { GoogleTagHead, GoogleTagBody, parseGoogleSiteVerificationToken } from "@/components/seo/GoogleTag";
 import JsonLd from "@/components/seo/JsonLd";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -23,24 +25,30 @@ export const viewport: Viewport = {
   initialScale: 1
 };
 
+function toSafeUrl(raw: string | undefined, fallback = "https://maisontourny.fr"): URL {
+  const candidate = (raw || "").trim() || fallback;
+  try {
+    return new URL(candidate.startsWith("http") ? candidate : `https://${candidate}`);
+  } catch {
+    return new URL(fallback);
+  }
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = getLocalSettings();
+  const { settings } = await getSiteSettingsAsync();
   const seo = settings.settings_seo || DEFAULT_SEO_SETTINGS;
 
-  const canonicalUrl = seo.canonicalUrl || "https://maisontourny.fr";
-  const title = seo.metaTitle || "Maison Tourny — Bureaux Privatifs, Coworking & Salle de Sport à Bordeaux";
-  const description =
-    seo.metaDescription ||
-    "Maison Tourny : 15 bureaux privatifs sur mesure, 2 open spaces (30+ postes à 250€ HT/mois), 4 salles de réunion (dès 35€ HT/h), 3 cuisines, espaces chill et salle de sport au 30 Allées de Tourny à Bordeaux.";
+  const baseUrlObj = toSafeUrl(seo.canonicalUrl);
+  const canonicalUrl = baseUrlObj.toString().replace(/\/$/, "");
+  const title = seo.metaTitle || DEFAULT_SEO_SETTINGS.metaTitle;
+  const description = seo.metaDescription || DEFAULT_SEO_SETTINGS.metaDescription;
 
-  const rawKeywords =
-    seo.metaKeywords ||
-    "coworking bordeaux tourny, bureaux privatifs bordeaux centre, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux";
+  const rawKeywords = seo.metaKeywords || DEFAULT_SEO_SETTINGS.metaKeywords;
   const keywords = rawKeywords.split(",").map((k) => k.trim()).filter(Boolean);
 
   const ogTitle = seo.ogTitle || title;
   const ogDescription = seo.ogDescription || description;
-  const ogImage = seo.ogImage || "/images/spaces/real-open-space-fixe-4k.jpg";
+  const ogImage = seo.ogImage || "/images/tourny/building/facade-front.png";
   const fallbackGsc = "x6PyptfUZpTT1LWFaEJEzgoTPkTt3_4s9j48E-ZJmdI";
   const cleanGscCode =
     parseGoogleSiteVerificationToken(seo.googleSearchConsole) ||
@@ -48,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
     fallbackGsc;
 
   return {
-    metadataBase: new URL(canonicalUrl),
+    metadataBase: baseUrlObj,
     title,
     description,
     keywords,
@@ -120,12 +128,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
-  const settings = getLocalSettings();
+  const { settings } = await getSiteSettingsAsync();
   const seo = settings.settings_seo || DEFAULT_SEO_SETTINGS;
   const fallbackGsc = "x6PyptfUZpTT1LWFaEJEzgoTPkTt3_4s9j48E-ZJmdI";
   const cleanGscCode =

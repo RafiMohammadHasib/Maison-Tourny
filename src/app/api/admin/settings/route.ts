@@ -30,10 +30,14 @@ export async function GET(request: Request) {
 
     // 1. Single setting lookup
     if (key) {
+      const local = getLocalSettings();
+      const fallbackVal = local[key] ?? DEFAULT_SITE_SETTINGS[key] ?? null;
+
       if (isOvhBridgeConfigured()) {
         try {
           const ovhRes = await fetchOvhSetting(key);
           if (ovhRes.success && ovhRes.value !== null && ovhRes.value !== undefined) {
+            persistLocalSettings({ [key]: ovhRes.value });
             return NextResponse.json(
               {
                 success: true,
@@ -44,18 +48,33 @@ export async function GET(request: Request) {
               { headers: NO_CACHE_HEADERS }
             );
           }
+
+          // Key not yet in mc_settings -> seed initial value into OVH MySQL once
+          if (ovhRes.notFound && fallbackVal !== null) {
+            const seedRes = await saveOvhSetting(key, fallbackVal);
+            if (seedRes.success) {
+              return NextResponse.json(
+                {
+                  success: true,
+                  source: "ovh_mysql",
+                  key,
+                  value: fallbackVal
+                },
+                { headers: NO_CACHE_HEADERS }
+              );
+            }
+          }
         } catch (err) {
           console.warn(`Could not fetch setting ${key} from OVH:`, err);
         }
       }
 
-      const local = getLocalSettings();
       return NextResponse.json(
         {
           success: true,
           source: "local_storage",
           key,
-          value: local[key] ?? DEFAULT_SITE_SETTINGS[key] ?? null
+          value: fallbackVal
         },
         { headers: NO_CACHE_HEADERS }
       );
@@ -118,7 +137,17 @@ export async function POST(request: Request) {
     if (isOvhBridgeConfigured()) {
       try {
         const ovhRes = await saveOvhSetting(key, value);
-        ovhSuccess = Boolean(ovhRes.success);
+        if (ovhRes.success) {
+          ovhSuccess = true;
+        } else if (!ovhRes.unreachable) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: ovhRes.error || `Erreur OVH lors de la sauvegarde de '${key}'.`
+            },
+            { status: 502, headers: NO_CACHE_HEADERS }
+          );
+        }
       } catch (err) {
         console.warn(`Could not save setting ${key} to OVH:`, err);
       }

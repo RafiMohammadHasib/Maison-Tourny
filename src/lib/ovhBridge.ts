@@ -729,6 +729,7 @@ export async function fetchOvhSettings(): Promise<{
   success: boolean;
   settings: Record<string, any>;
   error?: string;
+  unreachable?: boolean;
 }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
@@ -743,20 +744,37 @@ export async function fetchOvhSettings(): Promise<{
       cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        settings: {},
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        settings: {},
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
     return {
-      success: Boolean(data.success),
+      success: true,
       settings: data.settings || {}
     };
   } catch (err: any) {
     console.error("fetchOvhSettings error:", err);
-    return { success: false, settings: {}, error: err.message };
+    return { success: false, settings: {}, unreachable: true, error: err.message };
   }
 }
 
 export async function fetchOvhSetting(
   key: string
-): Promise<{ success: boolean; value: any; error?: string }> {
+): Promise<{ success: boolean; value: any; error?: string; notFound?: boolean; unreachable?: boolean }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "settings");
@@ -771,21 +789,39 @@ export async function fetchOvhSetting(
       cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        value: null,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (!data.success) {
+      return {
+        success: false,
+        value: null,
+        notFound: true,
+        error: data.message || data.error
+      };
+    }
+
     return {
-      success: Boolean(data.success),
+      success: true,
       value: data.value ?? null
     };
   } catch (err: any) {
     console.error("fetchOvhSetting error:", err);
-    return { success: false, value: null, error: err.message };
+    return { success: false, value: null, unreachable: true, error: err.message };
   }
 }
 
 export async function saveOvhSetting(
   key: string,
   value: any
-): Promise<{ success: boolean; message?: string; error?: string }> {
+): Promise<{ success: boolean; message?: string; error?: string; unreachable?: boolean }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "settings");
@@ -797,14 +833,30 @@ export async function saveOvhSetting(
         "X-API-KEY": OVH_API_SECRET_KEY,
         Accept: "application/json"
       },
-      body: JSON.stringify({ key, value })
+      body: JSON.stringify({ key, value }),
+      cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
     return data;
   } catch (err: any) {
     console.error("saveOvhSetting error:", err);
-    return { success: false, error: err.message };
+    return { success: false, unreachable: true, error: err.message };
   }
 }
 
