@@ -261,7 +261,7 @@ export default function SpacesInventoryPage() {
   const fetchSpaces = async () => {
     try {
       setRefreshing(true);
-      const res = await fetch("/api/admin/spaces", { cache: "no-store" });
+      const res = await fetch(`/api/admin/spaces?t=${Date.now()}`, { cache: "no-store" });
       const data = await res.json();
       if (data.success) {
         setSpaces(data.spaces || []);
@@ -312,7 +312,7 @@ export default function SpacesInventoryPage() {
     );
 
     try {
-      await fetch("/api/admin/spaces", {
+      const res = await fetch("/api/admin/spaces", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -324,6 +324,10 @@ export default function SpacesInventoryPage() {
           statusText_es: nextTextEs
         })
       });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.message || (isEnglish ? "Failed to update space in database." : "Erreur lors de la mise à jour dans la base de données."));
+      }
       fetchSpaces();
     } catch (err) {
       console.error("Error toggling space status in DB:", err);
@@ -426,12 +430,15 @@ export default function SpacesInventoryPage() {
       });
 
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setEditingSpace(null);
         fetchSpaces();
+      } else {
+        alert(data.message || (isEnglish ? "Failed to save space changes." : "Erreur lors de la sauvegarde."));
       }
     } catch (err) {
       console.error("Error updating space:", err);
+      alert(isEnglish ? "Network error while saving space." : "Erreur réseau lors de la sauvegarde.");
     }
   };
 
@@ -524,7 +531,7 @@ export default function SpacesInventoryPage() {
         body: JSON.stringify(newSpacePayload)
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setIsCreateOpen(false);
         fetchSpaces();
         setCreateForm({
@@ -554,9 +561,12 @@ export default function SpacesInventoryPage() {
           statusText_es: "Disponible de inmediato",
           image: "/images/tourny/private-offices/office-1.png"
         });
+      } else {
+        alert(data.message || (isEnglish ? "Failed to create space in database." : "Erreur lors de la création dans la base de données."));
       }
     } catch (err) {
       console.error("Error creating space:", err);
+      alert(isEnglish ? "Network error while creating space." : "Erreur réseau lors de la création.");
     }
   };
 

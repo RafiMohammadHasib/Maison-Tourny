@@ -1,49 +1,34 @@
 import { NextResponse } from "next/server";
-import {
-  getInventoryMetrics,
-  getPublicWebsiteSpaces,
-  toWebsiteSpaceItem
-} from "@/lib/inventorySync";
-import { getLeads } from "@/lib/leads";
-import { fetchOvhSpaces, isOvhBridgeConfigured } from "@/lib/ovhBridge";
+import { getPublicSpacesFromDatabase } from "@/lib/spacesDb";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_CACHE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+  Pragma: "no-cache",
+  Expires: "0"
+};
 
 export async function GET() {
   try {
-    if (isOvhBridgeConfigured()) {
-      try {
-        const ovhRes = await fetchOvhSpaces();
-        if (ovhRes.success && Array.isArray(ovhRes.spaces) && ovhRes.spaces.length > 0) {
-          return NextResponse.json({
-            success: true,
-            source: "ovh_mysql",
-            spaces: ovhRes.spaces.map(toWebsiteSpaceItem),
-            metrics: ovhRes.metrics || getInventoryMetrics(getLeads()),
-            timestamp: new Date().toISOString()
-          });
-        }
-      } catch (ovhErr) {
-        console.warn("OVH public spaces unreachable, using local inventory:", ovhErr);
-      }
-    }
+    const result = await getPublicSpacesFromDatabase();
 
-    const leads = getLeads();
-    const spaces = getPublicWebsiteSpaces(leads);
-    const metrics = getInventoryMetrics(leads);
-
-    return NextResponse.json({
-      success: true,
-      source: "dynamic_inventory",
-      spaces,
-      metrics,
-      timestamp: new Date().toISOString()
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        source: result.source,
+        spaces: result.spaces,
+        metrics: result.metrics,
+        timestamp: new Date().toISOString()
+      },
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err) {
     console.error("Error serving public spaces:", err);
     return NextResponse.json(
       { success: false, message: "Error loading spaces" },
-      { status: 500 }
+      { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }

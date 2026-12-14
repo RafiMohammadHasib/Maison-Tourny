@@ -359,6 +359,7 @@ export async function fetchOvhSpaces(): Promise<{
   spaces: SpaceInventoryRecord[];
   metrics?: any;
   error?: string;
+  unreachable?: boolean;
 }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
@@ -373,11 +374,24 @@ export async function fetchOvhSpaces(): Promise<{
       cache: "no-store"
     });
 
-    if (!res.ok) {
-      return { success: false, spaces: [], error: `HTTP ${res.status}` };
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        spaces: [],
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
     }
 
-    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        spaces: [],
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
     return {
       success: true,
       spaces: data.spaces || [],
@@ -385,13 +399,19 @@ export async function fetchOvhSpaces(): Promise<{
     };
   } catch (err: any) {
     console.error("fetchOvhSpaces error:", err);
-    return { success: false, spaces: [], error: err.message };
+    return { success: false, spaces: [], unreachable: true, error: err.message };
   }
 }
 
 export async function addOvhSpace(
   space: SpaceInventoryRecord
-): Promise<{ success: boolean; space?: SpaceInventoryRecord; error?: string }> {
+): Promise<{
+  success: boolean;
+  space?: SpaceInventoryRecord;
+  metrics?: any;
+  error?: string;
+  unreachable?: boolean;
+}> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "space");
@@ -403,21 +423,44 @@ export async function addOvhSpace(
         "X-API-KEY": OVH_API_SECRET_KEY,
         Accept: "application/json"
       },
-      body: JSON.stringify(space)
+      body: JSON.stringify(space),
+      cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
     return data;
   } catch (err: any) {
     console.error("addOvhSpace error:", err);
-    return { success: false, error: err.message };
+    return { success: false, unreachable: true, error: err.message };
   }
 }
 
 export async function updateOvhSpace(
   id: string,
   updates: Partial<SpaceInventoryRecord>
-): Promise<{ success: boolean; space?: SpaceInventoryRecord; error?: string }> {
+): Promise<{
+  success: boolean;
+  space?: SpaceInventoryRecord;
+  metrics?: any;
+  error?: string;
+  notFound?: boolean;
+  unreachable?: boolean;
+}> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "update_space");
@@ -429,20 +472,44 @@ export async function updateOvhSpace(
         "X-API-KEY": OVH_API_SECRET_KEY,
         Accept: "application/json"
       },
-      body: JSON.stringify({ id, ...updates })
+      body: JSON.stringify({ id, ...updates }),
+      cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (res.status === 404) {
+      return {
+        success: false,
+        notFound: true,
+        error: data.message || "Espace introuvable."
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
     return data;
   } catch (err: any) {
     console.error("updateOvhSpace error:", err);
-    return { success: false, error: err.message };
+    return { success: false, unreachable: true, error: err.message };
   }
 }
 
 export async function deleteOvhSpace(
   id: string
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; metrics?: any; error?: string; unreachable?: boolean }> {
   try {
     const url = new URL(OVH_API_BRIDGE_URL);
     url.searchParams.set("action", "delete_space");
@@ -455,13 +522,81 @@ export async function deleteOvhSpace(
         "X-API-KEY": OVH_API_SECRET_KEY,
         Accept: "application/json"
       },
-      body: JSON.stringify({ id })
+      body: JSON.stringify({ id }),
+      cache: "no-store"
     });
 
-    const data = await res.json();
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
     return data;
   } catch (err: any) {
     console.error("deleteOvhSpace error:", err);
+    return { success: false, unreachable: true, error: err.message };
+  }
+}
+
+export async function bulkSyncSpacesToOvh(
+  spaces: SpaceInventoryRecord[]
+): Promise<{
+  success: boolean;
+  synced_count?: number;
+  spaces?: SpaceInventoryRecord[];
+  metrics?: any;
+  error?: string;
+}> {
+  try {
+    const url = new URL(OVH_API_BRIDGE_URL);
+    url.searchParams.set("action", "bulk_sync_spaces");
+
+    const res = await fetch(url.toString(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-API-KEY": OVH_API_SECRET_KEY,
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ spaces }),
+      cache: "no-store"
+    });
+
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (isValidJson && res.ok && data.success) {
+      return data;
+    }
+
+    // Fallback if bridge does not yet expose bulk_sync_spaces
+    if (res.status === 404) {
+      let synced = 0;
+      for (const sp of spaces) {
+        const single = await addOvhSpace(sp);
+        if (single.success) synced++;
+      }
+      if (synced > 0) {
+        await saveOvhSetting("spaces_seeded", true);
+        return { success: true, synced_count: synced, spaces };
+      }
+    }
+
+    return {
+      success: false,
+      error: (data && (data.message || data.error)) || `HTTP ${res.status}`
+    };
+  } catch (err: any) {
+    console.error("bulkSyncSpacesToOvh error:", err);
     return { success: false, error: err.message };
   }
 }

@@ -97,6 +97,7 @@ export interface SpaceInventoryRecord {
     date: string;
     slot?: string;
   }[];
+  sortOrder?: number;
   deleted?: boolean;
 }
 
@@ -615,9 +616,8 @@ export function getPublicWebsiteSpaces(providedLeads?: Lead[]): SpaceItem[] {
     .map(toWebsiteSpaceItem);
 }
 
-export function getInventoryMetrics(providedLeads?: Lead[]) {
+export function computeInventoryMetrics(spaces: SpaceInventoryRecord[], providedLeads?: Lead[]) {
   const leads = providedLeads || getLeads();
-  const spaces = getUnifiedSpaces(leads);
   const tenants = getUnifiedTenants(leads);
 
   const privateOffices = spaces.filter((s) => s.category === "private");
@@ -658,4 +658,10 @@ export function getInventoryMetrics(providedLeads?: Lead[]) {
     totalCourtyardBays: 0,
     assignedCourtyardBays: 0
   };
+}
+
+export function getInventoryMetrics(providedLeads?: Lead[]) {
+  const leads = providedLeads || getLeads();
+  const spaces = getUnifiedSpaces(leads);
+  return computeInventoryMetrics(spaces, leads);
 }

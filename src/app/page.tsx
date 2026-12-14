@@ -1,13 +1,19 @@
 import React from "react";
 import MaisonApp from "@/components/MaisonApp";
-import { getPublicWebsiteSpaces } from "@/lib/inventorySync";
-import { getLocalSettings } from "@/lib/settingsStore";
+import { getPublicSpacesFromDatabase } from "@/lib/spacesDb";
+import { getSiteSettingsAsync } from "@/lib/settingsStore";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const initialSpaces = getPublicWebsiteSpaces();
-  const initialCmsContent = getLocalSettings().cms_content || null;
+export default async function HomePage() {
+  const [spacesResult, settingsResult] = await Promise.all([
+    getPublicSpacesFromDatabase(),
+    getSiteSettingsAsync()
+  ]);
+
+  const initialSpaces = spacesResult.spaces;
+  const initialCmsContent = settingsResult.settings?.cms_content || null;
+
   return (
     <MaisonApp
       initialSpaces={initialSpaces}

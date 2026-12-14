@@ -57,9 +57,12 @@ CREATE TABLE IF NOT EXISTS `mc_spaces` (
   `current_tenant` LONGTEXT DEFAULT NULL,
   `features` LONGTEXT DEFAULT NULL,
   `active_bookings` LONGTEXT DEFAULT NULL,
+  `sort_order` INT DEFAULT 0,
+  `metadata` LONGTEXT DEFAULT NULL,
   `updated_at` VARCHAR(64) NOT NULL,
   INDEX idx_category (`category`),
-  INDEX idx_status (`status`)
+  INDEX idx_status (`status`),
+  INDEX idx_sort_order (`sort_order`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------

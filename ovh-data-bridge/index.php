@@ -87,6 +87,37 @@ function formatLeadRow($row) {
     ];
 }
 
+function getSpaceMetaKeys() {
+    return [
+        'slug', 'hiddenOnWebsite',
+        'name_fr', 'name_en', 'name_es',
+        'area_fr', 'area_en', 'area_es',
+        'capacity_fr', 'capacity_en', 'capacity_es',
+        'price_fr', 'price_en', 'price_es',
+        'tax', 'tax_fr', 'tax_en', 'tax_es',
+        'period_fr', 'period_en', 'period_es',
+        'hourlyRate_fr', 'hourlyRate_en', 'hourlyRate_es',
+        'note', 'note_fr', 'note_en', 'note_es',
+        'onRequest', 'bookingMode', 'tydeckUrl',
+        'statusText_fr', 'statusText_en', 'statusText_es',
+        'gallery',
+        'features_fr', 'features_en', 'features_es',
+        'highlight', 'highlight_fr', 'highlight_en', 'highlight_es',
+        'description', 'description_fr', 'description_en', 'description_es',
+        'sortOrder'
+    ];
+}
+
+function buildSpaceMetadata($inputData, $existingMeta = []) {
+    $meta = is_array($existingMeta) ? $existingMeta : [];
+    foreach (getSpaceMetaKeys() as $key) {
+        if (array_key_exists($key, $inputData)) {
+            $meta[$key] = $inputData[$key];
+        }
+    }
+    return $meta;
+}
+
 function formatSpaceRow($row) {
     if (!$row) return null;
 
@@ -105,7 +136,15 @@ function formatSpaceRow($row) {
         $activeBookings = json_decode($row['active_bookings'], true) ?: [];
     }
 
-    return [
+    $meta = [];
+    if (!empty($row['metadata'])) {
+        $decodedMeta = json_decode($row['metadata'], true);
+        if (is_array($decodedMeta)) {
+            $meta = $decodedMeta;
+        }
+    }
+
+    $base = [
         'id'              => $row['id'],
         'name'            => $row['name'],
         'category'        => $row['category'],
@@ -119,8 +158,11 @@ function formatSpaceRow($row) {
         'parkingIncluded' => (bool)$row['parking_included'],
         'currentTenant'   => $currentTenant,
         'features'        => $features,
-        'activeBookings'  => $activeBookings
+        'activeBookings'  => $activeBookings,
+        'sortOrder'       => isset($row['sort_order']) ? (int)$row['sort_order'] : 0
     ];
+
+    return array_merge($meta, $base);
 }
 
 function formatTenantRow($row) {
@@ -192,32 +234,63 @@ function computeCrmStats($pdo) {
 }
 
 function computeSpaceMetrics($pdo) {
-    $spaces = $pdo->query("SELECT * FROM `mc_spaces`")->fetchAll();
+    $rows = $pdo->query("SELECT * FROM `mc_spaces`")->fetchAll();
+    $spaces = array_map('formatSpaceRow', $rows);
     $tenants = $pdo->query("SELECT * FROM `mc_tenants`")->fetchAll();
+    $wonOpenLeads = $pdo->query("SELECT workstation_count FROM `mc_leads` WHERE status = 'won' AND type = 'open-space'")->fetchAll();
 
     $availOffices = 0;
     $totalOffices = 0;
+    $availMeetings = 0;
+    $totalMeetings = 0;
+    $sharedCount = 0;
+
     foreach ($spaces as $s) {
-        if ($s['category'] === 'private') {
+        $isHidden = !empty($s['hiddenOnWebsite']);
+        if ($s['category'] === 'private' && !$isHidden) {
             $totalOffices++;
             if ($s['status'] === 'available') $availOffices++;
+        } elseif ($s['category'] === 'meeting') {
+            $totalMeetings++;
+            if ($s['status'] === 'available') $availMeetings++;
+        } elseif ($s['category'] === 'shared') {
+            $sharedCount++;
         }
     }
-    if ($totalOffices === 0) $totalOffices = 5;
 
-    $assignedDesks = 0;
-    foreach ($tenants as $t) {
-        $assignedDesks += (int)($t['workstations'] ?? 1);
+    $wonOpenDesks = 0;
+    foreach ($wonOpenLeads as $wl) {
+        $wonOpenDesks += max(1, (int)($wl['workstation_count'] ?? 1));
     }
-    if ($assignedDesks < 4) $assignedDesks = 4;
+    $openSpaceOccupiedCount = min(30, $wonOpenDesks);
+
+    $residentMembersCount = 0;
+    foreach ($tenants as $t) {
+        $assigned = strtolower($t['space_assigned'] ?? '');
+        if (strpos($assigned, 'salle') === false && strpos($assigned, 'réunion') === false) {
+            $residentMembersCount += max(1, (int)($t['workstations'] ?? 1));
+        }
+    }
 
     return [
+        'availableSuitesCount'    => $availOffices,
+        'totalSuitesCount'        => $totalOffices,
         'availablePrivateOffices' => $availOffices,
         'totalPrivateOffices'     => $totalOffices,
-        'occupiedDesks'           => $assignedDesks,
-        'totalDesks'              => 10,
-        'assignedParkingBays'     => 2,
-        'totalParkingBays'        => 9
+        'availableMeetingRooms'   => $availMeetings,
+        'totalMeetingRooms'       => $totalMeetings,
+        'sharedSpacesCount'       => $sharedCount,
+        'totalSpacesCount'        => count($spaces),
+        'activeTenantsCount'      => count($tenants),
+        'openSpaceOccupiedCount'  => $openSpaceOccupiedCount,
+        'occupiedDesks'           => $openSpaceOccupiedCount,
+        'totalDesks'              => 30,
+        'residentMembersCount'    => $residentMembersCount,
+        'occupiedDesksCount'      => $residentMembersCount,
+        'assignedParkingBays'     => 0,
+        'totalParkingBays'        => 0,
+        'totalCourtyardBays'      => 0,
+        'assignedCourtyardBays'   => 0
     ];
 }
 
@@ -690,7 +763,7 @@ if ($action === 'bulk_sync' && $method === 'POST') {
 // =============================================================
 
 if ($action === 'spaces' && ($method === 'GET' || $method === 'POST')) {
-    $rows = $pdo->query("SELECT * FROM `mc_spaces` ORDER BY category ASC, id ASC")->fetchAll();
+    $rows = $pdo->query("SELECT * FROM `mc_spaces` ORDER BY sort_order ASC, id ASC")->fetchAll();
     $spaces = array_map('formatSpaceRow', $rows);
     $metrics = computeSpaceMetrics($pdo);
 
@@ -705,7 +778,7 @@ if ($action === 'spaces' && ($method === 'GET' || $method === 'POST')) {
 
 if ($action === 'space' && $method === 'POST') {
     $id = trim($inputData['id'] ?? '');
-    $name = trim($inputData['name'] ?? '');
+    $name = trim($inputData['name'] ?? $inputData['name_fr'] ?? $inputData['name_en'] ?? '');
 
     if (empty($id) || empty($name)) {
         http_response_code(400);
@@ -715,29 +788,41 @@ if ($action === 'space' && $method === 'POST') {
 
     $now = date('c');
     $category        = trim($inputData['category'] ?? 'private');
-    $area            = trim($inputData['area'] ?? '');
-    $capacity        = trim($inputData['capacity'] ?? '');
-    $price           = trim($inputData['price'] ?? '');
-    $period          = trim($inputData['period'] ?? 'par mois');
+    $area            = trim($inputData['area'] ?? $inputData['area_fr'] ?? '');
+    $capacity        = trim($inputData['capacity'] ?? $inputData['capacity_fr'] ?? '');
+    $price           = trim($inputData['price'] ?? $inputData['price_fr'] ?? '');
+    $period          = trim($inputData['period'] ?? $inputData['period_fr'] ?? 'par mois');
     $status          = trim($inputData['status'] ?? 'available');
-    $statusText      = trim($inputData['statusText'] ?? $inputData['status_text'] ?? 'Disponible immédiatement');
-    $image           = trim($inputData['image'] ?? '/images/spaces/bureau-privatif-17m.png');
+    $statusText      = trim($inputData['statusText'] ?? $inputData['status_text'] ?? $inputData['statusText_fr'] ?? 'Disponible immédiatement');
+    $image           = trim($inputData['image'] ?? '/images/tourny/private-offices/office-1.png');
     $parkingIncluded = isset($inputData['parkingIncluded']) ? ($inputData['parkingIncluded'] ? 1 : 0) : 0;
     $currentTenant   = !empty($inputData['currentTenant']) ? json_encode($inputData['currentTenant'], JSON_UNESCAPED_UNICODE) : null;
     $features        = !empty($inputData['features']) ? json_encode($inputData['features'], JSON_UNESCAPED_UNICODE) : '[]';
     $activeBookings  = !empty($inputData['activeBookings']) ? json_encode($inputData['activeBookings'], JSON_UNESCAPED_UNICODE) : '[]';
 
+    if (isset($inputData['sortOrder'])) {
+        $sortOrder = (int)$inputData['sortOrder'];
+    } else {
+        $maxSort = (int)$pdo->query("SELECT COALESCE(MAX(sort_order), -1) FROM `mc_spaces`")->fetchColumn();
+        $sortOrder = $maxSort + 1;
+    }
+
+    $meta = buildSpaceMetadata($inputData);
+    $meta['sortOrder'] = $sortOrder;
+    $metaJson = json_encode($meta, JSON_UNESCAPED_UNICODE);
+
     $stmt = $pdo->prepare("INSERT INTO `mc_spaces` (
         id, name, category, area, capacity, price, period, status, status_text,
-        image, parking_included, current_tenant, features, active_bookings, updated_at
+        image, parking_included, current_tenant, features, active_bookings, sort_order, metadata, updated_at
     ) VALUES (
         :id, :name, :category, :area, :capacity, :price, :period, :status, :status_text,
-        :image, :parking_included, :current_tenant, :features, :active_bookings, :updated_at
+        :image, :parking_included, :current_tenant, :features, :active_bookings, :sort_order, :metadata, :updated_at
     ) ON DUPLICATE KEY UPDATE
         name=VALUES(name), category=VALUES(category), area=VALUES(area), capacity=VALUES(capacity),
         price=VALUES(price), period=VALUES(period), status=VALUES(status), status_text=VALUES(status_text),
         image=VALUES(image), parking_included=VALUES(parking_included), current_tenant=VALUES(current_tenant),
-        features=VALUES(features), updated_at=VALUES(updated_at);");
+        features=VALUES(features), active_bookings=VALUES(active_bookings), sort_order=VALUES(sort_order),
+        metadata=VALUES(metadata), updated_at=VALUES(updated_at);");
 
     $stmt->execute([
         ':id'               => $id,
@@ -754,6 +839,8 @@ if ($action === 'space' && $method === 'POST') {
         ':current_tenant'   => $currentTenant,
         ':features'         => $features,
         ':active_bookings'  => $activeBookings,
+        ':sort_order'       => $sortOrder,
+        ':metadata'         => $metaJson,
         ':updated_at'       => $now
     ]);
 
@@ -790,25 +877,66 @@ if ($action === 'update_space' || ($action === 'space' && ($method === 'PATCH' |
     }
 
     $now = date('c');
+    $name       = $inputData['name'] ?? $existing['name'];
+    $category   = $inputData['category'] ?? $existing['category'];
+    $area       = $inputData['area'] ?? $existing['area'];
+    $capacity   = $inputData['capacity'] ?? $existing['capacity'];
+    $price      = $inputData['price'] ?? $existing['price'];
+    $period     = $inputData['period'] ?? $existing['period'];
     $status     = $inputData['status'] ?? $existing['status'];
     $statusText = $inputData['statusText'] ?? $inputData['status_text'] ?? $existing['status_text'];
-    $price      = $inputData['price'] ?? $existing['price'];
-    $capacity   = $inputData['capacity'] ?? $existing['capacity'];
+    $image      = $inputData['image'] ?? $existing['image'];
+    $parkingIncluded = array_key_exists('parkingIncluded', $inputData)
+        ? ($inputData['parkingIncluded'] ? 1 : 0)
+        : (int)$existing['parking_included'];
+    $sortOrder  = isset($inputData['sortOrder']) ? (int)$inputData['sortOrder'] : (int)($existing['sort_order'] ?? 0);
 
     $currentTenant = $existing['current_tenant'];
     if (array_key_exists('currentTenant', $inputData)) {
         $currentTenant = $inputData['currentTenant'] ? json_encode($inputData['currentTenant'], JSON_UNESCAPED_UNICODE) : null;
     }
 
+    $features = $existing['features'];
+    if (array_key_exists('features', $inputData) && is_array($inputData['features'])) {
+        $features = json_encode($inputData['features'], JSON_UNESCAPED_UNICODE);
+    }
+
+    $activeBookings = $existing['active_bookings'];
+    if (array_key_exists('activeBookings', $inputData) && is_array($inputData['activeBookings'])) {
+        $activeBookings = json_encode($inputData['activeBookings'], JSON_UNESCAPED_UNICODE);
+    }
+
+    $existingMeta = [];
+    if (!empty($existing['metadata'])) {
+        $decodedMeta = json_decode($existing['metadata'], true);
+        if (is_array($decodedMeta)) $existingMeta = $decodedMeta;
+    }
+    $mergedMeta = buildSpaceMetadata($inputData, $existingMeta);
+    $mergedMeta['sortOrder'] = $sortOrder;
+    $metaJson = json_encode($mergedMeta, JSON_UNESCAPED_UNICODE);
+
     $stmt = $pdo->prepare("UPDATE `mc_spaces` SET 
-        status = :st, status_text = :stx, price = :pr, capacity = :cp,
-        current_tenant = :ct, updated_at = :up WHERE id = :id");
+        name = :nm, category = :cat, area = :ar, capacity = :cp,
+        price = :pr, period = :pd, status = :st, status_text = :stx,
+        image = :im, parking_included = :pk, current_tenant = :ct,
+        features = :ft, active_bookings = :ab, sort_order = :so,
+        metadata = :md, updated_at = :up WHERE id = :id");
     $stmt->execute([
+        ':nm'  => $name,
+        ':cat' => $category,
+        ':ar'  => $area,
+        ':cp'  => $capacity,
+        ':pr'  => $price,
+        ':pd'  => $period,
         ':st'  => $status,
         ':stx' => $statusText,
-        ':pr'  => $price,
-        ':cp'  => $capacity,
+        ':im'  => $image,
+        ':pk'  => $parkingIncluded,
         ':ct'  => $currentTenant,
+        ':ft'  => $features,
+        ':ab'  => $activeBookings,
+        ':so'  => $sortOrder,
+        ':md'  => $metaJson,
         ':up'  => $now,
         ':id'  => $id
     ]);
@@ -821,6 +949,75 @@ if ($action === 'update_space' || ($action === 'space' && ($method === 'PATCH' |
         'message' => 'Espace mis à jour avec succès.',
         'space'   => $updated,
         'metrics' => computeSpaceMetrics($pdo)
+    ]);
+    exit;
+}
+
+if ($action === 'bulk_sync_spaces' && $method === 'POST') {
+    $spaces = $inputData['spaces'] ?? [];
+    if (!is_array($spaces) || empty($spaces)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'No spaces provided.']);
+        exit;
+    }
+
+    $now = date('c');
+    $stmt = $pdo->prepare("INSERT INTO `mc_spaces` (
+        id, name, category, area, capacity, price, period, status, status_text,
+        image, parking_included, current_tenant, features, active_bookings, sort_order, metadata, updated_at
+    ) VALUES (
+        :id, :name, :category, :area, :capacity, :price, :period, :status, :status_text,
+        :image, :parking_included, :current_tenant, :features, :active_bookings, :sort_order, :metadata, :updated_at
+    ) ON DUPLICATE KEY UPDATE
+        name=VALUES(name), category=VALUES(category), area=VALUES(area), capacity=VALUES(capacity),
+        price=VALUES(price), period=VALUES(period), status=VALUES(status), status_text=VALUES(status_text),
+        image=VALUES(image), parking_included=VALUES(parking_included), current_tenant=VALUES(current_tenant),
+        features=VALUES(features), active_bookings=VALUES(active_bookings), sort_order=VALUES(sort_order),
+        metadata=VALUES(metadata), updated_at=VALUES(updated_at);");
+
+    $syncedCount = 0;
+    foreach ($spaces as $idx => $sp) {
+        if (empty($sp['id']) || empty($sp['name'])) continue;
+        $sortOrder = isset($sp['sortOrder']) ? (int)$sp['sortOrder'] : $idx;
+        $meta = buildSpaceMetadata($sp);
+        $meta['sortOrder'] = $sortOrder;
+
+        $stmt->execute([
+            ':id'               => $sp['id'],
+            ':name'             => $sp['name'],
+            ':category'         => $sp['category'] ?? 'private',
+            ':area'             => $sp['area'] ?? '',
+            ':capacity'         => $sp['capacity'] ?? '',
+            ':price'            => $sp['price'] ?? '',
+            ':period'           => $sp['period'] ?? '',
+            ':status'           => $sp['status'] ?? 'available',
+            ':status_text'      => $sp['statusText'] ?? '',
+            ':image'            => $sp['image'] ?? '',
+            ':parking_included' => !empty($sp['parkingIncluded']) ? 1 : 0,
+            ':current_tenant'   => !empty($sp['currentTenant']) ? json_encode($sp['currentTenant'], JSON_UNESCAPED_UNICODE) : null,
+            ':features'         => !empty($sp['features']) ? json_encode($sp['features'], JSON_UNESCAPED_UNICODE) : '[]',
+            ':active_bookings'  => !empty($sp['activeBookings']) ? json_encode($sp['activeBookings'], JSON_UNESCAPED_UNICODE) : '[]',
+            ':sort_order'       => $sortOrder,
+            ':metadata'         => json_encode($meta, JSON_UNESCAPED_UNICODE),
+            ':updated_at'       => $now
+        ]);
+        $syncedCount++;
+    }
+
+    $flagStmt = $pdo->prepare("INSERT INTO `mc_settings` (setting_key, setting_value, updated_at)
+        VALUES ('spaces_seeded', 'true', :u)
+        ON DUPLICATE KEY UPDATE setting_value = 'true', updated_at = VALUES(updated_at)");
+    $flagStmt->execute([':u' => $now]);
+
+    $rows = $pdo->query("SELECT * FROM `mc_spaces` ORDER BY sort_order ASC, id ASC")->fetchAll();
+    $savedSpaces = array_map('formatSpaceRow', $rows);
+
+    echo json_encode([
+        'success'      => true,
+        'message'      => "{$syncedCount} spaces synced to OVH MySQL.",
+        'synced_count' => $syncedCount,
+        'spaces'       => $savedSpaces,
+        'metrics'      => computeSpaceMetrics($pdo)
     ]);
     exit;
 }
