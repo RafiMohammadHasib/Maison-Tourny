@@ -1,43 +1,130 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createSession, verifySession, revokeSession, SESSION_COOKIE_NAME, setSessionUser, getSessionUser } from "@/lib/session";
-import { getAdminConfig, saveAdminConfig, verifyAdminPassword, findAdminUser } from "@/lib/adminConfig";
-import { isOvhBridgeConfigured, fetchOvhSetting, saveOvhSetting } from "@/lib/ovhBridge";
+import {
+  createSession,
+  verifySession,
+  revokeSession,
+  SESSION_COOKIE_NAME,
+  setSessionUser,
+  getSessionUser
+} from "@/lib/session";
+import {
+  getAdminConfig,
+  saveAdminConfig,
+  findAdminUser,
+  hashAdminPassword,
+  verifyAdminPasswordHash,
+  AdminUser
+} from "@/lib/adminConfig";
+import {
+  isOvhBridgeConfigured,
+  fetchOvhSetting,
+  saveOvhSetting,
+  verifyOvhAdmin,
+  updateOvhAdminPassword
+} from "@/lib/ovhBridge";
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@maisoncalve.fr";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@maisontourny.fr";
+
+interface DbAdminRecord {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  passwordHash: string;
+}
+
+async function getOrSeedOvhSettingsAdmins(): Promise<DbAdminRecord[] | null> {
+  const res = await fetchOvhSetting("admin_users");
+  if (res.success && Array.isArray(res.value) && res.value.length > 0) {
+    return res.value as DbAdminRecord[];
+  }
+
+  if (res.notFound || !res.value || (Array.isArray(res.value) && res.value.length === 0)) {
+    const defaultSeedPass = hashAdminPassword("admin123");
+    const seededAdmins: DbAdminRecord[] = [
+      {
+        id: "ADM-001",
+        email: "admin@maisontourny.fr",
+        name: "Maison Tourny Admin",
+        role: "Super Admin",
+        passwordHash: defaultSeedPass
+      },
+      {
+        id: "ADM-002",
+        email: "euroitofficial@gmail.com",
+        name: "EURO IT (Super Admin)",
+        role: "Super Admin",
+        passwordHash: hashAdminPassword("admin123")
+      }
+    ];
+    const saveRes = await saveOvhSetting("admin_users", seededAdmins);
+    if (saveRes.success) {
+      return seededAdmins;
+    }
+  }
+
+  return null;
+}
 
 export async function POST(request: Request) {
   try {
     const { email, password, rememberMe } = await request.json();
     const normalizedEmail = (email || "").trim().toLowerCase();
 
-    // 1. Check local/superadmin credentials
-    let user = findAdminUser(email, password);
+    if (!normalizedEmail || !password) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Veuillez saisir votre adresse email et votre mot de passe."
+        },
+        { status: 400 }
+      );
+    }
 
-    // 2. If not matched, check OVH MySQL mc_settings
-    if (!user && isOvhBridgeConfigured()) {
-      try {
-        const ovhRes = await fetchOvhSetting("admin_credentials");
-        if (ovhRes.success && ovhRes.value) {
-          const storedEmail = (ovhRes.value.email || "admin@maisoncalve.fr").toLowerCase();
-          const storedPass = ovhRes.value.password;
-          if (
-            (normalizedEmail === storedEmail ||
-              normalizedEmail === "admin@maisoncalve.fr" ||
-              normalizedEmail === "admin@gg.fr" ||
-              normalizedEmail === "admin@maisoncalve.com") &&
-            password === storedPass
-          ) {
+    let user: AdminUser | null = null;
+
+    // 1. Authenticate strictly against OVH MySQL database when configured
+    if (isOvhBridgeConfigured()) {
+      const ovhAuth = await verifyOvhAdmin(normalizedEmail, password);
+
+      if (ovhAuth.success && ovhAuth.user) {
+        user = {
+          email: ovhAuth.user.email,
+          name: ovhAuth.user.name,
+          role: ovhAuth.user.role || "Super Admin"
+        };
+      } else if (ovhAuth.notSupported) {
+        // Fallback to OVH mc_settings['admin_users'] when updated index.php isn't deployed yet
+        const dbAdmins = await getOrSeedOvhSettingsAdmins();
+        if (dbAdmins) {
+          const matched = dbAdmins.find((u) => u.email.trim().toLowerCase() === normalizedEmail);
+          if (matched && verifyAdminPasswordHash(password, matched.passwordHash)) {
             user = {
-              name: "Administrateur Maison Tourny",
-              email: ovhRes.value.email || "admin@maisoncalve.fr",
-              role: "Super Admin"
+              email: matched.email,
+              name: matched.name,
+              role: matched.role || "Super Admin"
             };
           }
+        } else {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Impossible de vérifier les identifiants auprès de la base de données."
+            },
+            { status: 502 }
+          );
         }
-      } catch (err) {
-        console.warn("Could not fetch credentials from OVH:", err);
+      } else if (ovhAuth.unreachable) {
+        // Offline fallback only when OVH cannot be reached at all
+        user = findAdminUser(normalizedEmail, password);
+      } else {
+        // Authoritative rejection from OVH MySQL
+        user = null;
       }
+    } else {
+      // Local-only fallback when OVH bridge is not configured
+      user = findAdminUser(normalizedEmail, password);
     }
 
     if (!user) {
@@ -70,7 +157,7 @@ export async function POST(request: Request) {
       path: "/"
     });
 
-    const response = NextResponse.json({
+    return NextResponse.json({
       success: true,
       message: "Authentification réussie.",
       sessionId,
@@ -82,8 +169,6 @@ export async function POST(request: Request) {
         workspace: "Maison Tourny - Bordeaux Tourny"
       }
     });
-
-    return response;
   } catch (error: any) {
     console.error("Authentication error:", error);
     return NextResponse.json(
@@ -107,7 +192,7 @@ export async function GET() {
       const config = getAdminConfig();
 
       const user = sessionUser || {
-        name: config.name || "Administrateur Maison Tourny",
+        name: config.name || "Maison Tourny Admin",
         email: config.email || ADMIN_EMAIL,
         role: "Super Admin"
       };
@@ -197,52 +282,79 @@ export async function PATCH(request: Request) {
       );
     }
 
-    // Verify current password against local config
-    let isCurrentValid = verifyAdminPassword(currentPassword);
+    const sessionUser = getSessionUser(authResult.sessionId);
+    const targetEmail = (body.email || sessionUser?.email || ADMIN_EMAIL).trim().toLowerCase();
 
-    // If not valid locally, also check OVH MySQL
-    if (!isCurrentValid && isOvhBridgeConfigured()) {
-      try {
-        const ovhRes = await fetchOvhSetting("admin_credentials");
-        if (ovhRes.success && ovhRes.value && ovhRes.value.password) {
-          if (currentPassword === ovhRes.value.password) {
-            isCurrentValid = true;
-          }
+    if (isOvhBridgeConfigured()) {
+      const ovhUpdate = await updateOvhAdminPassword(targetEmail, currentPassword, newPassword);
+
+      if (ovhUpdate.success) {
+        // Also keep settings_admins backup synced if present
+        const dbAdmins = await getOrSeedOvhSettingsAdmins();
+        if (dbAdmins) {
+          const updatedAdmins = dbAdmins.map((u) =>
+            u.email.trim().toLowerCase() === targetEmail
+              ? { ...u, passwordHash: hashAdminPassword(newPassword) }
+              : u
+          );
+          await saveOvhSetting("admin_users", updatedAdmins);
         }
-      } catch (err) {
-        console.warn("Could not check OVH credentials:", err);
+
+        return NextResponse.json({
+          success: true,
+          message: "Mot de passe administrateur modifié avec succès dans MySQL !",
+          syncedWithOvh: true
+        });
+      }
+
+      if (ovhUpdate.notSupported) {
+        const dbAdmins = await getOrSeedOvhSettingsAdmins();
+        if (dbAdmins) {
+          const idx = dbAdmins.findIndex((u) => u.email.trim().toLowerCase() === targetEmail);
+          if (idx === -1 || !verifyAdminPasswordHash(currentPassword, dbAdmins[idx].passwordHash)) {
+            return NextResponse.json(
+              { success: false, message: "Le mot de passe actuel est incorrect." },
+              { status: 400 }
+            );
+          }
+          dbAdmins[idx] = {
+            ...dbAdmins[idx],
+            passwordHash: hashAdminPassword(newPassword)
+          };
+          const saveRes = await saveOvhSetting("admin_users", dbAdmins);
+          return NextResponse.json({
+            success: Boolean(saveRes.success),
+            message: saveRes.success
+              ? "Mot de passe administrateur modifié avec succès !"
+              : saveRes.error || "Erreur sauvegarde mot de passe.",
+            syncedWithOvh: Boolean(saveRes.success)
+          });
+        }
+      }
+
+      if (!ovhUpdate.unreachable) {
+        return NextResponse.json(
+          { success: false, message: ovhUpdate.error || "Le mot de passe actuel est incorrect." },
+          { status: 400 }
+        );
       }
     }
 
-    if (!isCurrentValid) {
+    // Local fallback when OVH is unconfigured/unreachable
+    const localMatch = findAdminUser(targetEmail, currentPassword);
+    if (!localMatch) {
       return NextResponse.json(
         { success: false, message: "Le mot de passe actuel est incorrect." },
         { status: 400 }
       );
     }
 
-    // Save locally
-    saveAdminConfig({ customPassword: newPassword });
-
-    // Save in OVH MySQL mc_settings
-    let ovhSuccess = false;
-    if (isOvhBridgeConfigured()) {
-      try {
-        const ovhRes = await saveOvhSetting("admin_credentials", {
-          email: ADMIN_EMAIL,
-          password: newPassword,
-          updatedAt: new Date().toISOString()
-        });
-        ovhSuccess = Boolean(ovhRes.success);
-      } catch (err) {
-        console.warn("Could not persist password to OVH:", err);
-      }
-    }
+    saveAdminConfig({ customPassword: hashAdminPassword(newPassword) });
 
     return NextResponse.json({
       success: true,
       message: "Mot de passe administrateur modifié avec succès !",
-      syncedWithOvh: ovhSuccess
+      syncedWithOvh: false
     });
   } catch (err: any) {
     console.error("Password update error:", err);

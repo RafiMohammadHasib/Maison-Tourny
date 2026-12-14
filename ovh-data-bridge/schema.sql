@@ -99,7 +99,20 @@ CREATE TABLE IF NOT EXISTS `mc_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
--- 5. TABLE: mc_sync_logs (System & Audit Logs)
+-- 5. TABLE: mc_admins (Admin Users & Authentication)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `mc_admins` (
+  `id` VARCHAR(64) NOT NULL PRIMARY KEY,
+  `email` VARCHAR(255) NOT NULL UNIQUE,
+  `name` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(64) NOT NULL DEFAULT 'Super Admin',
+  `password_hash` VARCHAR(255) NOT NULL,
+  `created_at` VARCHAR(64) NOT NULL,
+  `updated_at` VARCHAR(64) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- 6. TABLE: mc_sync_logs (System & Audit Logs)
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mc_sync_logs` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,

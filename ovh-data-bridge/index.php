@@ -350,6 +350,7 @@ if ($action === 'health' || $action === 'ping') {
     $spaceCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_spaces`")->fetchColumn();
     $tenantCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_tenants`")->fetchColumn();
     $settingsCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_settings`")->fetchColumn();
+    $adminCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_admins`")->fetchColumn();
 
     echo json_encode([
         'success'        => true,
@@ -362,6 +363,7 @@ if ($action === 'health' || $action === 'ping') {
         'total_spaces'   => $spaceCount,
         'total_tenants'  => $tenantCount,
         'total_settings' => $settingsCount,
+        'total_admins'   => $adminCount,
         'message'        => 'OVH MySQL Data Bridge is online and ready.'
     ]);
     exit;
@@ -369,6 +371,101 @@ if ($action === 'health' || $action === 'ping') {
 
 // All subsequent actions require authentication
 authenticate();
+
+// =============================================================
+// SECTION 0: ADMIN USERS & AUTHENTICATION (mc_admins)
+// =============================================================
+
+if ($action === 'admins' && $method === 'GET') {
+    $rows = $pdo->query("SELECT id, email, name, role, created_at, updated_at FROM `mc_admins` ORDER BY id ASC")->fetchAll();
+    echo json_encode([
+        'success' => true,
+        'admins'  => $rows
+    ]);
+    exit;
+}
+
+if ($action === 'verify_admin' && $method === 'POST') {
+    $email = strtolower(trim($inputData['email'] ?? ''));
+    $password = (string)($inputData['password'] ?? '');
+
+    if (empty($email) || empty($password)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Email et mot de passe requis.']);
+        exit;
+    }
+
+    $stmt = $pdo->prepare("SELECT * FROM `mc_admins` WHERE LOWER(email) = :em LIMIT 1");
+    $stmt->execute([':em' => $email]);
+    $admin = $stmt->fetch();
+
+    if (!$admin) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Identifiants invalides.']);
+        exit;
+    }
+
+    $stored = (string)($admin['password_hash'] ?? '');
+    $valid = password_verify($password, $stored) || ($stored !== '' && hash_equals($stored, $password));
+
+    if (!$valid) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Identifiants invalides.']);
+        exit;
+    }
+
+    echo json_encode([
+        'success' => true,
+        'user' => [
+            'id'    => $admin['id'],
+            'email' => $admin['email'],
+            'name'  => $admin['name'],
+            'role'  => $admin['role'] ?: 'Super Admin'
+        ]
+    ]);
+    exit;
+}
+
+if ($action === 'update_admin_password' && $method === 'POST') {
+    $email = strtolower(trim($inputData['email'] ?? ''));
+    $currentPassword = (string)($inputData['currentPassword'] ?? '');
+    $newPassword = (string)($inputData['newPassword'] ?? '');
+
+    if (empty($email) || empty($currentPassword) || strlen($newPassword) < 6) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Email, mot de passe actuel et nouveau mot de passe (6+ caractères) requis.']);
+        exit;
+    }
+
+    $stmt = $pdo->prepare("SELECT * FROM `mc_admins` WHERE LOWER(email) = :em LIMIT 1");
+    $stmt->execute([':em' => $email]);
+    $admin = $stmt->fetch();
+
+    if (!$admin) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Administrateur introuvable.']);
+        exit;
+    }
+
+    $stored = (string)($admin['password_hash'] ?? '');
+    $valid = password_verify($currentPassword, $stored) || ($stored !== '' && hash_equals($stored, $currentPassword));
+
+    if (!$valid) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Le mot de passe actuel est incorrect.']);
+        exit;
+    }
+
+    $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+    $upd = $pdo->prepare("UPDATE `mc_admins` SET password_hash = :pw, updated_at = :up WHERE id = :id");
+    $upd->execute([':pw' => $newHash, ':up' => date('c'), ':id' => $admin['id']]);
+
+    echo json_encode([
+        'success' => true,
+        'message' => 'Mot de passe administrateur mis à jour dans MySQL.'
+    ]);
+    exit;
+}
 
 // =============================================================
 // SECTION 1: OPPORTUNITY BOARD & CRM LEADS (mc_leads)

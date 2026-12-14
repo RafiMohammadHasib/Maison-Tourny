@@ -15,13 +15,14 @@ $leadCount = 0;
 $spaceCount = 0;
 $tenantCount = 0;
 $settingsCount = 0;
+$adminCount = 0;
 
 try {
     $pdo = getDbConnection();
     ensureTablesExist($pdo);
 
     // Test tables
-    $tables = ['mc_leads', 'mc_spaces', 'mc_tenants', 'mc_settings', 'mc_sync_logs'];
+    $tables = ['mc_leads', 'mc_spaces', 'mc_tenants', 'mc_settings', 'mc_admins', 'mc_sync_logs'];
     foreach ($tables as $t) {
         $stmt = $pdo->query("SHOW TABLES LIKE '{$t}'");
         $tablesStatus[$t] = ($stmt->rowCount() > 0);
@@ -31,6 +32,7 @@ try {
     $spaceCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_spaces`")->fetchColumn();
     $tenantCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_tenants`")->fetchColumn();
     $settingsCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_settings`")->fetchColumn();
+    $adminCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_admins`")->fetchColumn();
 
 } catch (Exception $e) {
     $pdoError = $e->getMessage();
@@ -172,7 +174,15 @@ $apiUrl = str_replace('test.php', 'index.php', $currentUrl);
                 <?php endif; ?>
             </div>
             <div class="list-item">
-                <span>5. Audit / Sync Logs (<code>mc_sync_logs</code>)</span>
+                <span>5. Admin Accounts (<code>mc_admins</code>)</span>
+                <?php if (!empty($tablesStatus['mc_admins'])): ?>
+                    <span style="color: #34d399; font-weight: 600;">✓ Ready (<?php echo $adminCount; ?> rows)</span>
+                <?php else: ?>
+                    <span style="color: #f87171; font-weight: 600;">✗ Missing</span>
+                <?php endif; ?>
+            </div>
+            <div class="list-item">
+                <span>6. Audit / Sync Logs (<code>mc_sync_logs</code>)</span>
                 <?php if (!empty($tablesStatus['mc_sync_logs'])): ?>
                     <span style="color: #34d399; font-weight: 600;">✓ Ready</span>
                 <?php else: ?>

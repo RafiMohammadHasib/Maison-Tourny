@@ -1,11 +1,12 @@
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 
 export interface AdminUser {
   email: string;
   name: string;
   role: string;
-  password?: string;
+  passwordHash?: string;
 }
 
 export interface AdminConfig {
@@ -18,21 +19,28 @@ export interface AdminConfig {
 
 const CONFIG_PATH = path.join(process.cwd(), "src", "data", "admin_config.json");
 
-export const DEFAULT_SUPER_ADMIN: AdminUser = {
-  email: "euroitofficial@gmail.com",
-  name: "EURO IT (Super Admin)",
-  role: "Super Admin",
-  password: "3uro!t2026"
-};
+export function hashAdminPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `scrypt:${salt}:${derived}`;
+}
 
-const DEFAULT_PASSWORDS = [
-  process.env.ADMIN_PASSWORD || "admin123",
-  "admin123",
-  "admin",
-  "maisoncalve2026",
-  "calve2026",
-  "3uro!t2026"
-];
+export function verifyAdminPasswordHash(password: string, stored: string | undefined): boolean {
+  if (!password || !stored) return false;
+  if (stored.startsWith("scrypt:")) {
+    const parts = stored.split(":");
+    if (parts.length !== 3) return false;
+    const [, salt, hexHash] = parts;
+    const expected = Buffer.from(hexHash, "hex");
+    const actual = crypto.scryptSync(password, salt, 64);
+    if (expected.length !== actual.length) return false;
+    return crypto.timingSafeEqual(expected, actual);
+  }
+  const a = Buffer.from(password, "utf-8");
+  const b = Buffer.from(stored, "utf-8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 export function getAdminConfig(): AdminConfig {
   try {
@@ -47,7 +55,7 @@ export function getAdminConfig(): AdminConfig {
     email: process.env.ADMIN_EMAIL || "admin@maisontourny.fr",
     name: "Maison Tourny Admin",
     customPassword: "",
-    superAdmins: [DEFAULT_SUPER_ADMIN]
+    superAdmins: []
   };
 }
 
@@ -66,20 +74,14 @@ export function saveAdminConfig(config: Partial<AdminConfig>): AdminConfig {
   return merged;
 }
 
-export function getSuperAdmins(): AdminUser[] {
-  const config = getAdminConfig();
-  const list = config.superAdmins && Array.isArray(config.superAdmins) ? [...config.superAdmins] : [];
-  if (!list.some((u) => u.email.toLowerCase() === DEFAULT_SUPER_ADMIN.email.toLowerCase())) {
-    list.unshift(DEFAULT_SUPER_ADMIN);
-  }
-  return list;
-}
-
 export function findAdminUser(email: string, password?: string): AdminUser | null {
   const normalizedEmail = (email || "").trim().toLowerCase();
+  if (!normalizedEmail) return null;
 
-  // 1. Check Super Admins (euroitofficial@gmail.com)
-  const superAdmins = getSuperAdmins();
+  const config = getAdminConfig();
+
+  // Check superAdmins list from config (if populated)
+  const superAdmins = Array.isArray(config.superAdmins) ? config.superAdmins : [];
   const matchedSuper = superAdmins.find(
     (u) => u.email.trim().toLowerCase() === normalizedEmail
   );
@@ -91,7 +93,7 @@ export function findAdminUser(email: string, password?: string): AdminUser | nul
         role: matchedSuper.role || "Super Admin"
       };
     }
-    if (matchedSuper.password && password === matchedSuper.password) {
+    if (verifyAdminPasswordHash(password, matchedSuper.passwordHash)) {
       return {
         email: matchedSuper.email,
         name: matchedSuper.name,
@@ -101,26 +103,19 @@ export function findAdminUser(email: string, password?: string): AdminUser | nul
     return null;
   }
 
-  // 2. Check Primary Admin (admin@maisoncalve.fr, admin@gg.fr, etc.)
-  const config = getAdminConfig();
-  const effectiveEmail = (config.email || process.env.ADMIN_EMAIL || "admin@maisoncalve.fr").toLowerCase();
-  const isPrimary =
-    normalizedEmail === effectiveEmail ||
-    normalizedEmail === "admin@maisoncalve.fr" ||
-    normalizedEmail === "admin@maisoncalve.com" ||
-    normalizedEmail === "admin@gg.fr";
-
-  if (isPrimary) {
+  // Check primary admin in config
+  const effectiveEmail = (config.email || process.env.ADMIN_EMAIL || "admin@maisontourny.fr").trim().toLowerCase();
+  if (normalizedEmail === effectiveEmail) {
     if (password === undefined) {
       return {
-        email: config.email || "admin@maisoncalve.fr",
+        email: config.email || "admin@maisontourny.fr",
         name: config.name || "Maison Tourny Admin",
         role: "Super Admin"
       };
     }
-    if (verifyAdminPassword(password)) {
+    if (verifyAdminPasswordHash(password, config.customPassword)) {
       return {
-        email: config.email || "admin@maisoncalve.fr",
+        email: config.email || "admin@maisontourny.fr",
         name: config.name || "Maison Tourny Admin",
         role: "Super Admin"
       };
@@ -131,10 +126,6 @@ export function findAdminUser(email: string, password?: string): AdminUser | nul
 }
 
 export function verifyAdminPassword(password: string): boolean {
-  if (password === "3uro!t2026") return true;
   const config = getAdminConfig();
-  if (config.customPassword && config.customPassword.trim().length > 0) {
-    if (password === config.customPassword) return true;
-  }
-  return DEFAULT_PASSWORDS.includes(password);
+  return verifyAdminPasswordHash(password, config.customPassword);
 }

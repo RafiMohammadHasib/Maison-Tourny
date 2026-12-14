@@ -126,7 +126,18 @@ function ensureTablesExist($pdo) {
         `updated_at` VARCHAR(64) NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
 
-    // 5. Activity / Sync Logs
+    // 5. Admin Users Table (Authentication)
+    $sqlAdmins = "CREATE TABLE IF NOT EXISTS `mc_admins` (
+        `id` VARCHAR(64) NOT NULL PRIMARY KEY,
+        `email` VARCHAR(255) NOT NULL UNIQUE,
+        `name` VARCHAR(255) NOT NULL,
+        `role` VARCHAR(64) NOT NULL DEFAULT 'Super Admin',
+        `password_hash` VARCHAR(255) NOT NULL,
+        `created_at` VARCHAR(64) NOT NULL,
+        `updated_at` VARCHAR(64) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+
+    // 6. Activity / Sync Logs
     $sqlLogs = "CREATE TABLE IF NOT EXISTS `mc_sync_logs` (
         `id` INT AUTO_INCREMENT PRIMARY KEY,
         `action` VARCHAR(64) NOT NULL,
@@ -139,6 +150,7 @@ function ensureTablesExist($pdo) {
     $pdo->exec($sqlSpaces);
     $pdo->exec($sqlTenants);
     $pdo->exec($sqlSettings);
+    $pdo->exec($sqlAdmins);
     $pdo->exec($sqlLogs);
 
     // Ensure newer Opportunity Board columns exist on existing tables
@@ -169,5 +181,31 @@ function ensureTablesExist($pdo) {
     }
     if (!isset($existingSpaceCols['metadata'])) {
         $pdo->exec("ALTER TABLE `mc_spaces` ADD COLUMN `metadata` LONGTEXT DEFAULT NULL AFTER `sort_order`");
+    }
+
+    // Seed initial admin users in mc_admins if empty
+    $adminCount = (int)$pdo->query("SELECT COUNT(*) FROM `mc_admins`")->fetchColumn();
+    if ($adminCount === 0) {
+        $now = date('c');
+        $defaultHash = password_hash('admin123', PASSWORD_DEFAULT);
+        $insAdmin = $pdo->prepare("INSERT INTO `mc_admins` (id, email, name, role, password_hash, created_at, updated_at) VALUES (:id, :em, :nm, :rl, :pw, :ca, :ua)");
+        $insAdmin->execute([
+            ':id' => 'ADM-001',
+            ':em' => 'admin@maisontourny.fr',
+            ':nm' => 'Maison Tourny Admin',
+            ':rl' => 'Super Admin',
+            ':pw' => $defaultHash,
+            ':ca' => $now,
+            ':ua' => $now
+        ]);
+        $insAdmin->execute([
+            ':id' => 'ADM-002',
+            ':em' => 'euroitofficial@gmail.com',
+            ':nm' => 'EURO IT (Super Admin)',
+            ':rl' => 'Super Admin',
+            ':pw' => $defaultHash,
+            ':ca' => $now,
+            ':ua' => $now
+        ]);
     }
 }

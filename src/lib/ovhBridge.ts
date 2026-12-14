@@ -912,3 +912,131 @@ export async function deleteOvhSetting(
     return { success: false, error: err.message };
   }
 }
+
+// =============================================================
+// SECTION 5: ADMIN USERS & AUTHENTICATION (mc_admins)
+// =============================================================
+
+export async function verifyOvhAdmin(
+  email: string,
+  password: string
+): Promise<{
+  success: boolean;
+  user?: { id?: string; email: string; name: string; role: string };
+  error?: string;
+  notSupported?: boolean;
+  unreachable?: boolean;
+}> {
+  try {
+    const url = new URL(OVH_API_BRIDGE_URL);
+    url.searchParams.set("action", "verify_admin");
+
+    const res = await fetch(url.toString(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-API-KEY": OVH_API_SECRET_KEY,
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ email, password }),
+      cache: "no-store"
+    });
+
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (res.status === 404 && typeof data.message === "string" && data.message.includes("Action inconnue")) {
+      return {
+        success: false,
+        notSupported: true,
+        error: data.message
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || "Identifiants invalides."
+      };
+    }
+
+    return {
+      success: true,
+      user: data.user
+    };
+  } catch (err: any) {
+    console.error("verifyOvhAdmin error:", err);
+    return {
+      success: false,
+      unreachable: true,
+      error: err.message || "Error contacting OVH auth bridge"
+    };
+  }
+}
+
+export async function updateOvhAdminPassword(
+  email: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<{
+  success: boolean;
+  message?: string;
+  error?: string;
+  notSupported?: boolean;
+  unreachable?: boolean;
+}> {
+  try {
+    const url = new URL(OVH_API_BRIDGE_URL);
+    url.searchParams.set("action", "update_admin_password");
+
+    const res = await fetch(url.toString(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-API-KEY": OVH_API_SECRET_KEY,
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ email, currentPassword, newPassword }),
+      cache: "no-store"
+    });
+
+    const { data, isValidJson } = await safeParseBridgeJson(res);
+    if (!isValidJson) {
+      return {
+        success: false,
+        unreachable: true,
+        error: `OVH Bridge non-JSON response (HTTP ${res.status})`
+      };
+    }
+
+    if (res.status === 404 && typeof data.message === "string" && data.message.includes("Action inconnue")) {
+      return {
+        success: false,
+        notSupported: true,
+        error: data.message
+      };
+    }
+
+    if (!res.ok || !data.success) {
+      return {
+        success: false,
+        error: data.message || data.error || `HTTP ${res.status}`
+      };
+    }
+
+    return data;
+  } catch (err: any) {
+    console.error("updateOvhAdminPassword error:", err);
+    return {
+      success: false,
+      unreachable: true,
+      error: err.message
+    };
+  }
+}
