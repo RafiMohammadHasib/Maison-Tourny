@@ -7,7 +7,9 @@ export async function GET() {
     if (!isOvhBridgeConfigured()) {
       return NextResponse.json({
         configured: false,
-        message: "OVH_API_BRIDGE_URL is not set or invalid in environment."
+        success: false,
+        error: "OVH_API_BRIDGE_URL or OVH_API_SECRET_KEY is missing in environment variables.",
+        message: "OVH_API_BRIDGE_URL or OVH_API_SECRET_KEY is missing in environment variables."
       });
     }
 
@@ -30,8 +32,16 @@ export async function POST(request: Request) {
     const action = body.action || "sync_all";
 
     if (action === "test") {
+      if (!isOvhBridgeConfigured()) {
+        return NextResponse.json({
+          configured: false,
+          success: false,
+          error: "OVH_API_BRIDGE_URL or OVH_API_SECRET_KEY is missing in environment variables.",
+          message: "OVH_API_BRIDGE_URL or OVH_API_SECRET_KEY is missing in environment variables."
+        });
+      }
       const health = await testOvhConnection();
-      return NextResponse.json(health);
+      return NextResponse.json({ configured: true, ...health });
     }
 
     if (action === "sync_all") {
