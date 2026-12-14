@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
 import {
+  getUnifiedSpaces,
+  getInventoryMetrics,
   getLiveMergedSpacesContext,
   getCustomSpaceOverrides,
   SpaceInventoryRecord,
   saveCustomSpaceOverride,
   removeCustomSpace
 } from "@/lib/inventorySync";
+import { getLeads } from "@/lib/leads";
 import { SPACES } from "@/data/spaces";
 import {
   isOvhBridgeConfigured,
+  updateOvhSpace,
   addOvhSpace,
   deleteOvhSpace,
   fetchOvhSetting,
@@ -18,8 +22,11 @@ import {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// In-memory / file cache for space state overrides
-let customSpacesCache: SpaceInventoryRecord[] | null = null;
+const NO_CACHE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+  Pragma: "no-cache",
+  Expires: "0"
+};
 
 async function syncSpaceMapToOvh(id: string, mode: "upsert" | "delete", patch?: Partial<SpaceInventoryRecord>) {
   if (!isOvhBridgeConfigured()) return false;
@@ -52,7 +59,6 @@ async function syncSpaceMapToOvh(id: string, mode: "upsert" | "delete", patch?: 
 export async function GET() {
   try {
     const ctx = await getLiveMergedSpacesContext();
-    customSpacesCache = ctx.spaces;
 
     return NextResponse.json(
       {
@@ -62,17 +68,13 @@ export async function GET() {
         metrics: ctx.metrics,
         timestamp: new Date().toISOString()
       },
-      {
-        headers: {
-          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"
-        }
-      }
+      { headers: NO_CACHE_HEADERS }
     );
   } catch (err) {
     console.error("Error fetching spaces inventory:", err);
     return NextResponse.json(
       { success: false, message: "Erreur lors du chargement des espaces" },
-      { status: 500 }
+      { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }
@@ -83,40 +85,61 @@ export async function PATCH(request: Request) {
     const { id } = body;
 
     if (!id) {
-      return NextResponse.json({ success: false, message: "ID manquant." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "ID manquant." },
+        { status: 400, headers: NO_CACHE_HEADERS }
+      );
     }
 
-    // Persist to disk
     const savedOverride = saveCustomSpaceOverride(id, body);
-
-    // Refresh merged inventory with live leads/overrides
     const ctx = await getLiveMergedSpacesContext();
-    customSpacesCache = ctx.spaces;
-    const updatedSpace = customSpacesCache.find((s) => s.id === id) || null;
+    const updatedSpace = ctx.spaces.find((s) => s.id === id) || null;
 
-    // Sync to OVH MySQL Database (mc_spaces upsert + rich multilingual map in mc_settings)
-    let ovhSuccess = false;
     if (isOvhBridgeConfigured()) {
-      try {
-        const [spaceSync, mapSync] = await Promise.all([
-          updatedSpace ? addOvhSpace(updatedSpace) : Promise.resolve({ success: false }),
-          syncSpaceMapToOvh(id, "upsert", savedOverride)
-        ]);
-        ovhSuccess = Boolean(spaceSync.success || mapSync);
-      } catch (e) {
-        console.warn("Could not sync space to OVH:", e);
+      const ovhRes = updatedSpace
+        ? await addOvhSpace(updatedSpace)
+        : await updateOvhSpace(id, body);
+
+      if (ovhRes.success) {
+        await syncSpaceMapToOvh(id, "upsert", savedOverride);
+        const refreshed = await getLiveMergedSpacesContext();
+        const finalSpace = refreshed.spaces.find((s) => s.id === id) || updatedSpace || ovhRes.space;
+        return NextResponse.json(
+          {
+            success: true,
+            message: "Espace mis à jour avec succès dans MySQL.",
+            space: finalSpace,
+            metrics: refreshed.metrics,
+            syncedWithOvh: true
+          },
+          { headers: NO_CACHE_HEADERS }
+        );
+      }
+
+      if (!("unreachable" in ovhRes && ovhRes.unreachable)) {
+        return NextResponse.json(
+          { success: false, message: ovhRes.error || "Erreur base de données OVH" },
+          { status: 502, headers: NO_CACHE_HEADERS }
+        );
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Espace mis à jour avec succès.",
-      space: updatedSpace,
-      syncedWithOvh: ovhSuccess
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Espace mis à jour avec succès.",
+        space: updatedSpace,
+        metrics: ctx.metrics,
+        syncedWithOvh: false
+      },
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err) {
     console.error("Error updating space:", err);
-    return NextResponse.json({ success: false, message: "Erreur mise à jour espace" }, { status: 500 });
+    return NextResponse.json(
+      { success: false, message: "Erreur mise à jour espace" },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }
 
@@ -124,38 +147,60 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     if (!body.id || !body.name) {
-      return NextResponse.json({ success: false, message: "ID et nom requis" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "ID et nom requis" },
+        { status: 400, headers: NO_CACHE_HEADERS }
+      );
     }
 
-    // Persist to disk
     const savedOverride = saveCustomSpaceOverride(body.id, body);
-
-    // Refresh cache with live leads & OVH context
     const ctx = await getLiveMergedSpacesContext();
-    customSpacesCache = ctx.spaces;
-    const createdSpace = customSpacesCache.find((s) => s.id === body.id) || body;
+    const createdSpace = ctx.spaces.find((s) => s.id === body.id) || body;
 
-    let ovhSuccess = false;
     if (isOvhBridgeConfigured()) {
-      try {
-        const [spaceSync, mapSync] = await Promise.all([
-          addOvhSpace(createdSpace),
-          syncSpaceMapToOvh(body.id, "upsert", savedOverride)
-        ]);
-        ovhSuccess = Boolean(spaceSync.success && mapSync);
-      } catch (e) {
-        console.warn("Could not add space to OVH:", e);
+      const ovhRes = await addOvhSpace(createdSpace);
+      if (ovhRes.success && ovhRes.space) {
+        saveCustomSpaceOverride(body.id, { ...savedOverride, ...ovhRes.space });
+        await syncSpaceMapToOvh(body.id, "upsert", savedOverride);
+        const refreshed = await getLiveMergedSpacesContext();
+        const finalSpace = refreshed.spaces.find((s) => s.id === body.id) || createdSpace;
+        return NextResponse.json(
+          {
+            success: true,
+            message: "Espace créé et enregistré dans MySQL.",
+            space: finalSpace,
+            metrics: refreshed.metrics,
+            syncedWithOvh: true
+          },
+          { headers: NO_CACHE_HEADERS }
+        );
+      }
+
+      if (!ovhRes.unreachable) {
+        return NextResponse.json(
+          { success: false, message: ovhRes.error || "Erreur création espace dans MySQL" },
+          { status: 502, headers: NO_CACHE_HEADERS }
+        );
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Espace créé",
-      space: createdSpace,
-      syncedWithOvh: ovhSuccess
-    });
+    const leads = getLeads();
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Espace créé",
+        space: getUnifiedSpaces(leads).find((s) => s.id === body.id) || createdSpace,
+        metrics: getInventoryMetrics(leads),
+        syncedWithOvh: false
+      },
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err) {
-    return NextResponse.json({ success: false, message: "Erreur création espace" }, { status: 500 });
+    console.error("Error creating space:", err);
+    return NextResponse.json(
+      { success: false, message: "Erreur création espace" },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }
 
@@ -164,35 +209,45 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "ID requis" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "ID requis" },
+        { status: 400, headers: NO_CACHE_HEADERS }
+      );
     }
-
-    // Remove or mark deleted on disk
-    removeCustomSpace(id);
-
-    // Refresh cache
-    const ctx = await getLiveMergedSpacesContext();
-    customSpacesCache = ctx.spaces;
 
     let ovhSuccess = false;
     if (isOvhBridgeConfigured()) {
-      try {
-        const [delRes, mapSync] = await Promise.all([
-          deleteOvhSpace(id),
-          syncSpaceMapToOvh(id, "delete")
-        ]);
-        ovhSuccess = Boolean(delRes.success || mapSync);
-      } catch (e) {
-        console.warn("Could not delete space in OVH:", e);
+      const ovhRes = await deleteOvhSpace(id);
+      if (ovhRes.success) {
+        removeCustomSpace(id);
+        await syncSpaceMapToOvh(id, "delete");
+        ovhSuccess = true;
+      } else if (!ovhRes.unreachable) {
+        return NextResponse.json(
+          { success: false, message: ovhRes.error || "Erreur suppression espace dans MySQL" },
+          { status: 502, headers: NO_CACHE_HEADERS }
+        );
       }
+    } else {
+      removeCustomSpace(id);
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Espace supprimé",
-      syncedWithOvh: ovhSuccess
-    });
+    const refreshed = await getLiveMergedSpacesContext();
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Espace supprimé",
+        metrics: refreshed.metrics,
+        syncedWithOvh: ovhSuccess
+      },
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err) {
-    return NextResponse.json({ success: false, message: "Erreur suppression espace" }, { status: 500 });
+    console.error("Error deleting space:", err);
+    return NextResponse.json(
+      { success: false, message: "Erreur suppression espace" },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }

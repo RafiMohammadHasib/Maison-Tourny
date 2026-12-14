@@ -1,29 +1,22 @@
 import React from "react";
 import MaisonApp from "@/components/MaisonApp";
 import { getLiveMergedSpacesContext } from "@/lib/inventorySync";
-import { fetchOvhSetting, isOvhBridgeConfigured } from "@/lib/ovhBridge";
-import { getLocalSettings } from "@/lib/settingsStore";
+import { getSiteSettingsAsync } from "@/lib/settingsStore";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const ctx = await getLiveMergedSpacesContext();
+  const [ctx, settingsResult] = await Promise.all([
+    getLiveMergedSpacesContext(),
+    getSiteSettingsAsync()
+  ]);
 
-  let initialCmsContent = getLocalSettings().cms_content || null;
-  if (isOvhBridgeConfigured()) {
-    try {
-      const cmsRes = await fetchOvhSetting("cms_content");
-      if (cmsRes.success && cmsRes.value && typeof cmsRes.value === "object") {
-        initialCmsContent = cmsRes.value;
-      }
-    } catch {
-      // Keep local settings fallback
-    }
-  }
+  const initialSpaces = ctx.publicSpaces;
+  const initialCmsContent = settingsResult.settings?.cms_content || null;
 
   return (
     <MaisonApp
-      initialSpaces={ctx.publicSpaces}
+      initialSpaces={initialSpaces}
       initialCmsContent={initialCmsContent}
     />
   );

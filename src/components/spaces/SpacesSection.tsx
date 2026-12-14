@@ -27,7 +27,7 @@ interface SpacesSectionProps {
 
 export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }: SpacesSectionProps) {
   const [spaces, setSpaces] = useState<SpaceItem[]>(
-    initialSpaces && initialSpaces.length > 0 ? initialSpaces : SPACES
+    initialSpaces !== undefined ? initialSpaces : SPACES
   );
   const [filter, setFilter] = useState<"all" | "private-office" | "open-space" | "meeting-room" | "common-areas">("all");
   const [viewMode, setViewMode] = useState<"grid" | "focus">("grid");
@@ -39,10 +39,10 @@ export default function SpacesSection({ language, onOpenEnquiry, initialSpaces }
   // Keep spaces synchronized with backend / hosting DB on mount
   useEffect(() => {
     let active = true;
-    fetch("/api/spaces", { cache: "no-store" })
+    fetch(`/api/spaces?t=${Date.now()}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active && data?.success && Array.isArray(data.spaces) && data.spaces.length > 0) {
+        if (active && data?.success && Array.isArray(data.spaces)) {
           setSpaces(data.spaces);
         }
       })

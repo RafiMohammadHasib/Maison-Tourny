@@ -28,40 +28,39 @@ export default function SeoPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [syncedWithOvh, setSyncedWithOvh] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<string>("");
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [searchPreviewDevice, setSearchPreviewDevice] = useState<"desktop" | "mobile">("desktop");
 
-  // SEO & Google Analytics State
-  const [googleTagId, setGoogleTagId] = useState("GTM-K7CVNBTS");
+  // SEO & Google Analytics State (populated from database via /api/admin/settings)
+  const [googleTagId, setGoogleTagId] = useState("");
   const [googleTagEnabled, setGoogleTagEnabled] = useState(true);
   const [googleAnalyticsId, setGoogleAnalyticsId] = useState("");
-  const [googleSearchConsole, setGoogleSearchConsole] = useState(
-    '<meta name="google-site-verification" content="x6PyptfUZpTT1LWFaEJEzgoTPkTt3_4s9j48E-ZJmdI" />'
-  );
-  const [metaTitle, setMetaTitle] = useState("Maison Tourny — Bureaux Privatifs, Open Space & Salles de Réunion à Bordeaux");
-  const [metaDescription, setMetaDescription] = useState(
-    "Maison Tourny : 15 bureaux privatifs sur mesure, 2 open spaces (30+ postes à 250€ HT/mois), 4 salles de réunion (dès 35€ HT/h), 3 cuisines, espaces chill et salle de sport au 30 Allées de Tourny à Bordeaux."
-  );
-  const [metaKeywords, setMetaKeywords] = useState(
-    "coworking bordeaux tourny, bureaux privatifs bordeaux, open space bordeaux, salle de reunion bordeaux, maison tourny, coworking salle de sport bordeaux"
-  );
-  const [canonicalUrl, setCanonicalUrl] = useState("https://maisontourny.fr");
+  const [googleSearchConsole, setGoogleSearchConsole] = useState("");
+  const [metaTitle, setMetaTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+  const [metaKeywords, setMetaKeywords] = useState("");
+  const [canonicalUrl, setCanonicalUrl] = useState("");
   const [allowIndexing, setAllowIndexing] = useState(true);
-  const [ogTitle, setOgTitle] = useState("Maison Tourny — Bureaux Privatifs & Coworking Bordeaux Tourny");
-  const [ogDescription, setOgDescription] = useState(
-    "Escalier monumental, façade historique, bureaux privatifs sur devis, 30 postes open space, salles de réunion, cuisines, chill-out & salle de sport."
-  );
-  const [ogImage, setOgImage] = useState("/images/tourny/building/facade-front.png");
+  const [ogTitle, setOgTitle] = useState("");
+  const [ogDescription, setOgDescription] = useState("");
+  const [ogImage, setOgImage] = useState("");
   const [customHeadCode, setCustomHeadCode] = useState("");
   const [customBodyCode, setCustomBodyCode] = useState("");
 
-  // Load SEO settings from API / local storage
+  // Load SEO settings directly from database
   const fetchSeoSettings = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/admin/settings?key=settings_seo");
+      const res = await fetch(`/api/admin/settings?key=settings_seo&t=${Date.now()}`, {
+        cache: "no-store",
+        headers: {
+          "Cache-Control": "no-cache",
+          Pragma: "no-cache"
+        }
+      });
       const data = await res.json();
 
       let seo = data.value;
@@ -72,37 +71,42 @@ export default function SeoPage() {
       }
 
       if (seo && typeof seo === "object") {
-        if (seo.googleTagId !== undefined) setGoogleTagId(seo.googleTagId);
-        if (seo.googleTagEnabled !== undefined) setGoogleTagEnabled(Boolean(seo.googleTagEnabled));
-        if (seo.googleAnalyticsId !== undefined) setGoogleAnalyticsId(seo.googleAnalyticsId || "");
-        if (seo.googleSearchConsole !== undefined) setGoogleSearchConsole(seo.googleSearchConsole || "");
-        if (seo.metaTitle) setMetaTitle(seo.metaTitle);
-        if (seo.metaDescription) setMetaDescription(seo.metaDescription);
-        if (seo.metaKeywords) setMetaKeywords(seo.metaKeywords);
-        if (seo.canonicalUrl) setCanonicalUrl(seo.canonicalUrl);
-        if (seo.allowIndexing !== undefined) setAllowIndexing(Boolean(seo.allowIndexing));
-        if (seo.ogTitle) setOgTitle(seo.ogTitle);
-        if (seo.ogDescription) setOgDescription(seo.ogDescription);
-        if (seo.ogImage) setOgImage(seo.ogImage);
-        if (seo.customHeadCode !== undefined) setCustomHeadCode(seo.customHeadCode || "");
-        if (seo.customBodyCode !== undefined) setCustomBodyCode(seo.customBodyCode || "");
+        setGoogleTagId(seo.googleTagId ?? "");
+        setGoogleTagEnabled(seo.googleTagEnabled !== undefined ? Boolean(seo.googleTagEnabled) : true);
+        setGoogleAnalyticsId(seo.googleAnalyticsId ?? "");
+        setGoogleSearchConsole(seo.googleSearchConsole ?? "");
+        setMetaTitle(seo.metaTitle ?? "");
+        setMetaDescription(seo.metaDescription ?? "");
+        setMetaKeywords(seo.metaKeywords ?? "");
+        setCanonicalUrl(seo.canonicalUrl ?? "");
+        setAllowIndexing(seo.allowIndexing !== undefined ? Boolean(seo.allowIndexing) : true);
+        setOgTitle(seo.ogTitle ?? "");
+        setOgDescription(seo.ogDescription ?? "");
+        setOgImage(seo.ogImage ?? "");
+        setCustomHeadCode(seo.customHeadCode ?? "");
+        setCustomBodyCode(seo.customBodyCode ?? "");
       } else if (typeof window !== "undefined") {
         try {
           const backupStr = localStorage.getItem("mc_settings_seo_backup");
           if (backupStr) {
             const b = JSON.parse(backupStr);
-            if (b.googleTagId) setGoogleTagId(b.googleTagId);
-            if (b.googleAnalyticsId) setGoogleAnalyticsId(b.googleAnalyticsId);
-            if (b.googleSearchConsole) setGoogleSearchConsole(b.googleSearchConsole);
-            if (b.customHeadCode) setCustomHeadCode(b.customHeadCode);
-            if (b.customBodyCode) setCustomBodyCode(b.customBodyCode);
+            if (b.googleTagId !== undefined) setGoogleTagId(b.googleTagId);
+            if (b.googleAnalyticsId !== undefined) setGoogleAnalyticsId(b.googleAnalyticsId);
+            if (b.googleSearchConsole !== undefined) setGoogleSearchConsole(b.googleSearchConsole);
+            if (b.metaTitle !== undefined) setMetaTitle(b.metaTitle);
+            if (b.metaDescription !== undefined) setMetaDescription(b.metaDescription);
+            if (b.metaKeywords !== undefined) setMetaKeywords(b.metaKeywords);
+            if (b.canonicalUrl !== undefined) setCanonicalUrl(b.canonicalUrl);
+            if (b.ogTitle !== undefined) setOgTitle(b.ogTitle);
+            if (b.ogDescription !== undefined) setOgDescription(b.ogDescription);
+            if (b.ogImage !== undefined) setOgImage(b.ogImage);
+            if (b.customHeadCode !== undefined) setCustomHeadCode(b.customHeadCode);
+            if (b.customBodyCode !== undefined) setCustomBodyCode(b.customBodyCode);
           }
         } catch {}
       }
 
-      if (data.source === "ovh_mysql") {
-        setSyncedWithOvh(true);
-      }
+      setSyncedWithOvh(data.source === "ovh_mysql");
       setLastSyncTime(new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }));
     } catch (err) {
       console.error("Error loading SEO settings:", err);
@@ -115,11 +119,12 @@ export default function SeoPage() {
     fetchSeoSettings();
   }, []);
 
-  // Save SEO Configuration
+  // Save SEO Configuration to Database
   const handleSaveSeo = async (e?: React.FormEvent) => {
     if (e && e.preventDefault) e.preventDefault();
     try {
       setSaving(true);
+      setSaveError(null);
       const seoPayload = {
         googleTagId: googleTagId.trim(),
         googleTagEnabled,
@@ -152,15 +157,18 @@ export default function SeoPage() {
         })
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setSaved(true);
         setSyncedWithOvh(Boolean(data.syncedWithOvh));
         const now = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
         setLastSyncTime(now);
         setTimeout(() => setSaved(false), 4000);
+      } else {
+        setSaveError(data.message || (isEnglish ? "Failed to save SEO settings to database." : "Erreur lors de l'enregistrement en base de données."));
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error saving SEO settings:", err);
+      setSaveError(err?.message || (isEnglish ? "Network error while saving SEO settings." : "Erreur réseau lors de l'enregistrement SEO."));
     } finally {
       setSaving(false);
     }
@@ -245,9 +253,17 @@ export default function SeoPage() {
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
               {isEnglish
-                ? "SEO parameters, Google Tag and analytics scripts successfully saved and applied live to the site!"
-                : "Configuration SEO, Google Tag et scripts de tracking enregistrés et appliqués en direct sur le site !"}
+                ? "SEO parameters, Google Tag and analytics scripts successfully saved to database and applied live to the site!"
+                : "Configuration SEO, Google Tag et scripts de tracking enregistrés dans la base de données et appliqués en direct sur le site !"}
             </span>
+          </div>
+        )}
+
+        {/* Save Error Banner */}
+        {saveError && (
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold flex items-center gap-2 animate-in fade-in">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>{saveError}</span>
           </div>
         )}
 
@@ -378,7 +394,15 @@ export default function SeoPage() {
             </div>
 
             <pre className="text-[11px] font-mono leading-relaxed bg-slate-950 p-3.5 rounded-xl border border-slate-800/80 overflow-x-auto text-emerald-300/90 selection:bg-emerald-900 selection:text-white">
-{`<script async src="https://www.googletagmanager.com/gtm.js?id=${googleTagId || "GTM-K7CVNBTS"}"></script>
+{(googleTagId || "").trim().toUpperCase().startsWith("G-")
+  ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${googleTagId.trim()}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${googleTagId.trim()}');
+</script>`
+  : `<script async src="https://www.googletagmanager.com/gtm.js?id=${googleTagId || "GTM-K7CVNBTS"}"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -734,7 +758,7 @@ export default function SeoPage() {
                       alt="Open Graph preview"
                       className="w-full h-full object-cover"
                       onError={(e) => {
-                        (e.target as any).src = "/images/spaces/real-open-space-fixe-4k.jpg";
+                        (e.target as any).src = "/images/tourny/building/facade-front.png";
                       }}
                     />
                   ) : (
@@ -743,7 +767,7 @@ export default function SeoPage() {
                 </div>
                 <div className="p-3.5 bg-white border-t border-slate-100 space-y-1">
                   <span className="text-[10px] uppercase font-bold text-calve-muted font-mono tracking-wider">
-                    maisoncalve.fr
+                    {(canonicalUrl || "https://maisontourny.fr").replace(/^https?:\/\//i, "").replace(/\/.*$/, "")}
                   </span>
                   <h4 className="text-xs font-extrabold text-calve-charcoal line-clamp-1">
                     {ogTitle || metaTitle}

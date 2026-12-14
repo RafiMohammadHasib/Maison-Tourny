@@ -197,10 +197,12 @@ export default function EnquiryModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
 
-    const parsedTeamNum = parseInt(teamSize, 10);
+    const trimmedTeam = teamSize.trim();
+    const parsedTeamNum = parseInt(trimmedTeam, 10);
     const hasSpecificSpaceId = Boolean(
       initialSpaceId &&
         !["office", "private-office", "open-space", "meeting-room", "entire-building", "shared", "shared-spaces"].includes(
@@ -211,7 +213,6 @@ export default function EnquiryModal({
       hasSpecificSpaceId && source?.startsWith("Spaces:")
         ? source.replace(/^Spaces:\s*/i, "").trim()
         : undefined;
-
     const payload = {
       type: tourTarget,
       name,
@@ -219,7 +220,7 @@ export default function EnquiryModal({
       phone,
       company,
       budget: budget.trim(),
-      teamSize: !isNaN(parsedTeamNum) && parsedTeamNum > 0 ? parsedTeamNum : teamSize.trim(),
+      teamSize: trimmedTeam || undefined,
       workstationCount: !isNaN(parsedTeamNum) && parsedTeamNum > 0 ? parsedTeamNum : undefined,
       officeSize:
         extractedSpaceName
@@ -250,6 +251,14 @@ export default function EnquiryModal({
       const json = await res.json();
       if (res.ok && json.success) {
         setSubmitted(true);
+        setBudget("");
+        setTeamSize("4");
+        setPreferredDate("");
+        setName("");
+        setCompany("");
+        setEmail("");
+        setPhone("");
+        setMessage("");
         confetti({
           particleCount: 80,
           spread: 70,

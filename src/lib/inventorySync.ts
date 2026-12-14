@@ -103,6 +103,7 @@ export interface SpaceInventoryRecord {
     date: string;
     slot?: string;
   }[];
+  sortOrder?: number;
   deleted?: boolean;
 }
 
@@ -700,12 +701,8 @@ export function getPublicWebsiteSpaces(
     .map(toWebsiteSpaceItem);
 }
 
-export function getInventoryMetrics(
-  providedLeads?: Lead[],
-  mergeOptions?: SpaceMergeOptions
-) {
+export function computeInventoryMetrics(spaces: SpaceInventoryRecord[], providedLeads?: Lead[]) {
   const leads = providedLeads || getLeads();
-  const spaces = getUnifiedSpaces(leads, mergeOptions);
   const tenants = getUnifiedTenants(leads);
 
   const privateOffices = spaces.filter((s) => s.category === "private");
@@ -746,6 +743,15 @@ export function getInventoryMetrics(
     totalCourtyardBays: 0,
     assignedCourtyardBays: 0
   };
+}
+
+export function getInventoryMetrics(
+  providedLeads?: Lead[],
+  mergeOptions?: SpaceMergeOptions
+) {
+  const leads = providedLeads || getLeads();
+  const spaces = getUnifiedSpaces(leads, mergeOptions);
+  return computeInventoryMetrics(spaces, leads);
 }
 
 /**
@@ -798,7 +804,7 @@ export async function getLiveMergedSpacesContext() {
   const mergeOptions: SpaceMergeOptions = { customOverrides, ovhSpaces };
   const spaces = getUnifiedSpaces(leads, mergeOptions);
   const publicSpaces = spaces.filter((s) => !s.hiddenOnWebsite).map(toWebsiteSpaceItem);
-  const metrics = getInventoryMetrics(leads, mergeOptions);
+  const metrics = computeInventoryMetrics(spaces, leads);
 
   return {
     leads,

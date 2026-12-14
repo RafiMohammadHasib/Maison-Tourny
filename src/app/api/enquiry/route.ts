@@ -32,10 +32,13 @@ export async function POST(request: Request) {
     const result = enquirySchema.safeParse(json);
 
     if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+      const firstError = Object.values(fieldErrors).flat()[0];
       return NextResponse.json(
         {
           success: false,
-          errors: result.error.flatten().fieldErrors
+          message: firstError || "Veuillez vérifier les champs obligatoires du formulaire.",
+          errors: fieldErrors
         },
         { status: 400 }
       );
@@ -97,12 +100,20 @@ export async function POST(request: Request) {
     if (isOvhBridgeConfigured()) {
       try {
         const ovhRes = await addOvhLead(savedLead);
-        ovhSynced = Boolean(ovhRes.success);
-        if (ovhSynced && ovhRes.lead) {
-          finalLead = upsertLead(ovhRes.lead);
-        }
-        if (ovhSynced) {
+        if (ovhRes.success) {
+          ovhSynced = true;
+          if (ovhRes.lead) {
+            finalLead = upsertLead(ovhRes.lead);
+          }
           console.log(`✅ [OVH DATABASE] Lead synced to uwenyoitourny.mysql.db: ${finalLead.id}`);
+        } else if (!ovhRes.unreachable) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: ovhRes.error || "Erreur lors de l'enregistrement dans la base de données OVH."
+            },
+            { status: 502 }
+          );
         }
       } catch (ovhErr) {
         console.warn("⚠️ [OVH DATABASE] Could not sync lead to OVH bridge:", ovhErr);
